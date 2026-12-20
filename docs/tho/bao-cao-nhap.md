@@ -57,8 +57,21 @@ thấp là dễ hiểu; với bài toán đếm, chỉ số quan trọng hơn l�
 | Tương quan Pearson r | **0,846** |
 | Trung bình thật / dự đoán | 25,4 / 21,0 |
 
-**So sánh biến thể P2 (TH5).** YOLOv8s có đầu P2 (cho vật thể nhỏ) đang được train với cùng cấu hình; kết quả sẽ
-được bổ sung vào [ket-qua/](ket-qua/) (`m1_p2_eval.json`). Mô hình triển khai hiện tại là YOLO11s.
+**So sánh biến thể P2 (TH5).** YOLOv8s có thêm đầu P2 (stride 4, cho vật thể nhỏ), cùng dữ liệu, cùng cấu hình
+(dừng sớm ở epoch 65, tốt nhất epoch 45). Chọn mô hình theo **val**, test chỉ để báo cáo:
+
+| | YOLO11s (chọn) | YOLOv8s-P2 |
+|---|---|---|
+| mAP@0.5 val / test | **0,540** / **0,514** | 0,521 / 0,498 |
+| mAP@0.5:0.95 test | 0,212 | 0,212 |
+| conf chọn trên val · MAE số đếm val | 0,20 · 7,16 | 0,15 · **6,89** |
+| MAE số đếm test · Pearson r | 8,22 · 0,846 | **7,78** · **0,873** |
+| QWK Hayashi (ngưỡng fit val) test | **0,479** | 0,429 |
+| Thời gian train | ~2 phút/epoch | ~2,6 phút/epoch |
+
+P2 đếm sát hơn một chút (MAE val thấp hơn ~4%) nhưng phát hiện kém hơn (mAP thấp hơn ~2 điểm) và chậm hơn. Vì
+mức độ cuối cùng chủ yếu do M2 quyết định (mục 4), chênh lệch số đếm này không đáng đổi; **giữ YOLO11s**. File so
+sánh: [ket-qua/m1_p2_eval.json](ket-qua/m1_p2_eval.json). Chưa thử RT-DETR (nặng hơn, không vừa thời gian).
 
 ## 3. M2 – Phân độ 4 mức từ ảnh nguyên (TH6)
 

@@ -10,7 +10,7 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | TH2 – Dữ liệu ACNE04 | Xong: 1.457 ảnh, nhãn Acne04-v2 → YOLO; phát hiện và loại 15 ảnh rò giữa train/test của split gốc. **Chưa** có Roboflow/AcneSCU (cần đăng nhập) | `data/*_acne04.py` |
 | TH3 – Augmentation điện thoại | Xong, đã xem bằng mắt; dùng chung cho M3 | `vision/augment.py` |
 | TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514; thử học thuộc 50 ô đạt 0,974 | `vision/train_m1.py`, `models/m1_lesion_yolo11s.*` |
-| TH5 – Chốt M1 | Ngưỡng conf 0,20 chọn trên val (MAE số đếm), NMS 0,5. Biến thể P2: đang train, sẽ bổ sung | `vision/eval_m1.py` |
+| TH5 – Chốt M1 | Xong: so với YOLOv8s-P2 (mAP val 0,521 < 0,540) → giữ YOLO11s; conf 0,20 chọn trên val theo MAE số đếm, NMS 0,5 | `vision/eval_m1.py` |
 | TH6 – Train M2 | Xong: ConvNeXt-T, QWK test **0,872** (đoán mức phổ biến: 0) | `vision/train_m2.py` |
 | TH7 – Kết hợp Hayashi + M2 | Xong: so sánh 3 cách; LogReg chỉ fit trên val | `vision/fuse_grade.py` |
 | TH8 – Conformal mức độ | Xong: độ phủ test 0,908, 100% tập liền nhau | `vision/conformal.py` |
