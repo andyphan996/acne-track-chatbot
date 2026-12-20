@@ -1,0 +1,56 @@
+# Tham số huấn luyện M1 (phát hiện tổn thương) và M2 (phân độ).
+# Mọi tham số nghiệp vụ / siêu tham số nằm ở đây, không hard-code trong code.
+
+seed: 42
+
+paths:
+  raw_acne04: data/raw/acne04            # 3 file parquet Layered-Labs/ACNE04
+  raw_acne04v2: data/raw/acne04v2/Acne04-v2_annotations.json
+  images: data/processed/acne04/images      # ảnh giải nén từ parquet
+  metadata: data/processed/acne04/metadata.csv
+  yolo_root: data/processed/acne04/yolo     # bộ dữ liệu YOLO (ảnh cắt ô)
+  runs: runs                             # kết quả train (gitignore)
+  models: models                         # trọng số tốt nhất xuất ra
+
+split:
+  fold: 0            # fold CV gốc của ACNE04 dùng làm tập test (292 ảnh)
+  val_fraction: 0.1  # tách từ tập train để chọn mô hình, phân tầng theo mức độ
+
+# Luật Hayashi (số tổn thương viêm trên nửa mặt) -> mức độ, theo bài ACNE04 (Wu et al. 2019)
+# 0 Nhẹ: 0-5 | 1 Trung bình: 6-20 | 2 Nặng: 21-50 | 3 Rất nặng: > 50
+hayashi:
+  upper_bounds: [5, 20, 50]
+  names: ["Nhẹ", "Trung bình", "Nặng", "Rất nặng"]
+
+m1:
+  labels: v2               # v2 = nhãn chuyên gia Acne04-v2 (1.204 ảnh); original = bbox gốc ACNE04
+  v2_min_box: 6            # cạnh hộp tối thiểu (pixel, trên ảnh gốc) khi đổi hình tròn -> hộp
+  resize_long_side: 2048   # thu ảnh gốc về cạnh dài này trước khi cắt ô
+  tile: 640
+  overlap: 128
+  empty_tile_keep: 0.15    # tỉ lệ giữ lại ô không có tổn thương (ảnh âm)
+  min_visible: 0.5         # giữ hộp bị cắt nếu còn >= 50% diện tích trong ô
+  model: yolo11s.pt
+  epochs: 80
+  imgsz: 640
+  batch: 16
+  patience: 20
+  workers: 4
+  # suy luận theo ô trên ảnh nguyên
+  conf: 0.25
+  iou_merge: 0.5
+
+m2:
+  model: convnext_tiny.fb_in22k_ft_in1k
+  img_size: 448
+  batch: 16
+  epochs: 40
+  lr: 2.0e-4
+  weight_decay: 0.05
+  warmup_epochs: 2
+  label_smoothing: 0.1
+  balanced_sampler: true
+  workers: 4
+  patience: 10
+  # Conformal Prediction (split conformal, LAC) cho đầu ra mức độ
+  conformal_alpha: 0.1     # độ phủ mục tiêu 90%

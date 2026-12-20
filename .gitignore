@@ -29,3 +29,8 @@ kaggle_output*/
 # Trọng số M3 dùng thật: head.npz (3 MB). m3.onnx (~350 MB) tạo lại bằng `python -m vision.m3.export_onnx`
 !vision/m3/weights/
 !vision/m3/weights/*.npz
+
+# Phần của Thọ: kết quả train, dữ liệu đã xử lý
+runs/
+*.parquet
+.ruff_cache/

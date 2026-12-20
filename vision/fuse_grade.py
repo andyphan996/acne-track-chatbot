@@ -1,0 +1,91 @@
+"""TH7 - Kết hợp phân độ: số đếm M1 (luật Hayashi) + xác suất M2 -> Logistic Regression.
+
+So sánh 3 cách trên tập test ACNE04: (1) luật Hayashi từ số đếm M1, (2) M2, (3) kết hợp.
+Logistic Regression CHỈ fit trên tập val (không đụng tập test). Cần chạy trước:
+vision.eval_m1 (ghi runs/m1_*_counts.csv) và vision.train_m2 (ghi runs/m2/m2_*_probs.csv).
+
+Chạy: python -m vision.fuse_grade
+"""
+
+from __future__ import annotations
+
+import json
+import pickle
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix, f1_score
+
+from vision.common import hayashi_grade, load_config, resolve, save_json
+from vision.conformal import evaluate_sets, ordinal_calibrate, ordinal_sets
+
+
+def features(df: pd.DataFrame) -> np.ndarray:
+    p = df[[f"p{k}" for k in range(4)]].to_numpy()
+    logc = np.log1p(df["pred_count"].to_numpy())[:, None]
+    return np.hstack([p, logc])
+
+
+def score(y, pred) -> dict:
+    return {
+        "accuracy": float(accuracy_score(y, pred)),
+        "qwk": float(cohen_kappa_score(y, pred, weights="quadratic")),
+        "macro_f1": float(f1_score(y, pred, average="macro")),
+        "mae_grade": float(np.abs(np.asarray(pred) - np.asarray(y)).mean()),
+        "confusion": confusion_matrix(y, pred, labels=[0, 1, 2, 3]).tolist(),
+    }
+
+
+def load(subset: str, runs) -> pd.DataFrame:
+    c = pd.read_csv(runs / f"m1_{subset}_counts.csv")[["file_name", "level", "pred_count"]]
+    p = pd.read_csv(runs / "m2" / f"m2_{subset}_probs.csv").drop(columns=["level"])
+    df = c.merge(p, on="file_name", how="inner", validate="one_to_one")
+    assert len(df) == len(c), f"{subset}: lệch số ảnh giữa M1 và M2"
+    return df
+
+
+def main() -> None:
+    cfg = load_config()
+    runs, models_dir = resolve(cfg, "runs"), resolve(cfg, "models")
+    val, test = load("val", runs), load("test", runs)
+    bounds = json.loads((models_dir / "m1_hayashi.json").read_text("utf-8"))["upper_bounds"]
+
+    clf = LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced")
+    clf.fit(features(val), val["level"])  # chỉ fit trên val
+    fused_val = clf.predict_proba(features(val))
+    fused_test = clf.predict_proba(features(test))
+
+    y = test["level"].to_numpy()
+    hay = test["pred_count"].map(lambda c: hayashi_grade(c, bounds)).to_numpy()
+    m2 = test[[f"p{k}" for k in range(4)]].to_numpy().argmax(1)
+    majority = np.full_like(y, np.bincount(val["level"]).argmax())
+    alpha = cfg["m2"]["conformal_alpha"]
+    q = ordinal_calibrate(fused_val, val["level"].to_numpy(), alpha)
+    report = {
+        "n_val": len(val),
+        "n_test": len(test),
+        "hayashi_bounds": bounds,
+        "test": {
+            "majority_baseline": score(y, majority),
+            "hayashi_m1": score(y, hay),
+            "m2_convnext": score(y, m2),
+            "fusion_logreg": score(y, fused_test.argmax(1)),
+        },
+        "fusion_conformal_ordinal": {
+            "alpha": alpha,
+            "qhat": q,
+            **evaluate_sets(ordinal_sets(fused_test, q), y),
+        },
+    }
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    save_json(report, runs / "grade_fusion_eval.json")
+    with open(models_dir / "grade_fusion_logreg.pkl", "wb") as f:
+        pickle.dump(clf, f)
+    save_json(
+        {"method": "ordinal", "qhat": q, "alpha": alpha}, models_dir / "grade_fusion_conformal.json"
+    )
+
+
+if __name__ == "__main__":
+    main()
