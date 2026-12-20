@@ -1,0 +1,903 @@
+path,source,source_label,label,fitzpatrick,group_id
+data/m3/raw/scin/-106355051564979815.png,scin,Folliculitis,viem_nang_long,4,scin:-114959561601268372
+data/m3/raw/scin/2429059167940207604.png,scin,Folliculitis,viem_nang_long,4,scin:-114959561601268372
+data/m3/raw/scin/5920067063852620456.png,scin,Folliculitis,viem_nang_long,4,scin:-114959561601268372
+data/m3/raw/scin/-2641434887280849554.png,scin,Acne,mun_trung_ca,5,scin:-141393122114413977
+data/m3/raw/scin/4716341186591937478.png,scin,Rosacea,rosacea,4,scin:-1426862160478842898
+data/m3/raw/scin/5831695866979891815.png,scin,Rosacea,rosacea,4,scin:-1426862160478842898
+data/m3/raw/scin/6710386211075807406.png,scin,Rosacea,rosacea,4,scin:-1426862160478842898
+data/m3/raw/scin/1786869247473263119.png,scin,Acne,mun_trung_ca,1,scin:-1698000878108568001
+data/m3/raw/scin/-9111307368692396870.png,scin,Acne,mun_trung_ca,4,scin:-1712619350051039848
+data/m3/raw/scin/-1013370714954869987.png,scin,Acne,mun_trung_ca,2,scin:-1965995104253518640
+data/m3/raw/scin/4658720815127979704.png,scin,Acne,mun_trung_ca,2,scin:-1965995104253518640
+data/m3/raw/scin/-7935950081089116729.png,scin,Acne,mun_trung_ca,3,scin:-209875406325111802
+data/m3/raw/scin/1678067194959098710.png,scin,Acne,mun_trung_ca,3,scin:-209875406325111802
+data/m3/raw/scin/3428540770171696994.png,scin,Acne,mun_trung_ca,3,scin:-209875406325111802
+data/m3/raw/scin/-1900872598467907423.png,scin,Folliculitis,viem_nang_long,3,scin:-2451133106015456592
+data/m3/raw/scin/3720678921295897597.png,scin,Acne,mun_trung_ca,4,scin:-3106778686281302656
+data/m3/raw/scin/4357305008686989401.png,scin,Acne,mun_trung_ca,4,scin:-3106778686281302656
+data/m3/raw/scin/4633807012697720167.png,scin,Acne,mun_trung_ca,4,scin:-3106778686281302656
+data/m3/raw/scin/-2845520797762628017.png,scin,Folliculitis,viem_nang_long,4,scin:-3313654553366162946
+data/m3/raw/scin/-1463515357875525784.png,scin,Acne,mun_trung_ca,2,scin:-3709809055383318696
+data/m3/raw/scin/-5269544062640143066.png,scin,Acne,mun_trung_ca,2,scin:-3709809055383318696
+data/m3/raw/scin/5995353605427982202.png,scin,Acne,mun_trung_ca,2,scin:-3709809055383318696
+data/m3/raw/scin/-564041309415525708.png,scin,Folliculitis,viem_nang_long,4,scin:-3740291905094527133
+data/m3/raw/scin/1419386570977961207.png,scin,Folliculitis,viem_nang_long,4,scin:-3740291905094527133
+data/m3/raw/scin/6862667057724172751.png,scin,Folliculitis,viem_nang_long,4,scin:-3740291905094527133
+data/m3/raw/scin/-7082030010200940123.png,scin,Acne,mun_trung_ca,2,scin:-397368205082120789
+data/m3/raw/scin/-8306558072765619727.png,scin,Folliculitis,viem_nang_long,3,scin:-4744299817383430367
+data/m3/raw/scin/-8902903845406085726.png,scin,Folliculitis,viem_nang_long,3,scin:-4744299817383430367
+data/m3/raw/scin/-6158102418465391225.png,scin,Acne,mun_trung_ca,3,scin:-4863956147628945574
+data/m3/raw/scin/-7318495000086335718.png,scin,Acne,mun_trung_ca,3,scin:-4863956147628945574
+data/m3/raw/scin/6990569499187007493.png,scin,Acne,mun_trung_ca,3,scin:-4863956147628945574
+data/m3/raw/scin/-4084716385777176651.png,scin,Rosacea,rosacea,2,scin:-5091992507627486589
+data/m3/raw/scin/-8948928980295836014.png,scin,Rosacea,rosacea,2,scin:-5091992507627486589
+data/m3/raw/scin/-6319913982977549394.png,scin,Rosacea,rosacea,1,scin:-527175009317631950
+data/m3/raw/scin/4011094511716324965.png,scin,Rosacea,rosacea,1,scin:-527175009317631950
+data/m3/raw/scin/3268110611825003651.png,scin,Folliculitis,viem_nang_long,3,scin:-5436299448948641231
+data/m3/raw/scin/-7049015325438921007.png,scin,Acne,mun_trung_ca,2,scin:-5482041191223063337
+data/m3/raw/scin/2943367903477162427.png,scin,Acne,mun_trung_ca,2,scin:-5482041191223063337
+data/m3/raw/scin/7903578211640293426.png,scin,Acne,mun_trung_ca,2,scin:-5482041191223063337
+data/m3/raw/scin/-2104549054529822929.png,scin,Acne keloidalis,mun_trung_ca,2,scin:-6228624570959443618
+data/m3/raw/scin/-6322725614337329524.png,scin,Acne keloidalis,mun_trung_ca,2,scin:-6228624570959443618
+data/m3/raw/scin/-7638422590735681519.png,scin,Acne keloidalis,mun_trung_ca,2,scin:-6228624570959443618
+data/m3/raw/scin/-2431769699504014881.png,scin,Acne,mun_trung_ca,4,scin:-63753751533757188
+data/m3/raw/scin/-394268303794637073.png,scin,Acne,mun_trung_ca,4,scin:-63753751533757188
+data/m3/raw/scin/-7528154962745771642.png,scin,Acne,mun_trung_ca,4,scin:-63753751533757188
+data/m3/raw/scin/-2787900596692547073.png,scin,Acne,mun_trung_ca,2,scin:-6775873808112170724
+data/m3/raw/scin/4854642640078864338.png,scin,Acne,mun_trung_ca,2,scin:-6775873808112170724
+data/m3/raw/scin/6643638913728650262.png,scin,Acne,mun_trung_ca,2,scin:-6775873808112170724
+data/m3/raw/scin/-3003043108727371308.png,scin,Rosacea,rosacea,1,scin:-706613896610158785
+data/m3/raw/scin/1093967452051255826.png,scin,Folliculitis,viem_nang_long,2,scin:-7129421309469296721
+data/m3/raw/scin/2873741605956533494.png,scin,Folliculitis,viem_nang_long,2,scin:-7129421309469296721
+data/m3/raw/scin/6453555039406273138.png,scin,Folliculitis,viem_nang_long,2,scin:-7129421309469296721
+data/m3/raw/scin/-2015687071469050277.png,scin,Folliculitis,viem_nang_long,4,scin:-7140426751919971254
+data/m3/raw/scin/6995067255500000911.png,scin,Folliculitis,viem_nang_long,4,scin:-7140426751919971254
+data/m3/raw/scin/6995529438930624151.png,scin,Folliculitis,viem_nang_long,4,scin:-7140426751919971254
+data/m3/raw/scin/4122384987648229529.png,scin,Verruca vulgaris,mun_coc,4,scin:-7180568279159270710
+data/m3/raw/scin/7362101172597511436.png,scin,Verruca vulgaris,mun_coc,4,scin:-7180568279159270710
+data/m3/raw/scin/7848679804626263461.png,scin,Verruca vulgaris,mun_coc,4,scin:-7180568279159270710
+data/m3/raw/scin/8077600272482094664.png,scin,Rosacea,rosacea,2,scin:-8383395647445023205
+data/m3/raw/scin/-9111307368692396870.png,scin,Acne,mun_trung_ca,4,scin:-9099005241992076854
+data/m3/raw/scin/-4675878778187224533.png,scin,Folliculitis,viem_nang_long,2,scin:1146535083037482712
+data/m3/raw/scin/6649025091959273701.png,scin,Folliculitis,viem_nang_long,2,scin:1146535083037482712
+data/m3/raw/scin/7534148264101520666.png,scin,Folliculitis,viem_nang_long,2,scin:1146535083037482712
+data/m3/raw/scin/-9111307368692396870.png,scin,Acne,mun_trung_ca,3,scin:2311974363421871372
+data/m3/raw/scin/-3460750178802262972.png,scin,Folliculitis,viem_nang_long,2,scin:2383547606705121100
+data/m3/raw/scin/-8573019154460137531.png,scin,Folliculitis,viem_nang_long,2,scin:2383547606705121100
+data/m3/raw/scin/7778648677953523329.png,scin,Folliculitis,viem_nang_long,2,scin:2383547606705121100
+data/m3/raw/scin/-7286605439901025202.png,scin,Acne,mun_trung_ca,3,scin:2449169882294231662
+data/m3/raw/scin/5829920674539075538.png,scin,Acne,mun_trung_ca,3,scin:2449169882294231662
+data/m3/raw/scin/7710049218681093673.png,scin,Acne,mun_trung_ca,3,scin:2449169882294231662
+data/m3/raw/scin/-2168469424545000636.png,scin,Verruca vulgaris,mun_coc,5,scin:2487345123495872845
+data/m3/raw/scin/1703784345875565387.png,scin,Verruca vulgaris,mun_coc,5,scin:2487345123495872845
+data/m3/raw/scin/218038976660770879.png,scin,Verruca vulgaris,mun_coc,5,scin:2487345123495872845
+data/m3/raw/scin/-3786514405980384774.png,scin,Acne,mun_trung_ca,3,scin:3043670062961372946
+data/m3/raw/scin/399191161180360402.png,scin,Acne,mun_trung_ca,3,scin:3043670062961372946
+data/m3/raw/scin/359598268047413532.png,scin,Acne,mun_trung_ca,5,scin:339612674991011131
+data/m3/raw/scin/-8161636968220138594.png,scin,Rosacea,rosacea,2,scin:3617043208964869115
+data/m3/raw/scin/1528042646004546516.png,scin,Rosacea,rosacea,2,scin:3617043208964869115
+data/m3/raw/scin/639983337147790988.png,scin,Rosacea,rosacea,2,scin:3617043208964869115
+data/m3/raw/scin/-6397185843011730649.png,scin,Folliculitis,viem_nang_long,3,scin:3703025959306724787
+data/m3/raw/scin/-1706950757168903345.png,scin,Folliculitis,viem_nang_long,4,scin:37685811519680675
+data/m3/raw/scin/5932207891466934177.png,scin,Folliculitis,viem_nang_long,4,scin:37685811519680675
+data/m3/raw/scin/-3232676345267998411.png,scin,Folliculitis,viem_nang_long,5,scin:4140410826185492876
+data/m3/raw/scin/2332669576438744871.png,scin,Folliculitis,viem_nang_long,5,scin:4140410826185492876
+data/m3/raw/scin/-1481405932545395967.png,scin,Rosacea,rosacea,2,scin:4243910607926677726
+data/m3/raw/scin/-3447232648682268167.png,scin,Rosacea,rosacea,2,scin:4243910607926677726
+data/m3/raw/scin/4430835621706786085.png,scin,Rosacea,rosacea,2,scin:4243910607926677726
+data/m3/raw/scin/-309674933450068615.png,scin,Acne,mun_trung_ca,3,scin:4463336892130730813
+data/m3/raw/scin/5866936526920397659.png,scin,Acne,mun_trung_ca,3,scin:4463336892130730813
+data/m3/raw/scin/-3738526612736016942.png,scin,Rosacea,rosacea,2,scin:4482351035791901277
+data/m3/raw/scin/-9102798639430271222.png,scin,Rosacea,rosacea,2,scin:4482351035791901277
+data/m3/raw/scin/-2655426331282625713.png,scin,Rosacea,rosacea,2,scin:4527849666026023929
+data/m3/raw/scin/-8209694420564816887.png,scin,Rosacea,rosacea,2,scin:4527849666026023929
+data/m3/raw/scin/3147514409870849159.png,scin,Rosacea,rosacea,2,scin:4527849666026023929
+data/m3/raw/scin/1876054088202915751.png,scin,Rosacea,rosacea,2,scin:532342982488973172
+data/m3/raw/scin/2208627250870626069.png,scin,Rosacea,rosacea,3,scin:5325534519418168519
+data/m3/raw/scin/6830529832916213044.png,scin,Rosacea,rosacea,3,scin:5325534519418168519
+data/m3/raw/scin/8790857069022665337.png,scin,Rosacea,rosacea,3,scin:5325534519418168519
+data/m3/raw/scin/-1116085972492150093.png,scin,Acne,mun_trung_ca,4,scin:5373485488810311376
+data/m3/raw/scin/-7740511338786973129.png,scin,Acne,mun_trung_ca,4,scin:5373485488810311376
+data/m3/raw/scin/-8116012093928363594.png,scin,Acne,mun_trung_ca,4,scin:5373485488810311376
+data/m3/raw/scin/-2702361237535417918.png,scin,Acne,mun_trung_ca,2,scin:581680478044802339
+data/m3/raw/scin/-8804304167667674576.png,scin,Acne,mun_trung_ca,2,scin:581680478044802339
+data/m3/raw/scin/2794221117608527823.png,scin,Acne,mun_trung_ca,2,scin:581680478044802339
+data/m3/raw/scin/-3334185101988508211.png,scin,Folliculitis,viem_nang_long,3,scin:597372832999055528
+data/m3/raw/scin/4693019165715133744.png,scin,Folliculitis,viem_nang_long,3,scin:6435209656777242644
+data/m3/raw/scin/5949299162057951216.png,scin,Folliculitis,viem_nang_long,3,scin:6435209656777242644
+data/m3/raw/scin/7786702252827405283.png,scin,Folliculitis,viem_nang_long,3,scin:6435209656777242644
+data/m3/raw/scin/-149370159562489829.png,scin,Acne,mun_trung_ca,2,scin:6857595741723301953
+data/m3/raw/scin/-6883370563107027349.png,scin,Acne,mun_trung_ca,2,scin:6857595741723301953
+data/m3/raw/scin/-8509651194925877853.png,scin,Acne,mun_trung_ca,2,scin:6857595741723301953
+data/m3/raw/scin/-927797147009397266.png,scin,Acne,mun_trung_ca,2,scin:6886983180384047204
+data/m3/raw/scin/1098419093876234729.png,scin,Acne,mun_trung_ca,2,scin:6886983180384047204
+data/m3/raw/scin/4590945578252772634.png,scin,Acne,mun_trung_ca,2,scin:6886983180384047204
+data/m3/raw/scin/-4826061808015698728.png,scin,Rosacea,rosacea,2,scin:7288202075299433016
+data/m3/raw/scin/4190373442272550835.png,scin,Rosacea,rosacea,2,scin:7288202075299433016
+data/m3/raw/scin/-3587084529290673803.png,scin,Rosacea,rosacea,2,scin:7335352562710103178
+data/m3/raw/scin/-735590845066086495.png,scin,Rosacea,rosacea,2,scin:7335352562710103178
+data/m3/raw/scin/2542656689420019332.png,scin,Rosacea,rosacea,2,scin:7335352562710103178
+data/m3/raw/scin/-2272409399626570947.png,scin,Folliculitis,viem_nang_long,3,scin:8051408007892164031
+data/m3/raw/scin/-4447666862151169601.png,scin,Folliculitis,viem_nang_long,3,scin:8051408007892164031
+data/m3/raw/scin/5933659676941272898.png,scin,Folliculitis,viem_nang_long,3,scin:8051408007892164031
+data/m3/raw/scin/1152966839010474024.png,scin,Rosacea,rosacea,1,scin:8331677379882174486
+data/m3/raw/scin/-6514128282467648092.png,scin,Acne,mun_trung_ca,3,scin:8496458793428452573
+data/m3/raw/scin/-8879980108612236447.png,scin,Acne,mun_trung_ca,3,scin:8496458793428452573
+data/m3/raw/scin/7027428812908666402.png,scin,Acne,mun_trung_ca,3,scin:8496458793428452573
+data/m3/raw/scin/-2509342194783820690.png,scin,Acne,mun_trung_ca,,scin:8798670183321884538
+data/m3/raw/scin/-2574964016497485733.png,scin,Acne,mun_trung_ca,,scin:8798670183321884538
+data/m3/raw/scin/-4045580211265582605.png,scin,Acne,mun_trung_ca,,scin:8798670183321884538
+data/m3/raw/scin/-3799298995660217860.png,scin,Lichen planus/lichenoid eruption,khac,1,scin:-1003844406100696311
+data/m3/raw/scin/-5881426422999442186.png,scin,Lichen planus/lichenoid eruption,khac,1,scin:-1003844406100696311
+data/m3/raw/scin/5854025080806696361.png,scin,Lichen planus/lichenoid eruption,khac,1,scin:-1003844406100696311
+data/m3/raw/scin/-3575683440831198879.png,scin,Drug Rash,khac,3,scin:-1005079160214352144
+data/m3/raw/scin/6164754101533643044.png,scin,Drug Rash,khac,3,scin:-1005079160214352144
+data/m3/raw/scin/7125798012232703466.png,scin,Drug Rash,khac,3,scin:-1005079160214352144
+data/m3/raw/scin/-6942912841265248602.png,scin,Urticaria,khac,4,scin:-1010778459521153386
+data/m3/raw/scin/-815168034213335912.png,scin,Urticaria,khac,4,scin:-1010778459521153386
+data/m3/raw/scin/8479707042238010445.png,scin,Urticaria,khac,4,scin:-1010778459521153386
+data/m3/raw/scin/-8195825849611846307.png,scin,Pityriasis rosea,khac,1,scin:-1101392520794914783
+data/m3/raw/scin/-8250386929233656434.png,scin,Pityriasis rosea,khac,1,scin:-1101392520794914783
+data/m3/raw/scin/9096596305603840450.png,scin,Pityriasis rosea,khac,1,scin:-1101392520794914783
+data/m3/raw/scin/-304171554496873031.png,scin,Tinea,khac,3,scin:-111683086443147412
+data/m3/raw/scin/1628199398892577507.png,scin,Tinea,khac,3,scin:-111683086443147412
+data/m3/raw/scin/-3194582777873313186.png,scin,Impetigo,khac,1,scin:-1147365175896762601
+data/m3/raw/scin/-78242243559460767.png,scin,Impetigo,khac,1,scin:-1147365175896762601
+data/m3/raw/scin/3201833674357467711.png,scin,Impetigo,khac,1,scin:-1147365175896762601
+data/m3/raw/scin/-3829216436875682288.png,scin,Eczema,khac,3,scin:-1176139745215707994
+data/m3/raw/scin/527530180092854973.png,scin,Eczema,khac,3,scin:-1176139745215707994
+data/m3/raw/scin/8198029069118414622.png,scin,Eczema,khac,3,scin:-1176139745215707994
+data/m3/raw/scin/-7302111413801214907.png,scin,Tinea,khac,2,scin:-1255305323698889844
+data/m3/raw/scin/4260197786253238566.png,scin,Tinea,khac,2,scin:-1255305323698889844
+data/m3/raw/scin/8676271219949267141.png,scin,Tinea,khac,2,scin:-1255305323698889844
+data/m3/raw/scin/-7677399289265020821.png,scin,Eczema,khac,2,scin:-1287537139414408239
+data/m3/raw/scin/1323541714731364649.png,scin,Urticaria,khac,5,scin:-1306019410543480387
+data/m3/raw/scin/4761491203812701728.png,scin,Urticaria,khac,5,scin:-1306019410543480387
+data/m3/raw/scin/8775618016429057914.png,scin,Urticaria,khac,5,scin:-1306019410543480387
+data/m3/raw/scin/-3826231296982744580.png,scin,Impetigo,khac,2,scin:-1420442426037207871
+data/m3/raw/scin/-7235942345617017817.png,scin,Impetigo,khac,2,scin:-1420442426037207871
+data/m3/raw/scin/1958857250797816500.png,scin,Impetigo,khac,2,scin:-1420442426037207871
+data/m3/raw/scin/-8963936502003531116.png,scin,Impetigo,khac,2,scin:-1448009532383550503
+data/m3/raw/scin/-2097217587159752484.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1479210190623557731
+data/m3/raw/scin/-2962978562039231765.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1479210190623557731
+data/m3/raw/scin/-7258112261760353860.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1479210190623557731
+data/m3/raw/scin/3120309630356813157.png,scin,Impetigo,khac,3,scin:-1506234296954769772
+data/m3/raw/scin/-2373885229844763392.png,scin,Psoriasis,khac,4,scin:-1610022389679467961
+data/m3/raw/scin/-3998348922889802198.png,scin,Psoriasis,khac,4,scin:-1610022389679467961
+data/m3/raw/scin/4365629200334408753.png,scin,Psoriasis,khac,4,scin:-1610022389679467961
+data/m3/raw/scin/-3892343950611245620.png,scin,Psoriasis,khac,3,scin:-1642983824354302525
+data/m3/raw/scin/-2490625174049341192.png,scin,Urticaria,khac,2,scin:-1659559780402537085
+data/m3/raw/scin/3563635796867698533.png,scin,Urticaria,khac,2,scin:-1659559780402537085
+data/m3/raw/scin/-212943113821126193.png,scin,Insect Bite,khac,1,scin:-1710683267759148357
+data/m3/raw/scin/4225318905596950093.png,scin,Insect Bite,khac,1,scin:-1710683267759148357
+data/m3/raw/scin/5843903730772240018.png,scin,Insect Bite,khac,1,scin:-1710683267759148357
+data/m3/raw/scin/-176291023421890680.png,scin,CD - Contact dermatitis,khac,4,scin:-1760420203445162523
+data/m3/raw/scin/-2336143904314888587.png,scin,CD - Contact dermatitis,khac,4,scin:-1760420203445162523
+data/m3/raw/scin/8356107922471939108.png,scin,CD - Contact dermatitis,khac,4,scin:-1760420203445162523
+data/m3/raw/scin/-3995278267170337656.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1786703330234763729
+data/m3/raw/scin/-9026722067570781995.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1786703330234763729
+data/m3/raw/scin/-2448406916288867910.png,scin,Allergic Contact Dermatitis,khac,,scin:-1796547571098049782
+data/m3/raw/scin/2996861720835498072.png,scin,Allergic Contact Dermatitis,khac,,scin:-1796547571098049782
+data/m3/raw/scin/3072103963973729884.png,scin,Allergic Contact Dermatitis,khac,,scin:-1796547571098049782
+data/m3/raw/scin/-5873290655395701975.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1796688741678634515
+data/m3/raw/scin/-698156111777065825.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1796688741678634515
+data/m3/raw/scin/1277537436920058494.png,scin,Allergic Contact Dermatitis,khac,3,scin:-1796688741678634515
+data/m3/raw/scin/-223472876305241678.png,scin,Urticaria,khac,3,scin:-1829868329489860851
+data/m3/raw/scin/8343761304166770754.png,scin,Urticaria,khac,3,scin:-1829868329489860851
+data/m3/raw/scin/-5087291629585618402.png,scin,Allergic Contact Dermatitis,khac,2,scin:-1868963273118308625
+data/m3/raw/scin/-7369092831856445016.png,scin,Allergic Contact Dermatitis,khac,2,scin:-1868963273118308625
+data/m3/raw/scin/1201039068938293467.png,scin,Allergic Contact Dermatitis,khac,2,scin:-1868963273118308625
+data/m3/raw/scin/-2339607898484031426.png,scin,Erythema multiforme,khac,4,scin:-194017562508969044
+data/m3/raw/scin/-5227105247632243993.png,scin,Erythema multiforme,khac,4,scin:-194017562508969044
+data/m3/raw/scin/6171004386705499410.png,scin,Erythema multiforme,khac,4,scin:-194017562508969044
+data/m3/raw/scin/-3036204193678608868.png,scin,Eczema,khac,3,scin:-2033066751549921721
+data/m3/raw/scin/3968421105986124751.png,scin,Eczema,khac,3,scin:-2033066751549921721
+data/m3/raw/scin/4799578441783343519.png,scin,Eczema,khac,3,scin:-2033066751549921721
+data/m3/raw/scin/-6128752582387818340.png,scin,Inflicted skin lesions,khac,2,scin:-2067133841581964596
+data/m3/raw/scin/5294133427968704520.png,scin,Inflicted skin lesions,khac,2,scin:-2067133841581964596
+data/m3/raw/scin/6523606139418804587.png,scin,Inflicted skin lesions,khac,2,scin:-2067133841581964596
+data/m3/raw/scin/-59907778138826579.png,scin,Tinea,khac,1,scin:-2312184597252970115
+data/m3/raw/scin/35967584599228684.png,scin,Tinea,khac,1,scin:-2312184597252970115
+data/m3/raw/scin/7439909465143884125.png,scin,Tinea,khac,1,scin:-2312184597252970115
+data/m3/raw/scin/-2810442804941033630.png,scin,Perioral Dermatitis,khac,3,scin:-2534326738655521400
+data/m3/raw/scin/-3019194824877098187.png,scin,Eczema,khac,3,scin:-2615067672343817892
+data/m3/raw/scin/3354898735789892138.png,scin,Eczema,khac,3,scin:-2615067672343817892
+data/m3/raw/scin/-6031747766482800142.png,scin,Eczema,khac,5,scin:-2720193912587488455
+data/m3/raw/scin/-3391628324567133831.png,scin,CD - Contact dermatitis,khac,2,scin:-2835025510005310152
+data/m3/raw/scin/-4532135845076551707.png,scin,CD - Contact dermatitis,khac,2,scin:-2835025510005310152
+data/m3/raw/scin/3785238453827557527.png,scin,CD - Contact dermatitis,khac,2,scin:-2835025510005310152
+data/m3/raw/scin/6487493346334451513.png,scin,Tinea Versicolor,khac,3,scin:-2844418249342760397
+data/m3/raw/scin/9066136214597907604.png,scin,Tinea Versicolor,khac,3,scin:-2844418249342760397
+data/m3/raw/scin/1187379214473788995.png,scin,"Acute dermatitis, NOS",khac,3,scin:-2850907777802947471
+data/m3/raw/scin/-2278994225932175236.png,scin,Cutaneous lupus,khac,2,scin:-2875738418399515156
+data/m3/raw/scin/3501659528142162673.png,scin,Cutaneous lupus,khac,2,scin:-2875738418399515156
+data/m3/raw/scin/2342111360511870936.png,scin,Allergic Contact Dermatitis,khac,2,scin:-2916489668261295734
+data/m3/raw/scin/2730575868586770899.png,scin,Allergic Contact Dermatitis,khac,2,scin:-2916489668261295734
+data/m3/raw/scin/5792357366742406733.png,scin,Allergic Contact Dermatitis,khac,2,scin:-2916489668261295734
+data/m3/raw/scin/-5269458538164604429.png,scin,Acne,khac,1,scin:-2931209707897506268
+data/m3/raw/scin/-6089238948494608895.png,scin,Acne,khac,1,scin:-2931209707897506268
+data/m3/raw/scin/8607020515207878117.png,scin,Acne,khac,1,scin:-2931209707897506268
+data/m3/raw/scin/-4305787144333392514.png,scin,Drug Rash,khac,2,scin:-2967497432069044121
+data/m3/raw/scin/-5943048675214705448.png,scin,Drug Rash,khac,2,scin:-2967497432069044121
+data/m3/raw/scin/3694945513756577316.png,scin,Drug Rash,khac,2,scin:-2967497432069044121
+data/m3/raw/scin/-1547857620224496952.png,scin,"Acute dermatitis, NOS",khac,2,scin:-2995793418936093828
+data/m3/raw/scin/-1862295408395195308.png,scin,"Acute dermatitis, NOS",khac,2,scin:-2995793418936093828
+data/m3/raw/scin/3384870745361435541.png,scin,"Acute dermatitis, NOS",khac,2,scin:-2995793418936093828
+data/m3/raw/scin/-38607030571269426.png,scin,Allergic contact dermatitis caused by allergenic hapten derived from plant,khac,2,scin:-3090505443132884990
+data/m3/raw/scin/-5176476376672786282.png,scin,Allergic contact dermatitis caused by allergenic hapten derived from plant,khac,2,scin:-3090505443132884990
+data/m3/raw/scin/-8768888952816429680.png,scin,Allergic contact dermatitis caused by allergenic hapten derived from plant,khac,2,scin:-3090505443132884990
+data/m3/raw/scin/-5369500246183054400.png,scin,Purpura,khac,4,scin:-315261777870706776
+data/m3/raw/scin/-1189822939611839188.png,scin,Perioral Dermatitis,khac,4,scin:-3399323628854326999
+data/m3/raw/scin/-6631837338743072685.png,scin,Perioral Dermatitis,khac,4,scin:-3399323628854326999
+data/m3/raw/scin/4203933931229451208.png,scin,Perioral Dermatitis,khac,4,scin:-3399323628854326999
+data/m3/raw/scin/-1523770437907026046.png,scin,Insect Bite,khac,1,scin:-3508263302029113573
+data/m3/raw/scin/-7007660496100925179.png,scin,Insect Bite,khac,1,scin:-3508263302029113573
+data/m3/raw/scin/6081675055653784817.png,scin,Insect Bite,khac,1,scin:-3508263302029113573
+data/m3/raw/scin/2944925146435217107.png,scin,Insect Bite,khac,2,scin:-3534531026667770941
+data/m3/raw/scin/7100908023370188661.png,scin,Eczema,khac,2,scin:-3578549284921191146
+data/m3/raw/scin/-1943598390620715649.png,scin,Eczema,khac,4,scin:-358285866955788405
+data/m3/raw/scin/1492312306800241080.png,scin,Eczema,khac,4,scin:-358285866955788405
+data/m3/raw/scin/-1283963341331471600.png,scin,Psoriasis,khac,1,scin:-362162726839954708
+data/m3/raw/scin/-1537352099697087806.png,scin,Psoriasis,khac,1,scin:-362162726839954708
+data/m3/raw/scin/-8836605968027778756.png,scin,Psoriasis,khac,1,scin:-362162726839954708
+data/m3/raw/scin/2783625837167947971.png,scin,Actinic Keratosis,khac,4,scin:-3625746245509100785
+data/m3/raw/scin/6754461656832981522.png,scin,Actinic Keratosis,khac,4,scin:-3625746245509100785
+data/m3/raw/scin/7048865022520684954.png,scin,Actinic Keratosis,khac,4,scin:-3625746245509100785
+data/m3/raw/scin/-5474876144009648222.png,scin,Cutaneous lupus,khac,2,scin:-3806048218750060470
+data/m3/raw/scin/-5907408477050604604.png,scin,Eczema,khac,4,scin:-3841091253724337986
+data/m3/raw/scin/2038219814193617801.png,scin,Eczema,khac,4,scin:-3841091253724337986
+data/m3/raw/scin/6117456848206741472.png,scin,Eczema,khac,4,scin:-3841091253724337986
+data/m3/raw/scin/-6871553402512605628.png,scin,Seborrheic Dermatitis,khac,1,scin:-3871839807525937167
+data/m3/raw/scin/-2849916399005907973.png,scin,Impetigo,khac,2,scin:-3969569173710538759
+data/m3/raw/scin/-2914786391508988565.png,scin,Impetigo,khac,2,scin:-3969569173710538759
+data/m3/raw/scin/1531271672226749920.png,scin,Impetigo,khac,2,scin:-3969569173710538759
+data/m3/raw/scin/-5195598708424329883.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:-3986995536806137754
+data/m3/raw/scin/-5764637704090046026.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:-3986995536806137754
+data/m3/raw/scin/926238807588176355.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:-3986995536806137754
+data/m3/raw/scin/-3055548326890892284.png,scin,Scar Condition,khac,5,scin:-4022867372683468093
+data/m3/raw/scin/-4501658762565877340.png,scin,Scar Condition,khac,5,scin:-4022867372683468093
+data/m3/raw/scin/-7907069766386650967.png,scin,Scar Condition,khac,5,scin:-4022867372683468093
+data/m3/raw/scin/-726968358527670035.png,scin,Allergic Contact Dermatitis,khac,3,scin:-405287547663640199
+data/m3/raw/scin/8811241648421071096.png,scin,Allergic Contact Dermatitis,khac,3,scin:-405287547663640199
+data/m3/raw/scin/-7155273641699523450.png,scin,Allergic Contact Dermatitis,khac,2,scin:-4154592516831070190
+data/m3/raw/scin/269964054584199264.png,scin,Allergic Contact Dermatitis,khac,2,scin:-4154592516831070190
+data/m3/raw/scin/8297999088113924024.png,scin,Allergic Contact Dermatitis,khac,2,scin:-4154592516831070190
+data/m3/raw/scin/4299573632557654771.png,scin,Prurigo nodularis,khac,4,scin:-4271485527478856255
+data/m3/raw/scin/6165627091221670807.png,scin,Prurigo nodularis,khac,4,scin:-4271485527478856255
+data/m3/raw/scin/993545518757263290.png,scin,Prurigo nodularis,khac,4,scin:-4271485527478856255
+data/m3/raw/scin/-8207690772752083405.png,scin,Seborrheic Dermatitis,khac,2,scin:-4299406694606216536
+data/m3/raw/scin/2026293731835959724.png,scin,Seborrheic Dermatitis,khac,2,scin:-4299406694606216536
+data/m3/raw/scin/4453814240291960468.png,scin,Seborrheic Dermatitis,khac,2,scin:-4299406694606216536
+data/m3/raw/scin/-8459145659515458181.png,scin,Photodermatitis,khac,2,scin:-43247409637295721
+data/m3/raw/scin/2772837237864071302.png,scin,Photodermatitis,khac,2,scin:-43247409637295721
+data/m3/raw/scin/5965503038992301099.png,scin,Photodermatitis,khac,2,scin:-43247409637295721
+data/m3/raw/scin/-2921913052861030168.png,scin,Tinea,khac,4,scin:-4343637859112366862
+data/m3/raw/scin/-8061072037605473759.png,scin,Urticaria,khac,4,scin:-4387143312637861149
+data/m3/raw/scin/5108835161434837724.png,scin,Urticaria,khac,4,scin:-4387143312637861149
+data/m3/raw/scin/7165971192102242796.png,scin,Urticaria,khac,4,scin:-4387143312637861149
+data/m3/raw/scin/-4900531927108385279.png,scin,Keratosis pilaris,khac,1,scin:-4402576625178936977
+data/m3/raw/scin/6460028625023443289.png,scin,Keratosis pilaris,khac,1,scin:-4402576625178936977
+data/m3/raw/scin/-9073330460194075182.png,scin,Herpes Simplex,khac,2,scin:-4417227845828733613
+data/m3/raw/scin/1459151667966437236.png,scin,Herpes Simplex,khac,2,scin:-4417227845828733613
+data/m3/raw/scin/5220443094562712410.png,scin,Herpes Simplex,khac,2,scin:-4417227845828733613
+data/m3/raw/scin/-4173743998915319637.png,scin,Urticaria,khac,2,scin:-4429934516902201548
+data/m3/raw/scin/-6040550354738038711.png,scin,Urticaria,khac,2,scin:-4429934516902201548
+data/m3/raw/scin/907083905908993373.png,scin,Urticaria,khac,2,scin:-4429934516902201548
+data/m3/raw/scin/-2765541308616454018.png,scin,Eczema,khac,1,scin:-4459173836602163235
+data/m3/raw/scin/3356031358980399717.png,scin,Eczema,khac,1,scin:-4459173836602163235
+data/m3/raw/scin/888558715056297989.png,scin,Eczema,khac,1,scin:-4459173836602163235
+data/m3/raw/scin/-2363989834606810475.png,scin,Photocontact dermatitis [berloque dermatitis],khac,3,scin:-4460944419727821614
+data/m3/raw/scin/344858506070139140.png,scin,Photocontact dermatitis [berloque dermatitis],khac,3,scin:-4460944419727821614
+data/m3/raw/scin/6639017143292828490.png,scin,Photocontact dermatitis [berloque dermatitis],khac,3,scin:-4460944419727821614
+data/m3/raw/scin/-3491088644702965665.png,scin,Irritant Contact Dermatitis,khac,2,scin:-4543813218615025512
+data/m3/raw/scin/-4949100134151411607.png,scin,Irritant Contact Dermatitis,khac,2,scin:-4543813218615025512
+data/m3/raw/scin/6504112055906959009.png,scin,Irritant Contact Dermatitis,khac,2,scin:-4543813218615025512
+data/m3/raw/scin/-6526384655012698912.png,scin,Impetigo,khac,4,scin:-4565422397294113875
+data/m3/raw/scin/-8788150426951957125.png,scin,Impetigo,khac,4,scin:-4565422397294113875
+data/m3/raw/scin/2778412977034500881.png,scin,Impetigo,khac,4,scin:-4565422397294113875
+data/m3/raw/scin/-3663646926790398919.png,scin,Tinea,khac,3,scin:-4569001064369539898
+data/m3/raw/scin/3056937058072567919.png,scin,Eczema,khac,2,scin:-457463002444974882
+data/m3/raw/scin/9109785015518514278.png,scin,Eczema,khac,2,scin:-457463002444974882
+data/m3/raw/scin/7528210907769825650.png,scin,Drug Rash,khac,2,scin:-4644516716280136173
+data/m3/raw/scin/7637508202388100963.png,scin,Drug Rash,khac,2,scin:-4644516716280136173
+data/m3/raw/scin/8162768993854058112.png,scin,Drug Rash,khac,2,scin:-4644516716280136173
+data/m3/raw/scin/5146281372835868912.png,scin,Eczema,khac,2,scin:-4680035242121105254
+data/m3/raw/scin/9143069236870810682.png,scin,Eczema,khac,2,scin:-4680035242121105254
+data/m3/raw/scin/-864739056815118576.png,scin,O/E - ecchymoses present,khac,3,scin:-4685606462569370287
+data/m3/raw/scin/4401243224543319117.png,scin,O/E - ecchymoses present,khac,3,scin:-4685606462569370287
+data/m3/raw/scin/-1167977922987061432.png,scin,Eczema,khac,2,scin:-4767504724286041742
+data/m3/raw/scin/3238264337031130422.png,scin,Irritant Contact Dermatitis,khac,4,scin:-4829805836281363714
+data/m3/raw/scin/19627971357186240.png,scin,Perioral Dermatitis,khac,3,scin:-4892774047319269882
+data/m3/raw/scin/-4033831762524212089.png,scin,Urticaria,khac,3,scin:-495867650501344143
+data/m3/raw/scin/-2737293941279657085.png,scin,Keratosis pilaris,khac,2,scin:-4985797465344756511
+data/m3/raw/scin/1132996139703488483.png,scin,Insect Bite,khac,2,scin:-4998326269769441287
+data/m3/raw/scin/4198891472880409399.png,scin,Urticaria,khac,4,scin:-5023871482662842756
+data/m3/raw/scin/68666893596709990.png,scin,Urticaria,khac,4,scin:-5023871482662842756
+data/m3/raw/scin/9188530032655035095.png,scin,Urticaria,khac,4,scin:-5023871482662842756
+data/m3/raw/scin/-7814544384287827491.png,scin,Acute and chronic dermatitis,khac,3,scin:-5044676517013712087
+data/m3/raw/scin/-1423317161050712636.png,scin,Eczema,khac,2,scin:-5053547823727699517
+data/m3/raw/scin/3890153315286790905.png,scin,Eczema,khac,2,scin:-5053547823727699517
+data/m3/raw/scin/-6481190910788032799.png,scin,CD - Contact dermatitis,khac,4,scin:-507275127107321846
+data/m3/raw/scin/2491706712543872167.png,scin,CD - Contact dermatitis,khac,4,scin:-507275127107321846
+data/m3/raw/scin/7706826616937059458.png,scin,CD - Contact dermatitis,khac,4,scin:-507275127107321846
+data/m3/raw/scin/5346178734318678035.png,scin,Actinic Keratosis,khac,1,scin:-5157205402804945347
+data/m3/raw/scin/-1153398039902081990.png,scin,Ecthyma,khac,1,scin:-5180174733769372566
+data/m3/raw/scin/-3032169804832279454.png,scin,Ecthyma,khac,1,scin:-5180174733769372566
+data/m3/raw/scin/7127280745030290167.png,scin,Ecthyma,khac,1,scin:-5180174733769372566
+data/m3/raw/scin/4943852490550449048.png,scin,Psoriasis,khac,4,scin:-5246245066034694334
+data/m3/raw/scin/-5602132154858494455.png,scin,Psoriasis,khac,2,scin:-5257206505787653259
+data/m3/raw/scin/-7007004398067269404.png,scin,Psoriasis,khac,2,scin:-5257206505787653259
+data/m3/raw/scin/1176774025356260928.png,scin,Psoriasis,khac,2,scin:-5257206505787653259
+data/m3/raw/scin/1393668509868771240.png,scin,Erythema dyschromicum perstans,khac,4,scin:-52734104912276181
+data/m3/raw/scin/6874118793000429668.png,scin,Erythema dyschromicum perstans,khac,4,scin:-52734104912276181
+data/m3/raw/scin/-2678282706126601436.png,scin,Eczema,khac,1,scin:-5314922026795305282
+data/m3/raw/scin/-3613022681040629958.png,scin,Basal Cell Carcinoma,khac,2,scin:-5333701821708746677
+data/m3/raw/scin/4059523224256626651.png,scin,Basal Cell Carcinoma,khac,2,scin:-5333701821708746677
+data/m3/raw/scin/4226132824147852075.png,scin,Basal Cell Carcinoma,khac,2,scin:-5333701821708746677
+data/m3/raw/scin/-2769925312820532744.png,scin,Adnexal neoplasm,khac,5,scin:-5386936681887392318
+data/m3/raw/scin/3430309310998057154.png,scin,Adnexal neoplasm,khac,5,scin:-5386936681887392318
+data/m3/raw/scin/5299318946840947970.png,scin,Adnexal neoplasm,khac,5,scin:-5386936681887392318
+data/m3/raw/scin/-8520516876791414535.png,scin,Photodermatitis,khac,,scin:-5429445665162457958
+data/m3/raw/scin/-2161384236537714282.png,scin,Prurigo nodularis,khac,5,scin:-5515207040731448326
+data/m3/raw/scin/-5293738844655071089.png,scin,Prurigo nodularis,khac,5,scin:-5515207040731448326
+data/m3/raw/scin/8445382017861632066.png,scin,Prurigo nodularis,khac,5,scin:-5515207040731448326
+data/m3/raw/scin/-3131182156160569830.png,scin,Eczema,khac,5,scin:-5551577784945548161
+data/m3/raw/scin/-4140668389295807345.png,scin,Eczema,khac,5,scin:-5551577784945548161
+data/m3/raw/scin/2216797838786195119.png,scin,Eczema,khac,5,scin:-5551577784945548161
+data/m3/raw/scin/4091225911888174490.png,scin,Drug Rash,khac,1,scin:-5590702956804148448
+data/m3/raw/scin/5958870054355322031.png,scin,Drug Rash,khac,1,scin:-5590702956804148448
+data/m3/raw/scin/-8128340868201048764.png,scin,Lichen Simplex Chronicus,khac,4,scin:-5622592879226801910
+data/m3/raw/scin/4512789837863246212.png,scin,Lichen Simplex Chronicus,khac,4,scin:-5622592879226801910
+data/m3/raw/scin/4663408255106444477.png,scin,Lichen Simplex Chronicus,khac,4,scin:-5622592879226801910
+data/m3/raw/scin/8613861382247287394.png,scin,Seborrheic Dermatitis,khac,2,scin:-5641194784721271250
+data/m3/raw/scin/-2204287150494179646.png,scin,Purpura,khac,1,scin:-5686581250984176560
+data/m3/raw/scin/8390386272752081886.png,scin,Purpura,khac,1,scin:-5686581250984176560
+data/m3/raw/scin/-5943967782420648429.png,scin,Allergic Contact Dermatitis,khac,3,scin:-572517059882935189
+data/m3/raw/scin/2931131231996829456.png,scin,Allergic Contact Dermatitis,khac,3,scin:-572517059882935189
+data/m3/raw/scin/3344247158207911686.png,scin,Psoriasis,khac,3,scin:-5849003007820672255
+data/m3/raw/scin/66702248493544391.png,scin,Psoriasis,khac,3,scin:-5849003007820672255
+data/m3/raw/scin/6707701327225436344.png,scin,Psoriasis,khac,3,scin:-5849003007820672255
+data/m3/raw/scin/-1289960267944286708.png,scin,Cutaneous lupus,khac,6,scin:-5878473243646267604
+data/m3/raw/scin/-3967671531900468059.png,scin,Tinea Versicolor,khac,3,scin:-59153319075421114
+data/m3/raw/scin/-8117148831134210368.png,scin,Tinea Versicolor,khac,3,scin:-59153319075421114
+data/m3/raw/scin/-2689246837299511408.png,scin,Hypersensitivity,khac,2,scin:-5985187582348783309
+data/m3/raw/scin/3548088881575576164.png,scin,Hypersensitivity,khac,2,scin:-5985187582348783309
+data/m3/raw/scin/5588527439347610243.png,scin,Eczema,khac,,scin:-6003166513555222439
+data/m3/raw/scin/6246727241765775489.png,scin,Eczema,khac,,scin:-6003166513555222439
+data/m3/raw/scin/3161697968669554002.png,scin,Pityriasis rosea,khac,4,scin:-6020814934897747901
+data/m3/raw/scin/747066826117584375.png,scin,Pityriasis rosea,khac,4,scin:-6020814934897747901
+data/m3/raw/scin/8614100246003888993.png,scin,Pityriasis rosea,khac,4,scin:-6020814934897747901
+data/m3/raw/scin/-4832293375057396679.png,scin,Xerosis,khac,2,scin:-6040679108556222451
+data/m3/raw/scin/-5816407831805311099.png,scin,Xerosis,khac,2,scin:-6040679108556222451
+data/m3/raw/scin/-8401172072191950864.png,scin,Xerosis,khac,2,scin:-6040679108556222451
+data/m3/raw/scin/-8406319565890157390.png,scin,Seborrheic Dermatitis,khac,1,scin:-6110101408648949573
+data/m3/raw/scin/6641468760354802566.png,scin,Seborrheic Dermatitis,khac,1,scin:-6110101408648949573
+data/m3/raw/scin/7110316403206851010.png,scin,Seborrheic Dermatitis,khac,1,scin:-6110101408648949573
+data/m3/raw/scin/-4990454451647320012.png,scin,Urticaria,khac,3,scin:-6137211126845994304
+data/m3/raw/scin/6170606914017209796.png,scin,Urticaria,khac,3,scin:-6137211126845994304
+data/m3/raw/scin/7071729463730759588.png,scin,Urticaria,khac,3,scin:-6137211126845994304
+data/m3/raw/scin/-2107114713547310506.png,scin,Hypersensitivity,khac,2,scin:-6212289614446036131
+data/m3/raw/scin/-3875963867992753791.png,scin,Hypersensitivity,khac,2,scin:-6212289614446036131
+data/m3/raw/scin/8456646374661105599.png,scin,Hypersensitivity,khac,2,scin:-6212289614446036131
+data/m3/raw/scin/-5382934828768923856.png,scin,Cellulitis,khac,4,scin:-6241126153562981131
+data/m3/raw/scin/3907283049996621497.png,scin,Insect Bite,khac,,scin:-6326437324680204662
+data/m3/raw/scin/8014384649486440940.png,scin,Insect Bite,khac,2,scin:-6386186782988466925
+data/m3/raw/scin/-8828598390077094829.png,scin,Urticaria,khac,,scin:-6459276838597422812
+data/m3/raw/scin/-2204802203666459284.png,scin,Cutaneous sarcoidosis,khac,5,scin:-6459454177414923973
+data/m3/raw/scin/-4619641735748658493.png,scin,Cutaneous sarcoidosis,khac,5,scin:-6459454177414923973
+data/m3/raw/scin/8361487173182695840.png,scin,Cutaneous sarcoidosis,khac,5,scin:-6459454177414923973
+data/m3/raw/scin/-1748896230395277993.png,scin,Urticaria,khac,3,scin:-6526281835697499699
+data/m3/raw/scin/-3775959267246996938.png,scin,Urticaria,khac,3,scin:-6526281835697499699
+data/m3/raw/scin/-1763889179252826896.png,scin,Eczema,khac,2,scin:-6561484724818123004
+data/m3/raw/scin/-2943413650732655098.png,scin,Eczema,khac,2,scin:-6561484724818123004
+data/m3/raw/scin/-6647050650728287843.png,scin,Eczema,khac,2,scin:-6561484724818123004
+data/m3/raw/scin/-7361094720853253722.png,scin,Actinic Keratosis,khac,2,scin:-6572221110477282046
+data/m3/raw/scin/4859702634127058424.png,scin,Actinic Keratosis,khac,2,scin:-6572221110477282046
+data/m3/raw/scin/7229665308429990522.png,scin,Actinic Keratosis,khac,2,scin:-6572221110477282046
+data/m3/raw/scin/-5841587333583319507.png,scin,Eczema,khac,2,scin:-6572623590789008562
+data/m3/raw/scin/2402052351951478554.png,scin,Eczema,khac,2,scin:-6572623590789008562
+data/m3/raw/scin/3416790616376857877.png,scin,Eczema,khac,2,scin:-6572623590789008562
+data/m3/raw/scin/-2669639336728944561.png,scin,Tinea Versicolor,khac,3,scin:-6688159904599548249
+data/m3/raw/scin/-5807724067833589991.png,scin,Tinea Versicolor,khac,3,scin:-6688159904599548249
+data/m3/raw/scin/2404005146358173046.png,scin,Tinea Versicolor,khac,3,scin:-6688159904599548249
+data/m3/raw/scin/-8297361329479198136.png,scin,Eczema,khac,2,scin:-6706328135925294711
+data/m3/raw/scin/-904696312172156429.png,scin,Eczema,khac,2,scin:-6706328135925294711
+data/m3/raw/scin/675978532751642889.png,scin,Eczema,khac,2,scin:-6706328135925294711
+data/m3/raw/scin/122531566640271845.png,scin,CD - Contact dermatitis,khac,2,scin:-6720849438880754673
+data/m3/raw/scin/1343699797471398933.png,scin,CD - Contact dermatitis,khac,2,scin:-6720849438880754673
+data/m3/raw/scin/917686680912973672.png,scin,CD - Contact dermatitis,khac,2,scin:-6720849438880754673
+data/m3/raw/scin/-1070529500008144097.png,scin,Urticaria,khac,4,scin:-6730981266210803106
+data/m3/raw/scin/-7729998293362789946.png,scin,Urticaria,khac,4,scin:-6730981266210803106
+data/m3/raw/scin/4882655860404967640.png,scin,Urticaria,khac,4,scin:-6730981266210803106
+data/m3/raw/scin/-1270005364739629348.png,scin,Melanoma,khac,1,scin:-675982353361383743
+data/m3/raw/scin/-4232163168478792914.png,scin,Melanoma,khac,1,scin:-675982353361383743
+data/m3/raw/scin/-557179002730712326.png,scin,Melanoma,khac,1,scin:-675982353361383743
+data/m3/raw/scin/-4844217374961134554.png,scin,Urticaria,khac,1,scin:-6772369724422737325
+data/m3/raw/scin/-6693717299617694085.png,scin,Urticaria,khac,1,scin:-6772369724422737325
+data/m3/raw/scin/5871876348246844415.png,scin,Urticaria,khac,1,scin:-6772369724422737325
+data/m3/raw/scin/-7271756906300044924.png,scin,Seborrheic Dermatitis,khac,5,scin:-6811189384503856103
+data/m3/raw/scin/-7322467471535042403.png,scin,Seborrheic Dermatitis,khac,5,scin:-6811189384503856103
+data/m3/raw/scin/8285280536564095996.png,scin,Seborrheic Dermatitis,khac,5,scin:-6811189384503856103
+data/m3/raw/scin/-4303642624887385011.png,scin,Psoriasis,khac,5,scin:-6840856078700627706
+data/m3/raw/scin/-756893997757737190.png,scin,Psoriasis,khac,1,scin:-6892134106113245039
+data/m3/raw/scin/8994326462655890990.png,scin,Urticaria,khac,4,scin:-6925740096732923435
+data/m3/raw/scin/-5943406943503412804.png,scin,Urticaria,khac,3,scin:-6957259172476906779
+data/m3/raw/scin/-1640856241369219598.png,scin,Rosacea,khac,2,scin:-6987729819352868714
+data/m3/raw/scin/3990522869633641719.png,scin,Rosacea,khac,2,scin:-6987729819352868714
+data/m3/raw/scin/1657533924064656282.png,scin,Tinea Versicolor,khac,3,scin:-702063769022380390
+data/m3/raw/scin/5295610837716329054.png,scin,Tinea Versicolor,khac,3,scin:-702063769022380390
+data/m3/raw/scin/-4887126079381584338.png,scin,Drug Rash,khac,2,scin:-704918755156824855
+data/m3/raw/scin/3404102464667992047.png,scin,Drug Rash,khac,2,scin:-704918755156824855
+data/m3/raw/scin/-6723808790287943999.png,scin,Drug Rash,khac,3,scin:-7140771522877656841
+data/m3/raw/scin/-8995352601569043036.png,scin,relapsing polychondritis,khac,3,scin:-7157869548539822982
+data/m3/raw/scin/2829710343837988887.png,scin,relapsing polychondritis,khac,3,scin:-7157869548539822982
+data/m3/raw/scin/8511409875018863796.png,scin,relapsing polychondritis,khac,3,scin:-7157869548539822982
+data/m3/raw/scin/1668265678293886192.png,scin,Allergic Contact Dermatitis,khac,1,scin:-7180509182743730295
+data/m3/raw/scin/2504965905974233687.png,scin,Allergic Contact Dermatitis,khac,1,scin:-7180509182743730295
+data/m3/raw/scin/7847724921187351258.png,scin,Allergic Contact Dermatitis,khac,1,scin:-7180509182743730295
+data/m3/raw/scin/-7237119304068840452.png,scin,Melasma,khac,4,scin:-71846644280357894
+data/m3/raw/scin/3617083469771402105.png,scin,Melasma,khac,4,scin:-71846644280357894
+data/m3/raw/scin/4774525942551884627.png,scin,Melasma,khac,4,scin:-71846644280357894
+data/m3/raw/scin/-2407143439291948794.png,scin,Scabies,khac,1,scin:-7227413334600424206
+data/m3/raw/scin/1646400556447403384.png,scin,Scabies,khac,1,scin:-7227413334600424206
+data/m3/raw/scin/1664918864401078432.png,scin,Scabies,khac,1,scin:-7227413334600424206
+data/m3/raw/scin/3242057374145843115.png,scin,Herpes Simplex,khac,3,scin:-7295998636663856875
+data/m3/raw/scin/8674103200640488965.png,scin,Herpes Simplex,khac,3,scin:-7295998636663856875
+data/m3/raw/scin/-7560962848270668900.png,scin,Cellulitis,khac,2,scin:-7306184791674493368
+data/m3/raw/scin/-7927419887378060513.png,scin,Cellulitis,khac,2,scin:-7306184791674493368
+data/m3/raw/scin/6519721661615728333.png,scin,Cellulitis,khac,2,scin:-7306184791674493368
+data/m3/raw/scin/-2315153994676436271.png,scin,Urticaria,khac,2,scin:-7437139104859070712
+data/m3/raw/scin/-7643477876542349995.png,scin,Urticaria,khac,2,scin:-7437139104859070712
+data/m3/raw/scin/8187403870754700072.png,scin,Urticaria,khac,2,scin:-7437139104859070712
+data/m3/raw/scin/1351635435439282516.png,scin,Pityriasis rosea,khac,4,scin:-7486320868242612380
+data/m3/raw/scin/-9127364579337454244.png,scin,Cutaneous lupus,khac,3,scin:-7499915852185793628
+data/m3/raw/scin/-133977812156141369.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7530226152929619791
+data/m3/raw/scin/1552320534234063311.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7530226152929619791
+data/m3/raw/scin/2781263881387899544.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7530226152929619791
+data/m3/raw/scin/-4510042175587375634.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7621918448966232387
+data/m3/raw/scin/7425081455932060751.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7621918448966232387
+data/m3/raw/scin/-4500877551601869191.png,scin,Allergic Contact Dermatitis,khac,1,scin:-764114565043538080
+data/m3/raw/scin/-6066523250622470807.png,scin,Allergic Contact Dermatitis,khac,1,scin:-764114565043538080
+data/m3/raw/scin/4689666234556834306.png,scin,Allergic Contact Dermatitis,khac,1,scin:-764114565043538080
+data/m3/raw/scin/-1765572912415510613.png,scin,Impetigo,khac,3,scin:-7689036669663361004
+data/m3/raw/scin/-542757080266055191.png,scin,Impetigo,khac,3,scin:-7689036669663361004
+data/m3/raw/scin/5264592110566488993.png,scin,Impetigo,khac,3,scin:-7689036669663361004
+data/m3/raw/scin/3782678873393165200.png,scin,Lichen Simplex Chronicus,khac,4,scin:-7695207821915952479
+data/m3/raw/scin/7784828029538998946.png,scin,Lichen Simplex Chronicus,khac,4,scin:-7695207821915952479
+data/m3/raw/scin/8684281523025310166.png,scin,Lichen Simplex Chronicus,khac,4,scin:-7695207821915952479
+data/m3/raw/scin/-1281355500848464095.png,scin,Drug Rash,khac,2,scin:-7734606889662811774
+data/m3/raw/scin/-3089720422087290861.png,scin,Drug Rash,khac,2,scin:-7734606889662811774
+data/m3/raw/scin/7628589633492245971.png,scin,Drug Rash,khac,2,scin:-7734606889662811774
+data/m3/raw/scin/-1313568347143375925.png,scin,Insect Bite,khac,2,scin:-7783236188066925348
+data/m3/raw/scin/-4499222198141726192.png,scin,Insect Bite,khac,2,scin:-7783236188066925348
+data/m3/raw/scin/1206575948315751880.png,scin,Insect Bite,khac,2,scin:-7783236188066925348
+data/m3/raw/scin/-3718213050853937818.png,scin,Lichen planus/lichenoid eruption,khac,5,scin:-7787364237773333632
+data/m3/raw/scin/-8983451384190487339.png,scin,Eczema,khac,2,scin:-7851195646036204419
+data/m3/raw/scin/3396135614317995918.png,scin,Eczema,khac,2,scin:-7851195646036204419
+data/m3/raw/scin/-7073378222213813678.png,scin,Allergic Contact Dermatitis,khac,2,scin:-7871816448124899430
+data/m3/raw/scin/6451471187485337856.png,scin,Allergic Contact Dermatitis,khac,2,scin:-7871816448124899430
+data/m3/raw/scin/8010080310476358578.png,scin,Allergic Contact Dermatitis,khac,2,scin:-7871816448124899430
+data/m3/raw/scin/-4517637959608198403.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7961989933579874918
+data/m3/raw/scin/-8212078361663458031.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7961989933579874918
+data/m3/raw/scin/5955672162948582099.png,scin,Allergic Contact Dermatitis,khac,3,scin:-7961989933579874918
+data/m3/raw/scin/-7228030522436577946.png,scin,Urticaria,khac,3,scin:-7986800110786369520
+data/m3/raw/scin/1313006089116357612.png,scin,Urticaria,khac,3,scin:-7986800110786369520
+data/m3/raw/scin/-6707200243712330995.png,scin,Impetigo,khac,4,scin:-8017427787429318421
+data/m3/raw/scin/2099385321509702814.png,scin,Impetigo,khac,4,scin:-8017427787429318421
+data/m3/raw/scin/5998972962216100108.png,scin,Impetigo,khac,4,scin:-8017427787429318421
+data/m3/raw/scin/6426235072748873062.png,scin,Tinea,khac,3,scin:-8041117472456032841
+data/m3/raw/scin/-8370549279964527400.png,scin,Prurigo nodularis,khac,4,scin:-8068828952338340056
+data/m3/raw/scin/372407581522704101.png,scin,Prurigo nodularis,khac,4,scin:-8068828952338340056
+data/m3/raw/scin/5464050305485792832.png,scin,Prurigo nodularis,khac,4,scin:-8068828952338340056
+data/m3/raw/scin/-1581537315113127005.png,scin,Eczema,khac,3,scin:-8111125152560753978
+data/m3/raw/scin/-285631126590371691.png,scin,Eczema,khac,3,scin:-8111125152560753978
+data/m3/raw/scin/5849280946771132884.png,scin,Eczema,khac,3,scin:-8111125152560753978
+data/m3/raw/scin/-8286901878034429831.png,scin,Impetigo,khac,,scin:-8121797450199499657
+data/m3/raw/scin/-4756449875085590924.png,scin,Pityriasis rubra pilaris,khac,2,scin:-8201838282824224686
+data/m3/raw/scin/248268082819563394.png,scin,Pityriasis rubra pilaris,khac,2,scin:-8201838282824224686
+data/m3/raw/scin/512906269511680512.png,scin,Insect Bite,khac,1,scin:-8280175619096064565
+data/m3/raw/scin/8875268415358396789.png,scin,Insect Bite,khac,1,scin:-8280175619096064565
+data/m3/raw/scin/-8794719700664225806.png,scin,Psoriasis,khac,2,scin:-8360085615277782265
+data/m3/raw/scin/-3245445355390336573.png,scin,Urticaria,khac,3,scin:-8365497190205778707
+data/m3/raw/scin/-8687750677002784717.png,scin,Urticaria,khac,3,scin:-8365497190205778707
+data/m3/raw/scin/498586996347865042.png,scin,Urticaria,khac,3,scin:-8365497190205778707
+data/m3/raw/scin/-6944350062396805990.png,scin,Lichen nitidus,khac,3,scin:-8424973959214988551
+data/m3/raw/scin/-8718723487124489248.png,scin,Varicose veins of lower extremity,khac,3,scin:-8453741722247259271
+data/m3/raw/scin/-4903355290805756587.png,scin,Psoriasis,khac,2,scin:-8476269231064776989
+data/m3/raw/scin/4395466676081702771.png,scin,Acanthosis nigricans,khac,3,scin:-859757051849018589
+data/m3/raw/scin/-8448044375649730227.png,scin,Urticaria,khac,4,scin:-8631687299829398206
+data/m3/raw/scin/-2917349207573648398.png,scin,"Abrasion, scrape, or scab",khac,4,scin:-864191656117477043
+data/m3/raw/scin/-2977179455983951369.png,scin,"Abrasion, scrape, or scab",khac,4,scin:-864191656117477043
+data/m3/raw/scin/-998028413493902389.png,scin,"Abrasion, scrape, or scab",khac,4,scin:-864191656117477043
+data/m3/raw/scin/-9023829605065773601.png,scin,Actinic Keratosis,khac,3,scin:-8665761864664256810
+data/m3/raw/scin/2801719401577133235.png,scin,Actinic Keratosis,khac,3,scin:-8665761864664256810
+data/m3/raw/scin/-5676015975336249840.png,scin,Scar Condition,khac,3,scin:-8684701797337826495
+data/m3/raw/scin/5605655430186558341.png,scin,Scar Condition,khac,3,scin:-8684701797337826495
+data/m3/raw/scin/8922635109102914858.png,scin,Scar Condition,khac,3,scin:-8684701797337826495
+data/m3/raw/scin/5841176373790644882.png,scin,Drug Rash,khac,3,scin:-8760666669816564693
+data/m3/raw/scin/-8926425952664189068.png,scin,Urticaria,khac,5,scin:-8859705766164733610
+data/m3/raw/scin/-1853513887415712427.png,scin,Irritant Contact Dermatitis,khac,1,scin:-9049436803422920702
+data/m3/raw/scin/-1883972060906664572.png,scin,Irritant Contact Dermatitis,khac,1,scin:-9049436803422920702
+data/m3/raw/scin/-756043526992297279.png,scin,Irritant Contact Dermatitis,khac,1,scin:-9049436803422920702
+data/m3/raw/scin/-456562405232763880.png,scin,Herpes Zoster,khac,,scin:-9080481193679353998
+data/m3/raw/scin/-6041836295425665618.png,scin,Herpes Zoster,khac,,scin:-9080481193679353998
+data/m3/raw/scin/106624242267163256.png,scin,Herpes Zoster,khac,,scin:-9080481193679353998
+data/m3/raw/scin/-2190238443371427737.png,scin,Viral Exanthem,khac,1,scin:-9148765886843393270
+data/m3/raw/scin/-2737740771473967321.png,scin,Drug Rash,khac,1,scin:-9190247622747939061
+data/m3/raw/scin/2768136860958519547.png,scin,Viral Exanthem,khac,2,scin:-944541862483000325
+data/m3/raw/scin/-3636743197559997251.png,scin,Allergic Contact Dermatitis,khac,1,scin:1048536121876638454
+data/m3/raw/scin/-3900642527393705587.png,scin,Photodermatitis,khac,1,scin:1058810551500971051
+data/m3/raw/scin/-1511436084334455735.png,scin,"Contact dermatitis, NOS",khac,2,scin:1105221743023092607
+data/m3/raw/scin/-7934772869660063220.png,scin,"Contact dermatitis, NOS",khac,2,scin:1105221743023092607
+data/m3/raw/scin/5735894977019685444.png,scin,"Contact dermatitis, NOS",khac,2,scin:1105221743023092607
+data/m3/raw/scin/-8954855288459508791.png,scin,B-Cell Cutaneous Lymphoma,khac,2,scin:1146270192426147124
+data/m3/raw/scin/6222448597263936487.png,scin,B-Cell Cutaneous Lymphoma,khac,2,scin:1146270192426147124
+data/m3/raw/scin/-5794472652178174754.png,scin,Cutaneous sarcoidosis,khac,5,scin:1260018889354188290
+data/m3/raw/scin/-7379123563084274195.png,scin,Eczema,khac,3,scin:1315451198768282216
+data/m3/raw/scin/-945081762432530764.png,scin,Eczema,khac,3,scin:1315451198768282216
+data/m3/raw/scin/801456210967792864.png,scin,Eczema,khac,3,scin:1315451198768282216
+data/m3/raw/scin/-8871311867423578340.png,scin,Prurigo nodularis,khac,2,scin:1390688762385568471
+data/m3/raw/scin/4741424481906643959.png,scin,Prurigo nodularis,khac,2,scin:1390688762385568471
+data/m3/raw/scin/-5577968546899812757.png,scin,Insect Bite,khac,2,scin:1416449344928685496
+data/m3/raw/scin/6157225104037453403.png,scin,Insect Bite,khac,2,scin:1416449344928685496
+data/m3/raw/scin/8755632466315685650.png,scin,Insect Bite,khac,2,scin:1416449344928685496
+data/m3/raw/scin/-1988128366853978643.png,scin,Abscess,khac,2,scin:1464884439540584276
+data/m3/raw/scin/8689891201513145478.png,scin,Abscess,khac,2,scin:1464884439540584276
+data/m3/raw/scin/-3779146726816489091.png,scin,Psoriasis,khac,3,scin:1486319070386398758
+data/m3/raw/scin/8867818128075541893.png,scin,Psoriasis,khac,3,scin:1486319070386398758
+data/m3/raw/scin/-263081762870451098.png,scin,Urticaria,khac,1,scin:1488233836128692676
+data/m3/raw/scin/687084860143795310.png,scin,Urticaria,khac,1,scin:1488233836128692676
+data/m3/raw/scin/6102382061581715817.png,scin,Seborrheic Dermatitis,khac,4,scin:1684728242534015864
+data/m3/raw/scin/796915182399650822.png,scin,Seborrheic Dermatitis,khac,4,scin:1684728242534015864
+data/m3/raw/scin/8176402025579136382.png,scin,Seborrheic Dermatitis,khac,4,scin:1684728242534015864
+data/m3/raw/scin/-3991414355049708436.png,scin,Allergic Contact Dermatitis,khac,5,scin:1685418811189718839
+data/m3/raw/scin/-968976174421552403.png,scin,Allergic Contact Dermatitis,khac,5,scin:1685418811189718839
+data/m3/raw/scin/7502939951166135271.png,scin,Allergic Contact Dermatitis,khac,5,scin:1685418811189718839
+data/m3/raw/scin/-4387878168031721243.png,scin,Psoriasis,khac,4,scin:1713680792880426853
+data/m3/raw/scin/-8914122025340168726.png,scin,Psoriasis,khac,4,scin:1713680792880426853
+data/m3/raw/scin/7916549527449276941.png,scin,Psoriasis,khac,4,scin:1713680792880426853
+data/m3/raw/scin/-6499702718737490073.png,scin,Urticaria,khac,,scin:1723536832227989598
+data/m3/raw/scin/1316859390205134500.png,scin,Urticaria,khac,,scin:1723536832227989598
+data/m3/raw/scin/5663600846959303984.png,scin,Urticaria,khac,,scin:1723536832227989598
+data/m3/raw/scin/-1289056757877756953.png,scin,Psoriasis,khac,3,scin:1813851179464808841
+data/m3/raw/scin/-1713728412179581663.png,scin,Psoriasis,khac,3,scin:1813851179464808841
+data/m3/raw/scin/-6231318919614323835.png,scin,Psoriasis,khac,3,scin:1813851179464808841
+data/m3/raw/scin/-3982407291216078553.png,scin,Urticaria,khac,4,scin:1839729635120428582
+data/m3/raw/scin/3791922687139899943.png,scin,Urticaria,khac,4,scin:1839729635120428582
+data/m3/raw/scin/8806903249731668808.png,scin,Urticaria,khac,4,scin:1839729635120428582
+data/m3/raw/scin/-992744659270663024.png,scin,Allergic Contact Dermatitis,khac,3,scin:2044165162007909273
+data/m3/raw/scin/2519585291032607145.png,scin,Herpes Simplex,khac,4,scin:2084479032845321772
+data/m3/raw/scin/8064981422824571519.png,scin,Herpes Simplex,khac,4,scin:2084479032845321772
+data/m3/raw/scin/8938987404946448422.png,scin,Herpes Simplex,khac,4,scin:2084479032845321772
+data/m3/raw/scin/8350327429664591448.png,scin,Granuloma annulare,khac,2,scin:2222538238200738819
+data/m3/raw/scin/130530346867575707.png,scin,Pityriasis rosea,khac,3,scin:2246676951969602018
+data/m3/raw/scin/2892715523123881865.png,scin,Pityriasis rosea,khac,3,scin:2246676951969602018
+data/m3/raw/scin/7366186681638250188.png,scin,Pityriasis rosea,khac,3,scin:2246676951969602018
+data/m3/raw/scin/8120769919711144253.png,scin,Herpes Zoster,khac,1,scin:2338919089400814389
+data/m3/raw/scin/-3645082414747891862.png,scin,Insect Bite,khac,2,scin:2392016141795906025
+data/m3/raw/scin/-8459003375671036266.png,scin,Insect Bite,khac,2,scin:2392016141795906025
+data/m3/raw/scin/6580940160494316265.png,scin,Insect Bite,khac,2,scin:2392016141795906025
+data/m3/raw/scin/807217658582074180.png,scin,Eczema,khac,3,scin:2402315738072109658
+data/m3/raw/scin/-2918387431301583004.png,scin,CD - Contact dermatitis,khac,2,scin:2437853527528263332
+data/m3/raw/scin/3622879209964557904.png,scin,CD - Contact dermatitis,khac,2,scin:2437853527528263332
+data/m3/raw/scin/4515358663065059899.png,scin,CD - Contact dermatitis,khac,2,scin:2437853527528263332
+data/m3/raw/scin/1994657989760791108.png,scin,Rosacea,khac,2,scin:2466364176000821696
+data/m3/raw/scin/3843935388744370828.png,scin,Rosacea,khac,2,scin:2466364176000821696
+data/m3/raw/scin/3934966349011986638.png,scin,Rosacea,khac,2,scin:2466364176000821696
+data/m3/raw/scin/3808734830131524150.png,scin,Urticaria,khac,,scin:2503643940677084425
+data/m3/raw/scin/6476595171486166899.png,scin,Urticaria,khac,2,scin:2541250792157192084
+data/m3/raw/scin/8102414095863076511.png,scin,Urticaria,khac,2,scin:2541250792157192084
+data/m3/raw/scin/6686555862949910281.png,scin,Ichthyosis,khac,,scin:2550541785097867992
+data/m3/raw/scin/7772605037171722699.png,scin,Ichthyosis,khac,,scin:2550541785097867992
+data/m3/raw/scin/-3475592012332307205.png,scin,Deep fungal infection,khac,3,scin:2563348798317462632
+data/m3/raw/scin/4860546950160781002.png,scin,Deep fungal infection,khac,3,scin:2563348798317462632
+data/m3/raw/scin/-3061842134751838871.png,scin,"Acute dermatitis, NOS",khac,2,scin:2567070966843354552
+data/m3/raw/scin/649978242200791814.png,scin,"Acute dermatitis, NOS",khac,2,scin:2567070966843354552
+data/m3/raw/scin/-361700149928091895.png,scin,Seborrheic Dermatitis,khac,4,scin:2588243673258291167
+data/m3/raw/scin/-6841458933512130710.png,scin,Seborrheic Dermatitis,khac,4,scin:2588243673258291167
+data/m3/raw/scin/-1671801186817111191.png,scin,Allergic Contact Dermatitis,khac,2,scin:2589196630648590712
+data/m3/raw/scin/-2586761786508789046.png,scin,Allergic Contact Dermatitis,khac,2,scin:2589196630648590712
+data/m3/raw/scin/-3963940474805731161.png,scin,Allergic Contact Dermatitis,khac,2,scin:2589196630648590712
+data/m3/raw/scin/-6940524178054665725.png,scin,Psoriasis,khac,3,scin:2652256863698640038
+data/m3/raw/scin/-8508333514837898482.png,scin,Psoriasis,khac,3,scin:2652256863698640038
+data/m3/raw/scin/5936134868313145851.png,scin,Psoriasis,khac,3,scin:2652256863698640038
+data/m3/raw/scin/3391002849567818495.png,scin,Psoriasis,khac,3,scin:2667111593988346734
+data/m3/raw/scin/-53819341886614140.png,scin,Impetigo,khac,3,scin:2696483249312319396
+data/m3/raw/scin/373465304604294323.png,scin,Impetigo,khac,3,scin:2696483249312319396
+data/m3/raw/scin/6946403565060507351.png,scin,Impetigo,khac,3,scin:2696483249312319396
+data/m3/raw/scin/1680863652357240074.png,scin,Folliculitis,khac,2,scin:2745337923083433502
+data/m3/raw/scin/3588643110975580889.png,scin,Folliculitis,khac,2,scin:2745337923083433502
+data/m3/raw/scin/6818734856567338641.png,scin,Folliculitis,khac,2,scin:2745337923083433502
+data/m3/raw/scin/-2261134362711988717.png,scin,Insect Bite,khac,1,scin:2774822906299888049
+data/m3/raw/scin/451751332144109829.png,scin,Insect Bite,khac,1,scin:2774822906299888049
+data/m3/raw/scin/9025611192349084342.png,scin,Insect Bite,khac,1,scin:2774822906299888049
+data/m3/raw/scin/-1134336587866434682.png,scin,Herpes Zoster,khac,2,scin:2777879673019140956
+data/m3/raw/scin/-2904091988969225602.png,scin,Herpes Zoster,khac,2,scin:2777879673019140956
+data/m3/raw/scin/-6051956756290213391.png,scin,Herpes Zoster,khac,2,scin:2777879673019140956
+data/m3/raw/scin/5321569644934876335.png,scin,Eczema,khac,4,scin:2845801414848619921
+data/m3/raw/scin/8680726349812442407.png,scin,Eczema,khac,4,scin:2845801414848619921
+data/m3/raw/scin/-4153911047992204094.png,scin,Urticaria,khac,3,scin:2867448971802595955
+data/m3/raw/scin/1675122515505544372.png,scin,Urticaria,khac,3,scin:2867448971802595955
+data/m3/raw/scin/8788019009361777747.png,scin,Urticaria,khac,3,scin:2867448971802595955
+data/m3/raw/scin/-2844774690650130144.png,scin,Eczema,khac,3,scin:2935100902537927469
+data/m3/raw/scin/-621787522718545414.png,scin,Eczema,khac,3,scin:2935100902537927469
+data/m3/raw/scin/-8195592784620502255.png,scin,Eczema,khac,3,scin:2935100902537927469
+data/m3/raw/scin/-3278401981209346612.png,scin,Psoriasis,khac,3,scin:2999814188741662326
+data/m3/raw/scin/5685712008093049790.png,scin,Psoriasis,khac,3,scin:2999814188741662326
+data/m3/raw/scin/9155458225824028738.png,scin,Psoriasis,khac,3,scin:2999814188741662326
+data/m3/raw/scin/-8759894522781301423.png,scin,Keratosis pilaris,khac,4,scin:3092201027240704732
+data/m3/raw/scin/152035477957158422.png,scin,Urticaria,khac,5,scin:3151112408724701096
+data/m3/raw/scin/5939852074592267639.png,scin,Urticaria,khac,5,scin:3151112408724701096
+data/m3/raw/scin/-3271964507838082776.png,scin,Allergic Contact Dermatitis,khac,,scin:3218551981175044835
+data/m3/raw/scin/-5199111892769935121.png,scin,Allergic Contact Dermatitis,khac,,scin:3218551981175044835
+data/m3/raw/scin/9031653635936649158.png,scin,Allergic Contact Dermatitis,khac,,scin:3218551981175044835
+data/m3/raw/scin/-6491463453260148008.png,scin,Psoriasis,khac,5,scin:3276768494213175963
+data/m3/raw/scin/7114673545038627813.png,scin,Psoriasis,khac,5,scin:3276768494213175963
+data/m3/raw/scin/8278872941983393987.png,scin,Psoriasis,khac,5,scin:3276768494213175963
+data/m3/raw/scin/-8977333528306725483.png,scin,Scar Condition,khac,5,scin:3299546696242067710
+data/m3/raw/scin/7340222665970943608.png,scin,Insect Bite,khac,5,scin:3329217024314917014
+data/m3/raw/scin/-8662876472889244238.png,scin,CD - Contact dermatitis,khac,1,scin:3344719328647428829
+data/m3/raw/scin/-8869346224882061369.png,scin,CD - Contact dermatitis,khac,1,scin:3344719328647428829
+data/m3/raw/scin/5965588684436154428.png,scin,CD - Contact dermatitis,khac,1,scin:3344719328647428829
+data/m3/raw/scin/5172533823012988865.png,scin,Cutaneous lupus,khac,3,scin:3458512817755181438
+data/m3/raw/scin/5284380148792062074.png,scin,Cutaneous lupus,khac,3,scin:3458512817755181438
+data/m3/raw/scin/950443426192725980.png,scin,Cutaneous lupus,khac,3,scin:3458512817755181438
+data/m3/raw/scin/-5870402586587027496.png,scin,Scar Condition,khac,3,scin:3495349957612312149
+data/m3/raw/scin/-8120677770186024338.png,scin,Scar Condition,khac,3,scin:3495349957612312149
+data/m3/raw/scin/5972079374175669794.png,scin,Scar Condition,khac,3,scin:3495349957612312149
+data/m3/raw/scin/-4350785058303591747.png,scin,Seborrheic Dermatitis,khac,2,scin:3546075545466552492
+data/m3/raw/scin/-6246785189053882526.png,scin,Seborrheic Dermatitis,khac,2,scin:3546075545466552492
+data/m3/raw/scin/6179748076080093700.png,scin,Seborrheic Dermatitis,khac,2,scin:3546075545466552492
+data/m3/raw/scin/-869349880437476994.png,scin,Psoriasis,khac,3,scin:3596099349781140328
+data/m3/raw/scin/-8653997701010841176.png,scin,Herpes Simplex,khac,5,scin:3635622745075258323
+data/m3/raw/scin/-7456805916262825945.png,scin,Allergic Contact Dermatitis,khac,2,scin:3641213346667363410
+data/m3/raw/scin/-7757366360595690531.png,scin,Allergic Contact Dermatitis,khac,2,scin:3641213346667363410
+data/m3/raw/scin/6448040266377103135.png,scin,Allergic Contact Dermatitis,khac,2,scin:3641213346667363410
+data/m3/raw/scin/-8448749504532122513.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:3713337097779190437
+data/m3/raw/scin/1140555031622350885.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:3713337097779190437
+data/m3/raw/scin/8032969161144890228.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:3713337097779190437
+data/m3/raw/scin/-1005922060850163675.png,scin,Herpes Zoster,khac,,scin:3752560243116304711
+data/m3/raw/scin/-3520996550483737132.png,scin,Herpes Zoster,khac,,scin:3752560243116304711
+data/m3/raw/scin/7915105505053486315.png,scin,Herpes Zoster,khac,,scin:3752560243116304711
+data/m3/raw/scin/9118575272142681189.png,scin,Scabies,khac,2,scin:3767962917453420256
+data/m3/raw/scin/4747618576348866560.png,scin,Actinic Keratosis,khac,1,scin:3798503331105153312
+data/m3/raw/scin/7010784114180083324.png,scin,Actinic Keratosis,khac,1,scin:3798503331105153312
+data/m3/raw/scin/-7948351738605132490.png,scin,Melasma,khac,,scin:3904209653088168276
+data/m3/raw/scin/8752048456455067248.png,scin,Melasma,khac,,scin:3904209653088168276
+data/m3/raw/scin/-2255939393020051195.png,scin,Tinea,khac,3,scin:3974393705105729638
+data/m3/raw/scin/-5469190790779848847.png,scin,Tinea,khac,3,scin:3974393705105729638
+data/m3/raw/scin/558364593812292295.png,scin,Tinea,khac,3,scin:3974393705105729638
+data/m3/raw/scin/-1584800019810350390.png,scin,Keratosis pilaris,khac,2,scin:4003807265566333634
+data/m3/raw/scin/-7320311035922845025.png,scin,Keratosis pilaris,khac,2,scin:4003807265566333634
+data/m3/raw/scin/130409348800258241.png,scin,Keratosis pilaris,khac,2,scin:4003807265566333634
+data/m3/raw/scin/-5173343860642718752.png,scin,Insect Bite,khac,3,scin:4058082235116220271
+data/m3/raw/scin/4839620788991654211.png,scin,Insect Bite,khac,3,scin:4058082235116220271
+data/m3/raw/scin/-2997460016579568441.png,scin,Urticaria,khac,2,scin:4118932128019747471
+data/m3/raw/scin/-7553196319522858797.png,scin,Urticaria,khac,2,scin:4118932128019747471
+data/m3/raw/scin/5005877801756373638.png,scin,Urticaria,khac,2,scin:4118932128019747471
+data/m3/raw/scin/-2681567092049907766.png,scin,Eczema,khac,,scin:4133668967666016070
+data/m3/raw/scin/-4246056758123609265.png,scin,Eczema,khac,,scin:4133668967666016070
+data/m3/raw/scin/5699857118582020569.png,scin,Eczema,khac,,scin:4133668967666016070
+data/m3/raw/scin/-2556880085659050619.png,scin,CD - Contact dermatitis,khac,2,scin:4150612475826322714
+data/m3/raw/scin/-4393613879853868010.png,scin,CD - Contact dermatitis,khac,2,scin:4150612475826322714
+data/m3/raw/scin/-6443155735333898974.png,scin,CD - Contact dermatitis,khac,2,scin:4150612475826322714
+data/m3/raw/scin/-2069618292060748763.png,scin,Ecthyma gangrenosum,khac,,scin:4187958442395238351
+data/m3/raw/scin/-3413752124351142150.png,scin,Perioral Dermatitis,khac,2,scin:4215633443487366134
+data/m3/raw/scin/7980404320031846483.png,scin,Perioral Dermatitis,khac,2,scin:4215633443487366134
+data/m3/raw/scin/8525767992805394552.png,scin,Perioral Dermatitis,khac,2,scin:4215633443487366134
+data/m3/raw/scin/-4064740233229781309.png,scin,Allergic Contact Dermatitis,khac,2,scin:4270768758324371575
+data/m3/raw/scin/-6430353744552142076.png,scin,Allergic Contact Dermatitis,khac,2,scin:4270768758324371575
+data/m3/raw/scin/3597635801230202250.png,scin,Pyoderma,khac,2,scin:4327405114538580520
+data/m3/raw/scin/5998784821175168017.png,scin,Irritant Contact Dermatitis,khac,2,scin:4410572587371356510
+data/m3/raw/scin/-2918595174966989977.png,scin,Hypersensitivity,khac,2,scin:4534189502966996346
+data/m3/raw/scin/-5498956878336797333.png,scin,Hypersensitivity,khac,2,scin:4534189502966996346
+data/m3/raw/scin/-4094520090641491091.png,scin,Acute dermatitis,khac,2,scin:4681724446514740962
+data/m3/raw/scin/-5624589265870516096.png,scin,Acute dermatitis,khac,2,scin:4681724446514740962
+data/m3/raw/scin/7515432113661209633.png,scin,Acute dermatitis,khac,2,scin:4681724446514740962
+data/m3/raw/scin/-7327283166906573507.png,scin,Folliculitis,khac,2,scin:4860862531174713006
+data/m3/raw/scin/5411126133600119020.png,scin,Folliculitis,khac,2,scin:4860862531174713006
+data/m3/raw/scin/8670776126072569015.png,scin,Folliculitis,khac,2,scin:4860862531174713006
+data/m3/raw/scin/-9205655818768804525.png,scin,Urticaria,khac,2,scin:4991921582782573817
+data/m3/raw/scin/6499157171501229818.png,scin,Urticaria,khac,2,scin:4991921582782573817
+data/m3/raw/scin/9078489816104938811.png,scin,Urticaria,khac,2,scin:4991921582782573817
+data/m3/raw/scin/-3674117018980271308.png,scin,Rosacea,khac,2,scin:5041314028913469037
+data/m3/raw/scin/-802455312735907212.png,scin,Rosacea,khac,2,scin:5041314028913469037
+data/m3/raw/scin/3692138784875816872.png,scin,Rosacea,khac,2,scin:5041314028913469037
+data/m3/raw/scin/-923054950838727613.png,scin,Eczema,khac,3,scin:5097931092695947304
+data/m3/raw/scin/-671812747914036997.png,scin,Impetigo,khac,2,scin:5106560956638041339
+data/m3/raw/scin/-8682618672042721592.png,scin,Impetigo,khac,2,scin:5106560956638041339
+data/m3/raw/scin/8332977600118621893.png,scin,Impetigo,khac,2,scin:5106560956638041339
+data/m3/raw/scin/-565342249139264896.png,scin,Intertrigo,khac,2,scin:5144967142972753540
+data/m3/raw/scin/8959842468458914211.png,scin,Intertrigo,khac,2,scin:5144967142972753540
+data/m3/raw/scin/-6993687234248460887.png,scin,Tinea Versicolor,khac,6,scin:5150770098498018960
+data/m3/raw/scin/3223640013662199890.png,scin,Herpes Simplex,khac,4,scin:5164167076991662974
+data/m3/raw/scin/-3945856862178278962.png,scin,Allergic Contact Dermatitis,khac,,scin:5264767833936062007
+data/m3/raw/scin/263237111855771394.png,scin,Allergic Contact Dermatitis,khac,,scin:5264767833936062007
+data/m3/raw/scin/5464360047594046533.png,scin,Allergic Contact Dermatitis,khac,,scin:5264767833936062007
+data/m3/raw/scin/-1651927693770727765.png,scin,Eczema,khac,4,scin:5275181661240813075
+data/m3/raw/scin/-1793399078708447490.png,scin,Eczema,khac,4,scin:5275181661240813075
+data/m3/raw/scin/-6580313417741941158.png,scin,Eczema,khac,4,scin:5275181661240813075
+data/m3/raw/scin/-2682996779844646329.png,scin,Viral Exanthem,khac,1,scin:5296404316729128262
+data/m3/raw/scin/-7596459016287772542.png,scin,Viral Exanthem,khac,1,scin:5296404316729128262
+data/m3/raw/scin/7123999434247755533.png,scin,Viral Exanthem,khac,1,scin:5296404316729128262
+data/m3/raw/scin/-4693616251061198273.png,scin,Folliculitis,khac,3,scin:5300459600634597424
+data/m3/raw/scin/-5776692983345925097.png,scin,Folliculitis,khac,3,scin:5300459600634597424
+data/m3/raw/scin/2724065038767986882.png,scin,Folliculitis,khac,3,scin:5300459600634597424
+data/m3/raw/scin/4378833881654100143.png,scin,Allergic Contact Dermatitis,khac,2,scin:5333597754332194335
+data/m3/raw/scin/6302263136479647074.png,scin,Allergic Contact Dermatitis,khac,2,scin:5333597754332194335
+data/m3/raw/scin/8891476515475907528.png,scin,Epidermal nevus,khac,4,scin:5397033694952403460
+data/m3/raw/scin/-1183254232000145383.png,scin,Allergic Contact Dermatitis,khac,4,scin:5420139034833530457
+data/m3/raw/scin/-4722532387713306745.png,scin,Allergic Contact Dermatitis,khac,4,scin:5420139034833530457
+data/m3/raw/scin/-8289424844938182188.png,scin,Eczema,khac,2,scin:5429197013372191565
+data/m3/raw/scin/-9170015725324326381.png,scin,Eczema,khac,2,scin:5429197013372191565
+data/m3/raw/scin/7761413688965416721.png,scin,Eczema,khac,2,scin:5429197013372191565
+data/m3/raw/scin/-1530578556178007649.png,scin,Herpes Zoster,khac,1,scin:54970069922413024
+data/m3/raw/scin/-6702754053645085855.png,scin,Herpes Zoster,khac,1,scin:54970069922413024
+data/m3/raw/scin/-6237655773155353470.png,scin,Herpes Zoster,khac,2,scin:5642455382471097301
+data/m3/raw/scin/-7011357152878990232.png,scin,Eczema,khac,3,scin:5644095110238638291
+data/m3/raw/scin/1409993672789347822.png,scin,Eczema,khac,3,scin:5644095110238638291
+data/m3/raw/scin/8091273955774587587.png,scin,Eczema,khac,3,scin:5644095110238638291
+data/m3/raw/scin/-32780330778240158.png,scin,Cutaneous lupus,khac,3,scin:5647140589230449880
+data/m3/raw/scin/8941724939989992503.png,scin,Cutaneous lupus,khac,3,scin:5647140589230449880
+data/m3/raw/scin/-1069928544911808619.png,scin,Eczema,khac,3,scin:5666232087679610822
+data/m3/raw/scin/-1375753469531822079.png,scin,Eczema,khac,3,scin:5666232087679610822
+data/m3/raw/scin/-3730319197749165846.png,scin,Eczema,khac,3,scin:5666232087679610822
+data/m3/raw/scin/-6982210144088943828.png,scin,Allergic Contact Dermatitis,khac,3,scin:5728037008848615215
+data/m3/raw/scin/1261117650419302958.png,scin,Allergic Contact Dermatitis,khac,3,scin:5728037008848615215
+data/m3/raw/scin/8665670512199698999.png,scin,Allergic Contact Dermatitis,khac,3,scin:5728037008848615215
+data/m3/raw/scin/-3960241276164849315.png,scin,SCC/SCCIS,khac,3,scin:5755211447646565495
+data/m3/raw/scin/-8351498747234518768.png,scin,Perioral Dermatitis,khac,5,scin:578470608580924545
+data/m3/raw/scin/265617434552206306.png,scin,Perioral Dermatitis,khac,5,scin:578470608580924545
+data/m3/raw/scin/7387409784501323450.png,scin,"Acute dermatitis, NOS",khac,2,scin:5945891408407725238
+data/m3/raw/scin/6224301155650498099.png,scin,Leukocytoclastic Vasculitis,khac,4,scin:5980660807155630682
+data/m3/raw/scin/8058261926589760924.png,scin,Leukocytoclastic Vasculitis,khac,4,scin:5980660807155630682
+data/m3/raw/scin/8370635839688000828.png,scin,Leukocytoclastic Vasculitis,khac,4,scin:5980660807155630682
+data/m3/raw/scin/-4630971481135273365.png,scin,Eczema,khac,2,scin:6049746348803202577
+data/m3/raw/scin/5666820648472995609.png,scin,Eczema,khac,2,scin:6049746348803202577
+data/m3/raw/scin/-2931014637320883403.png,scin,Drug Rash,khac,1,scin:6075470705800251807
+data/m3/raw/scin/-5269152727810480598.png,scin,Drug Rash,khac,1,scin:6075470705800251807
+data/m3/raw/scin/3015776663369157013.png,scin,Drug Rash,khac,1,scin:6075470705800251807
+data/m3/raw/scin/3055199147574379337.png,scin,Skin lesion in drug addict,khac,3,scin:6089706399885906315
+data/m3/raw/scin/5501814218457528568.png,scin,Skin lesion in drug addict,khac,3,scin:6089706399885906315
+data/m3/raw/scin/6261894879064742068.png,scin,Skin lesion in drug addict,khac,3,scin:6089706399885906315
+data/m3/raw/scin/3129243513709030690.png,scin,Psoriasis,khac,,scin:6122442396049697329
+data/m3/raw/scin/-5326168138094732222.png,scin,Psoriasis,khac,4,scin:6227747699238901445
+data/m3/raw/scin/-6132225228360343843.png,scin,Psoriasis,khac,4,scin:6227747699238901445
+data/m3/raw/scin/3156709853558465520.png,scin,Psoriasis,khac,4,scin:6227747699238901445
+data/m3/raw/scin/-8328439140807862020.png,scin,Inflicted skin lesions,khac,2,scin:6247980772242395957
+data/m3/raw/scin/4918074711943170080.png,scin,Inflicted skin lesions,khac,2,scin:6247980772242395957
+data/m3/raw/scin/7479938728782520897.png,scin,Inflicted skin lesions,khac,2,scin:6247980772242395957
+data/m3/raw/scin/1594071125846430654.png,scin,Post-Inflammatory hyperpigmentation,khac,5,scin:6264627799884048451
+data/m3/raw/scin/-5972768625947304714.png,scin,Perioral Dermatitis,khac,2,scin:6296216387720846689
+data/m3/raw/scin/4430866267054966222.png,scin,Perioral Dermatitis,khac,2,scin:6296216387720846689
+data/m3/raw/scin/8904349145576742382.png,scin,Perioral Dermatitis,khac,2,scin:6296216387720846689
+data/m3/raw/scin/-6202938230994731909.png,scin,Miliaria,khac,1,scin:6307356108547346224
+data/m3/raw/scin/1721745586984226204.png,scin,Miliaria,khac,1,scin:6307356108547346224
+data/m3/raw/scin/5897829952273088776.png,scin,Miliaria,khac,1,scin:6307356108547346224
+data/m3/raw/scin/762690062038124775.png,scin,Allergic Contact Dermatitis,khac,3,scin:64157285952102857
+data/m3/raw/scin/7201824139187911035.png,scin,Urticaria,khac,3,scin:6555279555410165741
+data/m3/raw/scin/-1122694172813987159.png,scin,Urticaria,khac,2,scin:6588231721150624914
+data/m3/raw/scin/-586485747983425897.png,scin,Urticaria,khac,2,scin:6588231721150624914
+data/m3/raw/scin/791651477759432490.png,scin,Urticaria,khac,2,scin:6588231721150624914
+data/m3/raw/scin/-1970883191328192750.png,scin,Allergic Contact Dermatitis,khac,1,scin:6633711489961225934
+data/m3/raw/scin/-3042503189367022986.png,scin,Allergic Contact Dermatitis,khac,1,scin:6633711489961225934
+data/m3/raw/scin/-7891932976156050572.png,scin,Allergic Contact Dermatitis,khac,1,scin:6633711489961225934
+data/m3/raw/scin/-4618956613651418410.png,scin,Prurigo,khac,3,scin:6646131938178970672
+data/m3/raw/scin/1859555874813220771.png,scin,Prurigo,khac,3,scin:6646131938178970672
+data/m3/raw/scin/8142526501866117235.png,scin,Prurigo,khac,3,scin:6646131938178970672
+data/m3/raw/scin/-8514985552097683346.png,scin,Allergic Contact Dermatitis,khac,2,scin:6771200592302422228
+data/m3/raw/scin/-8541325890788453938.png,scin,Allergic Contact Dermatitis,khac,2,scin:6771200592302422228
+data/m3/raw/scin/3586347795171594166.png,scin,Allergic Contact Dermatitis,khac,2,scin:6771200592302422228
+data/m3/raw/scin/4943233056358001391.png,scin,Eczema,khac,4,scin:6868042259667551510
+data/m3/raw/scin/8080281084121986786.png,scin,Eczema,khac,4,scin:6868042259667551510
+data/m3/raw/scin/3209927844777750788.png,scin,Psoriasis,khac,2,scin:6920768133327802456
+data/m3/raw/scin/-1150577368597256207.png,scin,Irritant Contact Dermatitis,khac,5,scin:6923708651560535645
+data/m3/raw/scin/1106768845660990530.png,scin,Irritant Contact Dermatitis,khac,5,scin:6923708651560535645
+data/m3/raw/scin/-6198967189233641907.png,scin,Molluscum Contagiosum,khac,4,scin:7004815790618258569
+data/m3/raw/scin/-6878207016460713684.png,scin,Herpes Zoster,khac,2,scin:7013810374213366895
+data/m3/raw/scin/4473421574472991833.png,scin,Pityriasis rosea,khac,2,scin:7089137012855627786
+data/m3/raw/scin/6519570383393097240.png,scin,Pityriasis rosea,khac,2,scin:7089137012855627786
+data/m3/raw/scin/-4467578038162525293.png,scin,Acne,khac,2,scin:7148753940245439812
+data/m3/raw/scin/-7560225418262401613.png,scin,Acne,khac,2,scin:7148753940245439812
+data/m3/raw/scin/147867647468939542.png,scin,Acne,khac,2,scin:7148753940245439812
+data/m3/raw/scin/-3006354197533358732.png,scin,Tinea,khac,2,scin:7163186229337624094
+data/m3/raw/scin/-4161674729455578335.png,scin,Tinea,khac,2,scin:7163186229337624094
+data/m3/raw/scin/-5636373395601668173.png,scin,Tinea,khac,2,scin:7163186229337624094
+data/m3/raw/scin/-2243567789594868619.png,scin,Photodermatitis,khac,2,scin:7375378820280763393
+data/m3/raw/scin/-2975459292063513023.png,scin,Photodermatitis,khac,2,scin:7375378820280763393
+data/m3/raw/scin/690611403373064613.png,scin,Photodermatitis,khac,2,scin:7375378820280763393
+data/m3/raw/scin/5397770885408751384.png,scin,Perioral Dermatitis,khac,3,scin:7463553353557413034
+data/m3/raw/scin/6111009118435547945.png,scin,Perioral Dermatitis,khac,3,scin:7463553353557413034
+data/m3/raw/scin/7277809407299095249.png,scin,Perioral Dermatitis,khac,3,scin:7463553353557413034
+data/m3/raw/scin/-6956330915182663951.png,scin,Tinea,khac,4,scin:7477906497801637159
+data/m3/raw/scin/-7999945031832114033.png,scin,Tinea,khac,4,scin:7477906497801637159
+data/m3/raw/scin/-8340346798961276332.png,scin,Tinea,khac,4,scin:7477906497801637159
+data/m3/raw/scin/-8400585781561254792.png,scin,Psoriasis,khac,2,scin:7492429969609696054
+data/m3/raw/scin/2004763652489109478.png,scin,Psoriasis,khac,2,scin:7492429969609696054
+data/m3/raw/scin/-2197355568033743807.png,scin,Irritant Contact Dermatitis,khac,2,scin:7516656096665630131
+data/m3/raw/scin/139073546012313918.png,scin,Urticaria,khac,3,scin:7518955504313873550
+data/m3/raw/scin/2575487238866216554.png,scin,Urticaria,khac,3,scin:7518955504313873550
+data/m3/raw/scin/7051800646857177598.png,scin,Urticaria,khac,3,scin:7518955504313873550
+data/m3/raw/scin/2366691154046778346.png,scin,Photodermatitis,khac,3,scin:7526719171509417827
+data/m3/raw/scin/3634051722875270387.png,scin,"Abrasion, scrape, or scab",khac,3,scin:7542819626764126218
+data/m3/raw/scin/-7147666990248749019.png,scin,Urticaria,khac,3,scin:7595933408474634117
+data/m3/raw/scin/3268414439129063224.png,scin,Urticaria,khac,3,scin:7595933408474634117
+data/m3/raw/scin/-1033830156667719653.png,scin,Eczema,khac,3,scin:7658702570302360524
+data/m3/raw/scin/-4353494729755648974.png,scin,Eczema,khac,3,scin:7658702570302360524
+data/m3/raw/scin/4406486713343035934.png,scin,Insect Bite,khac,3,scin:790360683690520778
+data/m3/raw/scin/7004149058807743107.png,scin,Insect Bite,khac,3,scin:790360683690520778
+data/m3/raw/scin/7868956471890038999.png,scin,Insect Bite,khac,3,scin:790360683690520778
+data/m3/raw/scin/-6224550216172220333.png,scin,Insect Bite,khac,2,scin:7917317025299323107
+data/m3/raw/scin/-7921974087437302979.png,scin,Insect Bite,khac,2,scin:7917317025299323107
+data/m3/raw/scin/6191921190636900127.png,scin,Insect Bite,khac,2,scin:7917317025299323107
+data/m3/raw/scin/4519084321617677472.png,scin,Allergic Contact Dermatitis,khac,2,scin:7920406759212723280
+data/m3/raw/scin/-1364183926248780459.png,scin,Insect Bite,khac,2,scin:7936037408192475668
+data/m3/raw/scin/2622906802915358768.png,scin,Insect Bite,khac,2,scin:7936037408192475668
+data/m3/raw/scin/3208161204465821571.png,scin,Insect Bite,khac,2,scin:7936037408192475668
+data/m3/raw/scin/-1973566697609953379.png,scin,Pityriasis rosea,khac,4,scin:798779969514304987
+data/m3/raw/scin/-2790405936552777220.png,scin,Pityriasis rosea,khac,4,scin:798779969514304987
+data/m3/raw/scin/-5729402204506919267.png,scin,Pityriasis rosea,khac,4,scin:798779969514304987
+data/m3/raw/scin/1441065153734559518.png,scin,Urticaria,khac,4,scin:8011416491300066998
+data/m3/raw/scin/-635008992783931051.png,scin,Irritant Contact Dermatitis,khac,3,scin:8011623754421324446
+data/m3/raw/scin/-2848450773145538249.png,scin,Perioral Dermatitis,khac,2,scin:8037566014716614102
+data/m3/raw/scin/-381418599693893426.png,scin,Perioral Dermatitis,khac,2,scin:8037566014716614102
+data/m3/raw/scin/-744734008986654741.png,scin,Perioral Dermatitis,khac,2,scin:8037566014716614102
+data/m3/raw/scin/1851736223985307611.png,scin,Urticaria,khac,2,scin:8044743903952045480
+data/m3/raw/scin/-8118517888872600310.png,scin,Allergic Contact Dermatitis,khac,3,scin:8050515733006147917
+data/m3/raw/scin/-8246042384612867989.png,scin,Allergic Contact Dermatitis,khac,3,scin:8050515733006147917
+data/m3/raw/scin/453403397224857684.png,scin,Allergic Contact Dermatitis,khac,3,scin:8050515733006147917
+data/m3/raw/scin/-57638369826405659.png,scin,Melasma,khac,3,scin:8058850286709929094
+data/m3/raw/scin/-8049100538036745495.png,scin,Melasma,khac,3,scin:8058850286709929094
+data/m3/raw/scin/1614626738569121702.png,scin,Melasma,khac,3,scin:8058850286709929094
+data/m3/raw/scin/-4024400584421966811.png,scin,Impetigo,khac,2,scin:8066959403662147836
+data/m3/raw/scin/-5434656413169394416.png,scin,Impetigo,khac,2,scin:8066959403662147836
+data/m3/raw/scin/-8052395955611445748.png,scin,Allergic Contact Dermatitis,khac,5,scin:807122606870915960
+data/m3/raw/scin/2889299717727615428.png,scin,Allergic Contact Dermatitis,khac,5,scin:807122606870915960
+data/m3/raw/scin/3131220085689527684.png,scin,Allergic Contact Dermatitis,khac,5,scin:807122606870915960
+data/m3/raw/scin/-5361566185499497261.png,scin,Tinea Versicolor,khac,3,scin:8134648445171304529
+data/m3/raw/scin/-7033999585293708410.png,scin,Tinea Versicolor,khac,3,scin:8134648445171304529
+data/m3/raw/scin/-8857891249412069725.png,scin,Tinea Versicolor,khac,3,scin:8134648445171304529
+data/m3/raw/scin/2162771066394387094.png,scin,Prurigo nodularis,khac,1,scin:8253083578617667887
+data/m3/raw/scin/7597480956072963141.png,scin,Prurigo nodularis,khac,1,scin:8253083578617667887
+data/m3/raw/scin/1679361334448151803.png,scin,Hypersensitivity,khac,2,scin:8258334956028551745
+data/m3/raw/scin/5457322807659305149.png,scin,Tinea Versicolor,khac,3,scin:8302232245249626891
+data/m3/raw/scin/-4111964840562354572.png,scin,Scar Condition,khac,3,scin:8354243147634925138
+data/m3/raw/scin/-546132474602091249.png,scin,Scar Condition,khac,3,scin:8354243147634925138
+data/m3/raw/scin/6957655037802932496.png,scin,Scar Condition,khac,3,scin:8354243147634925138
+data/m3/raw/scin/-4062980895108912619.png,scin,Urticaria,khac,5,scin:8404718209035724562
+data/m3/raw/scin/-8971776612022087937.png,scin,Urticaria,khac,5,scin:8404718209035724562
+data/m3/raw/scin/-6682919596260570481.png,scin,Verruca vulgaris,khac,2,scin:8412294581104220612
+data/m3/raw/scin/-4989848506930251929.png,scin,Actinic granuloma,khac,1,scin:8468200857966741224
+data/m3/raw/scin/-983081812185534122.png,scin,Actinic granuloma,khac,1,scin:8468200857966741224
+data/m3/raw/scin/7909840548929423822.png,scin,Actinic granuloma,khac,1,scin:8468200857966741224
+data/m3/raw/scin/-4593817128438983108.png,scin,Actinic Keratosis,khac,1,scin:8471914181416373823
+data/m3/raw/scin/-6048961054497539954.png,scin,Actinic Keratosis,khac,1,scin:8471914181416373823
+data/m3/raw/scin/-3920906552180865650.png,scin,Eczema,khac,1,scin:849421289568872090
+data/m3/raw/scin/-8605852932047117115.png,scin,Eczema,khac,1,scin:849421289568872090
+data/m3/raw/scin/1806515173591470686.png,scin,Eczema,khac,1,scin:849421289568872090
+data/m3/raw/scin/-8351498747234518768.png,scin,Eczema,khac,5,scin:8514226637880851044
+data/m3/raw/scin/265617434552206306.png,scin,Eczema,khac,5,scin:8514226637880851044
+data/m3/raw/scin/-16753410666317731.png,scin,Urticaria,khac,3,scin:8516158991056796103
+data/m3/raw/scin/-5807825109361471758.png,scin,Urticaria,khac,3,scin:8516158991056796103
+data/m3/raw/scin/-8591174633182809752.png,scin,Urticaria,khac,3,scin:8516158991056796103
+data/m3/raw/scin/-4503041953801200054.png,scin,Candida intertrigo,khac,3,scin:8565577864775736896
+data/m3/raw/scin/-5780687556424937672.png,scin,Candida intertrigo,khac,3,scin:8565577864775736896
+data/m3/raw/scin/-7214679404491313290.png,scin,Candida intertrigo,khac,3,scin:8565577864775736896
+data/m3/raw/scin/4665901273249641911.png,scin,Allergic Contact Dermatitis,khac,2,scin:8718834558652706682
+data/m3/raw/scin/7368432627336000850.png,scin,Allergic Contact Dermatitis,khac,2,scin:8718834558652706682
+data/m3/raw/scin/-3039865975776090369.png,scin,Urticaria,khac,1,scin:8876878857268678510
+data/m3/raw/scin/4515658014971179915.png,scin,Urticaria,khac,1,scin:8876878857268678510
+data/m3/raw/scin/8274601404686443903.png,scin,Urticaria,khac,1,scin:8876878857268678510
+data/m3/raw/scin/-4798455247921808934.png,scin,Acne,khac,2,scin:8882862791433721722
+data/m3/raw/scin/-518631608410669346.png,scin,Drug Rash,khac,3,scin:901044982929616236
+data/m3/raw/scin/-5605676816110309090.png,scin,Drug Rash,khac,3,scin:901044982929616236
+data/m3/raw/scin/6237965279460422741.png,scin,Drug Rash,khac,3,scin:901044982929616236
+data/m3/raw/scin/-3058279806305859603.png,scin,Prurigo nodularis,khac,3,scin:9056828514990373756
+data/m3/raw/scin/-502864113819232196.png,scin,Prurigo nodularis,khac,3,scin:9056828514990373756
+data/m3/raw/scin/6993102888764442433.png,scin,Prurigo nodularis,khac,3,scin:9056828514990373756
+data/m3/raw/scin/8060891040324286128.png,scin,Insect Bite,khac,3,scin:912700613781949239
+data/m3/raw/scin/-7637867445705022563.png,scin,Eczema,khac,2,scin:9154597863499272620
+data/m3/raw/scin/6207991513722307450.png,scin,Hemangioma,khac,2,scin:9212720578959463880
+data/m3/raw/scin/-683645753310790631.png,scin,Allergic Contact Dermatitis,khac,2,scin:9222736768901635287
+data/m3/raw/scin/-7153045640070148071.png,scin,Allergic Contact Dermatitis,khac,2,scin:9222736768901635287
