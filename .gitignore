@@ -1,0 +1,10 @@
+# Dữ liệu và trọng số mô hình không đưa lên repo
+data/raw/
+data/processed/
+*.pt
+*.pth
+*.onnx
+__pycache__/
+.venv/
+.env
+node_modules/

@@ -1,0 +1,50 @@
+# acne-track-chatbot
+
+Trợ lý AI nhận diện và theo dõi các loại mụn trên khuôn mặt. Người dùng chụp ảnh mặt bằng điện thoại, trò chuyện với trợ lý và nhận một nhận định **mang tính tham khảo**, kèm theo dõi diễn tiến qua nhiều ngày.
+
+> ⚠️ Kết quả của hệ thống chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ. Hệ thống luôn khuyến nghị người dùng đến khám bác sĩ da liễu.
+
+## Hệ thống gồm những gì
+
+| Module | Chức năng | Phụ trách |
+|---|---|---|
+| Thị giác – M1, M2 | Phát hiện và đếm tổn thương theo vùng mặt; phân độ mụn trứng cá (Hayashi + ConvNeXt) | Thọ |
+| Thị giác – M3 | Phân loại 8 loại mụn + "khác"; Conformal Prediction | Khang |
+| Theo dõi diễn tiến | Căn chỉnh ảnh giữa các ngày, xác định cải thiện / ổn định / không đáp ứng / xấu đi | Khang |
+| Hội thoại và an toàn | Hỏi chủ động theo Information Gain, cờ đỏ, RAG phác đồ Bộ Y tế, bộ lọc đầu ra | Khoa |
+| Web | Cổng chất lượng ảnh, backend FastAPI, frontend, tích hợp, deploy | Phúc |
+
+![Workflow tổng thể](docs/workflows/hinh-1-workflow-tong-the.png)
+
+## Tài liệu
+
+- [Dữ liệu, phương pháp và phân công công việc](docs/phan-cong-va-du-lieu.md): link tải dữ liệu công khai, đánh giá mức đầy đủ, phương pháp cho từng phần, nhiệm vụ, output và danh sách tự kiểm thử của từng người.
+- [Thuyết minh đề tài (Word)](docs/thuyet-minh.docx)
+- Sơ đồ workflow:
+  [tổng thể](docs/workflows/hinh-1-workflow-tong-the.png) ·
+  [thị giác](docs/workflows/hinh-2-workflow-thi-giac.png) ·
+  [hội thoại](docs/workflows/hinh-3-workflow-hoi-thoai.png) ·
+  [theo dõi](docs/workflows/hinh-4-workflow-theo-doi.png) ·
+  [trả lời an toàn](docs/workflows/hinh-5-workflow-tra-loi-an-toan.png)
+
+## Cấu trúc thư mục dự kiến
+
+Thọ tạo các thư mục code ở việc TH1.
+
+```
+data/        # script tải và chuẩn bị dữ liệu (không commit ảnh)
+vision/      # M1, M2, M3, conformal, model service
+dialogue/    # hội thoại, cờ đỏ, RAG, bộ lọc đầu ra
+tracking/    # căn chỉnh ảnh, so sánh diễn tiến
+backend/     # FastAPI, cổng chất lượng ảnh
+frontend/    # giao diện web
+docs/        # tài liệu, sơ đồ
+```
+
+## Nhóm
+
+Thọ · Khang · Khoa · Phúc
+
+## Giấy phép dữ liệu
+
+ACNE04, DermNet và một số bộ dữ liệu khác chỉ được dùng cho mục đích học thuật. Không commit ảnh dữ liệu lên repo; chỉ commit script tải.
