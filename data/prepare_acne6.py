@@ -4,10 +4,11 @@ Nguồn (cột `source` trong boxes.csv):
 - hf:   SyedAliJafri/acne-detection-dataset (Hugging Face, tải tự động), ảnh gốc độ phân giải cao.
         Chỉ có mã lớp 0-5; tên lớp đã đối chiếu với bộ det6 (các hộp trùng vị trí có cùng mã).
 - det6: Roboflow "Acne Detection (6 loại)", data/raw/roboflow/acne_det6.zip. Ảnh 640x640, nhiều bản
-        xoay/lật của cùng một ảnh nằm lẫn ở cả train/valid/test, nên CHỈ dùng để train.
+        xoay/lật của cùng một ảnh nằm lẫn ở cả train/valid/test, nên CHỈ dùng để train thử. Nhãn
+        loại bị gán theo mức độ của cả ảnh, nên mô hình triển khai không học từ nguồn này.
 - scu:  Roboflow AcneSCU, data/raw/roboflow/acnescu.zip. Nhãn đa giác -> hộp. Chỉ lấy 4 loại mụn
-        (bỏ sẹo, nám, nốt ruồi, "other"). Chia train/val/test theo khối 5 mã ảnh liên tiếp, vì ảnh
-        hai nửa mặt của một người có thể nằm cạnh nhau.
+        (bỏ sẹo, nám, nốt ruồi, "other"). Chia train/val/test theo khối 5 mã ảnh liên tiếp. Cách này
+        KHÔNG tách hết theo người: vài người có ảnh ở mã cách xa nhau, rơi vào hai tập khác nhau.
 Bộ Roboflow "Acne types detection" bị loại: là bản xoay 90 độ của chính bộ hf, và tên lớp trong
 data.yaml bị hỏng (là các dòng README).
 

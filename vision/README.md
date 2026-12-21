@@ -9,7 +9,7 @@
 | Conformal mức độ (tập liền nhau, 90%) | Thọ | `conformal.py` |
 | Đóng gói: ONNX + `predict(image)` | Thọ | `export_onnx.py`, `service.py` |
 | Tăng cường mô phỏng ảnh điện thoại (dùng chung) | Thọ | `augment.py` |
-| M3 – phân loại loại mụn | Khang | – |
+| M3 – phân loại loại mụn | Khang | `m3/` |
 
 Tham số train nằm trong [config.yaml](config.yaml).
 
@@ -33,7 +33,7 @@ python -m vision.augment --n 10    # xem thử tăng cường (TH3)
 python -m vision.train_m1          # train M1 -> models/m1_lesion_yolo11s.pt
 python -m vision.eval_m1           # mAP, chọn conf + NMS trên val, MAE số đếm, Hayashi -> runs/m1_eval.json
 python -m vision.train_types --detector              # TH4, YOLO 5 lớp chỉ dùng để đánh giá
-python -m vision.train_types --sources hf det6 scu   # loại tổn thương
+python -m vision.train_types --sources hf scu        # loại tổn thương (det6 hỏng nhãn, không dùng)
 python -m vision.train_types --deploy                # chọn theo val, chép sang models/
 python -m vision.train_m2          # train M2 + conformal -> runs/m2/m2_eval.json
 python -m vision.fuse_grade        # so sánh Hayashi / M2 / kết hợp -> runs/grade_fusion_eval.json

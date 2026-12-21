@@ -1,6 +1,9 @@
 {
-  "chosen": "hf+det6+scu",
+  "chosen": "hf+scu",
   "chosen_by": "mean_macro_f1 trên val",
+  "excluded_sources": [
+    "det6"
+  ],
   "runs": {
     "hf": {
       "sources": [

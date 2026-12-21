@@ -1,0 +1,28 @@
+{
+  "note": "loại do bộ phân loại gán cho mọi tổn thương M1 tìm được trên 117 ảnh val ACNE04",
+  "hf": {
+    "comedone": 1260,
+    "papule": 533,
+    "pustule": 373,
+    "nodule": 286,
+    "dark_spot": 1016
+  },
+  "hf+scu": {
+    "comedone": 1027,
+    "papule": 1000,
+    "pustule": 302,
+    "nodule": 256,
+    "dark_spot": 883
+  },
+  "hf+det6+scu": {
+    "comedone": 956,
+    "papule": 901,
+    "pustule": 290,
+    "nodule": 431,
+    "dark_spot": 890
+  },
+  "nodule_share_level_3": {
+    "hf+scu": "146/888",
+    "hf+det6+scu": "339/888"
+  }
+}

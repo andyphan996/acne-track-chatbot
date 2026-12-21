@@ -6,7 +6,8 @@ Bộ phân loại (dùng trong service): nhận ô quanh từng tổn thương, 
 YOLO 5 lớp chỉ để báo mAP@0.5 theo từng loại như yêu cầu TH4; service không dùng.
 
 Chạy: python -m vision.train_types --sources hf            # thử từng tổ hợp dữ liệu
-      python -m vision.train_types --sources hf det6 scu
+      python -m vision.train_types --sources hf scu
+      python -m vision.train_types --audit-labels          # soát nhãn từng nguồn
       python -m vision.train_types --deploy                # chọn theo val, chép sang models/
       python -m vision.train_types --detector              # YOLO 5 lớp
 """
@@ -209,10 +210,19 @@ def deploy_best(cfg: dict) -> None:
     runs = resolve(cfg, "runs") / "types"
     res = {p.parent.name: json.loads(p.read_text("utf-8")) for p in runs.glob("*/eval.json")}
     res.pop("smoke", None)
-    best = max(res, key=lambda k: res[k]["val"]["mean_macro_f1"])
-    shutil.copy(runs / best / "best.pth", resolve(cfg, "models") / "lesion_type_convnext_t.pth")
+    banned = set(cfg["types"]["excluded_sources"])
+    ok = [k for k, v in res.items() if not banned & set(v["sources"])]
+    best = max(ok, key=lambda k: res[k]["val"]["mean_macro_f1"])
+    pth = resolve(cfg, "models") / "lesion_type_convnext_t.pth"
+    shutil.copy(runs / best / "best.pth", pth)
+    pth.with_suffix(".onnx").unlink(missing_ok=True)  # service ưu tiên ONNX, đừng để bản cũ lại
     save_json(
-        {"chosen": best, "chosen_by": "mean_macro_f1 trên val", "runs": res},
+        {
+            "chosen": best,
+            "chosen_by": "mean_macro_f1 trên val",
+            "excluded_sources": sorted(banned),
+            "runs": res,
+        },
         runs / "types_eval.json",
     )
     for k, v in res.items():
@@ -223,7 +233,24 @@ def deploy_best(cfg: dict) -> None:
                 for s in ("val", "test")
             },
         )
-    print("Chọn:", best)
+    print("Chọn:", best, "- chạy tiếp: python -m vision.export_onnx")
+
+
+def audit_labels(cfg: dict) -> None:
+    """Loại có bị gán theo mức độ của cả ảnh không: tỉ lệ từng loại theo mức ACNE04, tập train."""
+    df = pd.read_csv(resolve(cfg, "acne6_root") / "boxes.csv")
+    level = pd.read_csv(resolve(cfg, "metadata")).set_index("file_name")["level"]
+    df = df[df["is_acne04"] & (df["subset"] == "train")]
+    out = {}
+    for src, g in df.groupby("source"):
+        t = pd.crosstab(g["source_name"].map(level), g["type"]).reindex(columns=TYPES, fill_value=0)
+        print(src, t, sep="\n")
+        out[src] = {
+            "boxes_by_level": {str(int(k)): r.to_dict() for k, r in t.iterrows()},
+            "images": int(g["file"].nunique()),
+            "images_single_type": int((g.groupby("file")["type"].nunique() == 1).sum()),
+        }
+    save_json(out, resolve(cfg, "runs") / "types" / "types_label_audit.json")
 
 
 def train_detector(cfg: dict, epochs: int | None) -> None:
@@ -280,13 +307,16 @@ def train_detector(cfg: dict, epochs: int | None) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--detector", action="store_true", help="train YOLO 5 lớp")
-    ap.add_argument("--sources", nargs="+", default=["hf", "det6", "scu"], help="nguồn để train")
+    ap.add_argument("--sources", nargs="+", default=["hf", "scu"], help="nguồn để train")
+    ap.add_argument("--audit-labels", action="store_true", help="soát nhãn loại theo mức độ")
     ap.add_argument("--deploy", action="store_true", help="chọn tổ hợp tốt nhất trên val")
     ap.add_argument("--epochs", type=int, help="ghi đè số epoch (chạy thử)")
     args = ap.parse_args()
     cfg = load_config()
     seed_everything(cfg["seed"])
-    if args.deploy:
+    if args.audit_labels:
+        audit_labels(cfg)
+    elif args.deploy:
         deploy_best(cfg)
     elif args.detector:
         train_detector(cfg, args.epochs)

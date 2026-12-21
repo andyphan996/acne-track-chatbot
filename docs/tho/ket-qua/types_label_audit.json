@@ -1,0 +1,70 @@
+{
+  "det6": {
+    "boxes_by_level": {
+      "0": {
+        "comedone": 636,
+        "papule": 149,
+        "pustule": 55,
+        "nodule": 15,
+        "dark_spot": 442
+      },
+      "1": {
+        "comedone": 333,
+        "papule": 262,
+        "pustule": 2717,
+        "nodule": 25,
+        "dark_spot": 524
+      },
+      "2": {
+        "comedone": 156,
+        "papule": 258,
+        "pustule": 113,
+        "nodule": 153,
+        "dark_spot": 158
+      },
+      "3": {
+        "comedone": 0,
+        "papule": 2,
+        "pustule": 26,
+        "nodule": 5012,
+        "dark_spot": 0
+      }
+    },
+    "images": 819,
+    "images_single_type": 508
+  },
+  "hf": {
+    "boxes_by_level": {
+      "0": {
+        "comedone": 433,
+        "papule": 124,
+        "pustule": 33,
+        "nodule": 14,
+        "dark_spot": 449
+      },
+      "1": {
+        "comedone": 227,
+        "papule": 443,
+        "pustule": 210,
+        "nodule": 36,
+        "dark_spot": 760
+      },
+      "2": {
+        "comedone": 63,
+        "papule": 201,
+        "pustule": 90,
+        "nodule": 11,
+        "dark_spot": 155
+      },
+      "3": {
+        "comedone": 79,
+        "papule": 92,
+        "pustule": 118,
+        "nodule": 11,
+        "dark_spot": 12
+      }
+    },
+    "images": 532,
+    "images_single_type": 173
+  }
+}

@@ -68,4 +68,7 @@ types:
   workers: 4
   patience: 8
   max_per_source_type: 4000
+  # det6 gán loại theo mức độ của cả ảnh (ảnh rất nặng: 99% hộp là "nốt"), nên không triển khai
+  # mô hình nào học từ nguồn này (vision.train_types --audit-labels)
+  excluded_sources: [det6]
   detector_epochs: 50     # YOLO 5 lớp, chỉ để báo mAP@0.5 theo từng loại (TH4)

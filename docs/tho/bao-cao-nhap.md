@@ -35,7 +35,7 @@ Khi suy luận, chạy trên từng ô, đổi tọa độ về ảnh gốc rồ
 Lần train này bị ngắt và chạy tiếp hai lần từ checkpoint.
 
 **Thử học thuộc.** Train trên 53 ô của 7 ảnh mức nhẹ, tắt tăng cường (`vision/overfit_m1.py`): mAP50 trên chính các ô đó
-đạt **0,974** sau 60 epoch, cho thấy mô hình học được tập nhỏ này. Bước này được làm sau lần train chính.
+đạt **0,974** sau 60 epoch, loss hộp giảm 3,25 → 0,29 và loss phân lớp 9,40 → 0,30, cho thấy mô hình học được tập nhỏ này. Bước này được làm sau lần train chính.
 
 **Kết quả** (epoch tốt nhất: 60):
 
@@ -86,11 +86,16 @@ M1 học nhãn Acne04-v2 nên chỉ biết "có tổn thương". Để đếm th
 | Nguồn | Ảnh train / val / test | Hộp train | Ghi chú |
 |---|---|---|---|
 | `hf`: bản đăng lại trên Hugging Face | 704 / 63 / 150 | 5.646 | phần lớn là ảnh ACNE04, chia theo đúng tập của M1/M2 |
-| `det6`: Roboflow Acne Detection 6 loại | 990 / – / – | 13.683 | chỉ để train: split có sẵn để lẫn các bản xoay, lật của cùng một ảnh |
+| `det6`: Roboflow Acne Detection 6 loại | 990 / – / – | 13.683 | chỉ để train thử, **không dùng khi triển khai** (nhãn hỏng, xem dưới) |
 | `scu`: Roboflow AcneSCU | 205 / 40 / 30 | 11.674 | đa giác → hộp; bỏ sẹo, nám, nốt ruồi; không có nhãn đốm thâm |
 
-Đã loại 342 ảnh `det6` và 5 ảnh `hf` vì là ảnh val/test hoặc gần giống (so perceptual hash cả bản lật và xoay). Bộ Roboflow
-"Acne types detection" không dùng: cùng nguồn ảnh với `hf` và tên lớp trong file xuất ra bị hỏng.
+Ảnh `hf`/`det6` có tên trong ACNE04 theo đúng tập của ACNE04. 335 ảnh `det6` là ảnh val/test ACNE04 nên bị loại. Ảnh ngoài ACNE04 được so
+perceptual hash (cả bản lật và xoay) với ảnh val/test: loại thêm 7 ảnh `det6` và 5 ảnh `hf`. Bộ Roboflow "Acne types detection"
+không dùng: cùng nguồn ảnh với `hf` và tên lớp trong file xuất ra bị hỏng.
+
+**Nhãn `det6` không dùng được.** Đối chiếu loại với mức độ ACNE04 trên tập train
+([types_label_audit.json](ket-qua/types_label_audit.json)): ở ảnh mức rất nặng, 5.012/5.040 hộp (99%) là "nốt"; ở ảnh mức trung bình, 70% là
+"mụn mủ". Tức là loại bị gán theo mức độ của cả ảnh. Bộ `hf` không có hiện tượng này (4% nốt ở mức rất nặng).
 
 **Chọn dữ liệu train** theo trung bình macro-F1 trên hai tập **val**:
 
@@ -98,20 +103,23 @@ M1 học nhãn Acne04-v2 nên chỉ biết "có tổn thương". Để đếm th
 |---|---|---|
 | hf | 0,768 / 0,472 / 0,620 | 0,659 / 0,396 |
 | hf + det6 | 0,705 / 0,411 / 0,558 | 0,580 / 0,349 |
-| hf + scu | 0,658 / 0,748 / 0,7029 | 0,632 / 0,749 |
-| **hf + det6 + scu (chọn)** | 0,637 / 0,770 / **0,7031** | 0,580 / 0,736 |
+| **hf + scu (chọn)** | 0,658 / 0,748 / **0,7029** | 0,632 / 0,749 |
+| hf + det6 + scu | 0,637 / 0,770 / 0,7031 | 0,580 / 0,736 |
 
-Hai tổ hợp cuối gần như hòa trên val; trên test `hf + scu` nhỉnh hơn, nhưng chúng tôi không đổi lựa chọn theo test.
+Hai tổ hợp cuối hòa nhau trên val. Bản đầu tiên chúng tôi chọn có `det6`, nhưng khi chạy cùng M1 trên 117 ảnh val, nó gọi 38% tổn thương của
+ảnh rất nặng là nốt/nang, so với 16% của `hf + scu` ([types_val_m1_counts.json](ket-qua/types_val_m1_counts.json)). Vì nhãn `det6` hỏng, mọi tổ hợp chứa
+nguồn này bị loại khỏi lựa chọn. Quyết định dựa trên nhãn train và ảnh val; số liệu test của các tổ hợp đã được xem trước đó.
 
 **Kết quả bản được chọn trên test** (F1 từng loại, trong ngoặc là số tổn thương):
 
 | | Nhân mụn | Sẩn | Mụn mủ | Nốt/nang | Đốm thâm | Accuracy | Macro-F1 |
 |---|---|---|---|---|---|---|---|
-| hf (968) | 0,77 (209) | 0,52 (187) | 0,51 (110) | 0,25 (30) | 0,85 (432) | 0,706 | 0,580 |
-| scu (2.276) | 0,91 (1.358) | 0,83 (715) | 0,71 (181) | 0,50 (22) | – | 0,861 | 0,736 |
+| hf (968) | 0,79 (209) | 0,53 (187) | 0,57 (110) | 0,41 (30) | 0,87 (432) | 0,739 | 0,632 |
+| scu (2.276) | 0,93 (1.358) | 0,85 (715) | 0,70 (181) | 0,51 (22) | – | 0,880 | 0,749 |
 
 Luôn đoán loại đông nhất chỉ đạt accuracy 0,446 (hf) và 0,597 (scu). **Nốt/nang yếu nhất** và có rất ít mẫu test: số đếm
-nốt/nang chỉ nên xem là gợi ý.
+nốt/nang chỉ nên xem là gợi ý. Điểm trên `scu` có thể cao hơn thực tế, vì bộ này không có mã người và chúng tôi thấy có người xuất hiện ở
+cả train lẫn val/test.
 
 **Đánh giá phát hiện theo loại (TH4).** YOLO11s năm lớp khởi tạo từ trọng số M1 và học trên các ô ảnh của nguồn `hf`.
 Mô hình này chỉ dùng để báo cáo [AP từng loại](ket-qua/types_det_eval.json). Service vẫn dùng M1 để định vị rồi phân loại bằng ConvNeXt-T.
@@ -177,7 +185,7 @@ Hiệu chỉnh trên val (117 ảnh), α = 0,1 (mục tiêu độ phủ 90%). Đ
 | **Conformal trên mô hình kết hợp (triển khai)** | **0,914** | 1,33 | 70,9% | 100% |
 | APS thứ tự (để so sánh) | 1,000 | 2,72 | 2,4% | 100% |
 
-APS thứ tự phủ quá mức (tập gần như luôn chứa 3–4 mức, không hữu ích), nên chọn cách đoạn liền ở trên.
+APS thứ tự phủ quá mức (độ phủ 100%, trung bình 2,72 trên 4 mức mỗi tập, ít thông tin), nên chọn cách đoạn liền ở trên.
 
 Độ phủ theo từng mức (kết hợp): nhẹ 93,2%, trung bình 92,9%, nặng 88,9%, rất nặng **80,8%**. Mục tiêu 90% áp dụng cho toàn tập. Nhóm rất nặng chỉ có 26 ảnh test, trong đó 5 ảnh có mức thật nằm ngoài tập dự đoán.
 
@@ -185,7 +193,7 @@ APS thứ tự phủ quá mức (tập gần như luôn chứa 3–4 mức, khô
 
 - M1, M2 và bộ phân loại loại tổn thương xuất ONNX (`vision/export_onnx.py`). So với PyTorch trên 10 ảnh test ở đúng ngưỡng
   triển khai: số đếm M1 lệch **0** (138 tổn thương), hộp lệch tối đa 0,1 px, xác suất M2 lệch tối đa **4,8 × 10⁻⁷**, xác suất loại
-  tổn thương **2,6 × 10⁻⁶** (yêu cầu < 0,01).
+  tổn thương **1,5 × 10⁻⁶** (yêu cầu < 0,01).
 - `VisionService.predict(image)` nhận đường dẫn, bytes, ảnh PIL hoặc mảng numpy, trả JSON: `lesions` (hộp, loại, vùng, điểm),
   `counts_by_type` (đúng 4 khóa: comedone, papule, pustule, nodule), `counts_by_region` (dùng chung định nghĩa vùng
   `tracking.regions` của Khang qua điểm mốc MediaPipe), `severity`, `severity_set`, `severity_probs`, `severity_hayashi`,
@@ -195,20 +203,23 @@ APS thứ tự phủ quá mức (tập gần như luôn chứa 3–4 mức, khô
 - Trường hợp biên đã test (`tests/test_service.py`): file hỏng, rỗng hoặc bị cắt cụt → `ValueError` rõ ràng; cạnh ngắn dưới 64 px →
   báo lỗi; ảnh không có mặt → vẫn trả kết quả, `face_detected = false`; ảnh xoay, xám, có kênh alpha, có thẻ EXIF.
 - Thời gian một ảnh (`vision/benchmark.py`, trung vị 20 ảnh test, gồm cả MediaPipe): **1,6 s** (PyTorch + GPU RTX 5060 Laptop),
-  **2,1 s** (ONNX trên CPU), đo khi máy có mở ứng dụng khác. Chế độ ONNX vẫn cần cài PyTorch vì M1 chạy qua ultralytics.
+  **2,2 s** (ONNX trên CPU), đo khi máy có mở ứng dụng khác. Chế độ ONNX vẫn cần cài PyTorch vì M1 chạy qua ultralytics.
 
 ## 7. Tái lập (TH10)
 
-Chạy lại phần **đánh giá** trên trọng số đã lưu cho kết quả trùng khớp: M1 trùng hoàn toàn; M2 (`vision.train_m2 --eval-only`)
+Chạy lại phần **đánh giá** trên trọng số đã lưu cho kết quả trùng khớp: M1 trùng hoàn toàn
+([m1_repeat.json](ket-qua/m1_repeat.json)); M2 (`vision.train_m2 --eval-only`)
 lệch xác suất tối đa 2,9 × 10⁻⁸ trên test, dự đoán trùng 100%. Phần **train** không tái lập từng bit (`deterministic=False`,
 M1 bị ngắt và chạy tiếp), train lại sẽ ra trọng số hơi khác.
 
 ## 8. Giới hạn
 
 - **Loại tổn thương còn yếu ở nốt/nang** và hay lẫn sẩn với mụn mủ. F1 của bộ phân loại ở mục 2.1 đo trên tâm hộp do người gán nhãn, khi chạy
-  thật còn cộng thêm sai số của M1. Nhãn `hf`, `det6` do cộng đồng gán, chưa được bác sĩ kiểm tra.
+  thật còn cộng thêm sai số của M1. Nhãn `hf` do cộng đồng gán, chưa được bác sĩ kiểm tra. Hệ thống có xu hướng đếm
+  thừa nốt/nang: trên ảnh val, 7% tổn thương M1 tìm được bị gọi là nốt/nang, trong khi nhãn `hf` chỉ có khoảng 3%.
 - **Ảnh chụp bằng máy chuyên dụng**, không phải điện thoại; tăng cường chỉ mô phỏng một phần. Cần bộ ảnh thật (KG5).
-- **Nguy cơ trùng người giữa train và test.** Split chính thức chia theo ảnh. Việc loại trùng theo hash không loại được những ảnh khác nhau của cùng một người.
+- **Trùng người giữa train và test.** Split chính thức ACNE04 chia theo ảnh; xem bằng mắt thấy có người nằm ở cả hai tập. Bộ AcneSCU cũng vậy.
+  Lọc theo hash không loại được các ảnh khác nhau của cùng một người.
   Số liệu trên người hoàn toàn mới có thể thấp hơn.
 - Thư mục Drive của ACNE04 không có tập ảnh phụ 1024 riêng. Bản Hugging Face `ManuelHettich/acne04` có thêm ảnh
   (`acnemedium`) nhưng không kèm mức độ, nên không dùng.

@@ -118,6 +118,12 @@ def test_onnx_only_without_optional_types(tmp_path, monkeypatch, prefer_onnx):
     assert service.types_run is None
 
 
+def test_huge_image_raises_value_error(monkeypatch):
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 5000)  # quá 2 lần ngưỡng thì PIL từ chối
+    with pytest.raises(ValueError, match="quá lớn"):
+        open_image(_encoded(Image.new("RGB", (200, 200))))
+
+
 # ---------- cần trọng số ----------
 @pytest.fixture(scope="module")
 def svc():
@@ -130,9 +136,7 @@ def svc():
 
 def _sample_image() -> Path:
     imgs = sorted((ROOT / "data/processed/acne04/images").glob("*.jpg"))
-    if not imgs:
-        pytest.skip("chưa có ảnh ACNE04")
-    return imgs[0]
+    return imgs[0] if imgs else ROOT / "tests/data/face.jpg"  # máy không có ACNE04
 
 
 def _check(out: dict) -> None:

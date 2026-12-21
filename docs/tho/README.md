@@ -6,17 +6,17 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 
 | Việc | Trạng thái | Ở đâu |
 |---|---|---|
-| TH1 – Môi trường, repo chung | Xong: `requirements.txt` gộp cả thư viện của Khang và backend; thư mục `backend/`, `dialogue/`, `frontend/` | `requirements.txt`, README gốc |
-| TH2 – Dữ liệu | Xong: ACNE04 1.457 ảnh, nhãn v2 → YOLO, loại 15 ảnh trùng; gộp thêm AcneSCU, Acne Detection 6 loại và bản Hugging Face có nhãn loại. Drive ACNE04 không có tập 1024 riêng | `data/prepare_acne04.py`, `data/prepare_acne6.py` |
+| TH1 – Môi trường, repo chung | Xong, đã thử cài từ bản clone sạch (21/12/2026): `requirements.txt` gộp cả thư viện của Khang và backend; thư mục `backend/`, `dialogue/`, `frontend/` | `requirements.txt`, README gốc |
+| TH2 – Dữ liệu | Xong: ACNE04 1.457 ảnh, nhãn v2 → YOLO, loại 15 ảnh trùng; thêm AcneSCU và bản Hugging Face có nhãn loại; bộ Acne Detection 6 loại bị loại vì nhãn hỏng, Acne Types vì trùng nguồn. Drive ACNE04 không có tập 1024 riêng | `data/prepare_acne04.py`, `data/prepare_acne6.py` |
 | TH3 – Augmentation điện thoại | Xong, đã xem bằng mắt; Khang dùng được cho M3 | `vision/augment.py` |
-| TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514. [YOLO 5 lớp chỉ để đánh giá](ket-qua/types_det_eval.json) đạt mAP@0,5 val/test 0,243 / 0,242. Bộ phân loại 5 loại tổn thương có macro-F1 test 0,58 (hf) / 0,74 (AcneSCU) | `vision/train_m1.py`, `vision/train_types.py` |
+| TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514. [YOLO 5 lớp chỉ để đánh giá](ket-qua/types_det_eval.json) đạt mAP@0,5 val/test 0,243 / 0,242. Bộ phân loại 5 loại tổn thương có macro-F1 test 0,63 (hf) / 0,75 (AcneSCU) | `vision/train_m1.py`, `vision/train_types.py` |
 | TH5 – Chốt M1 | Xong: so với YOLOv8s-P2 (mAP val 0,511 < 0,540) → giữ YOLO11s; conf 0,15 và NMS IoU 0,3 chọn trên val | `vision/eval_m1.py` |
 | TH6 – Train M2 | Xong: ConvNeXt-T, QWK test **0,872** (đoán mức phổ biến: 0) | `vision/train_m2.py` |
 | TH7 – Kết hợp Hayashi + M2 | Xong: so sánh 3 cách; LogReg chỉ fit trên val | `vision/fuse_grade.py` |
 | TH8 – Conformal mức độ | Xong: độ phủ test 0,914 (mức rất nặng chỉ 0,81), 100% tập liền nhau | `vision/conformal.py` |
-| TH9 – Đóng gói | Xong: ONNX khớp PyTorch, `VisionService.predict` trả JSON đúng khóa hợp đồng, 1,6–2,1 s/ảnh | `vision/service.py`, `vision/export_onnx.py`, `vision/benchmark.py` |
+| TH9 – Đóng gói | Xong: ONNX khớp PyTorch, `VisionService.predict` trả JSON đúng khóa hợp đồng, 1,6–2,2 s/ảnh | `vision/service.py`, `vision/export_onnx.py`, `vision/benchmark.py` |
 | TH10 – Đánh giá test ACNE04 | Xong, đánh giá lại trên cùng trọng số cho kết quả trùng khớp | `runs/*_eval.json`, [ket-qua/](ket-qua/) |
-| TH11 – Báo cáo | Bản nháp có số liệu thật | [bao-cao-nhap.md](bao-cao-nhap.md) |
+| TH11 – Báo cáo | Xong, đủ số liệu và giới hạn; chờ gộp vào báo cáo chung (KH9) | [bao-cao-nhap.md](bao-cao-nhap.md) |
 | TH12 – Kiểm thử end-to-end | Chờ backend (Phúc) và hội thoại (Khoa). Đã test `predict()` → `tracking.compare` | – |
 
 ## Kết quả chính (test ACNE04 fold 0)

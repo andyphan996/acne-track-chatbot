@@ -71,3 +71,24 @@ def test_classify_lesions_shapes():
     p = classify_lesions(run, im, np.tile([10, 10, 20, 20], (70, 1)), batch=64)
     assert p.shape == (70, len(TYPES)) and calls == [64, 6]
     assert np.allclose(p.sum(1), 1)
+
+
+def test_deploy_skips_excluded_sources_and_drops_stale_onnx(tmp_path, monkeypatch):
+    import json
+
+    from vision import train_types
+
+    cfg = {"types": {"excluded_sources": ["det6"]}}
+    monkeypatch.setattr(train_types, "resolve", lambda _cfg, key: tmp_path / key)
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models/lesion_type_convnext_t.onnx").write_text("cu")
+    for name, f1 in (("hf", 0.5), ("hf+scu", 0.7), ("hf+det6+scu", 0.9)):
+        d = tmp_path / "runs/types" / name
+        d.mkdir(parents=True)
+        (d / "best.pth").write_text(name)
+        m = {"mean_macro_f1": f1}
+        res = {"sources": name.split("+"), "val": m, "test": m}
+        (d / "eval.json").write_text(json.dumps(res))
+    train_types.deploy_best(cfg)
+    assert (tmp_path / "models/lesion_type_convnext_t.pth").read_text() == "hf+scu"
+    assert not (tmp_path / "models/lesion_type_convnext_t.onnx").exists()

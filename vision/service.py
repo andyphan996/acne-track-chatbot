@@ -66,6 +66,8 @@ def open_image(image: Image.Image | np.ndarray | bytes | str | Path) -> Image.Im
     # ModuleNotFoundError: ultralytics thay Image.open, gặp file lạ thì đòi pi_heif (ảnh HEIC)
     except (UnidentifiedImageError, ModuleNotFoundError, OSError, SyntaxError, TypeError) as e:
         raise ValueError("Không đọc được ảnh (file hỏng hoặc định dạng không hỗ trợ)") from e
+    except Image.DecompressionBombError as e:
+        raise ValueError("Ảnh quá lớn (vượt giới hạn điểm ảnh)") from e
     if min(im.size) < MIN_SIDE:
         raise ValueError(f"Ảnh quá nhỏ (cạnh ngắn < {MIN_SIDE} px)")
     return im

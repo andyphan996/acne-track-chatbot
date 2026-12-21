@@ -7,13 +7,13 @@
     "CPUExecutionProvider"
   ],
   "pytorch": {
-    "median_s": 1.58,
-    "mean_s": 1.49,
-    "max_s": 2.35
+    "median_s": 1.56,
+    "mean_s": 1.38,
+    "max_s": 1.74
   },
   "onnx": {
-    "median_s": 2.13,
-    "mean_s": 2.13,
-    "max_s": 3.13
+    "median_s": 2.18,
+    "mean_s": 2.1,
+    "max_s": 3.2
   }
 }

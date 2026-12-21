@@ -1,6 +1,6 @@
 # Môi trường chung của nhóm (thị giác M1/M2/M3, theo dõi, backend) - Python 3.12.
 # Cài:  pip install -r requirements.txt
-#   hoặc: uv venv --python 3.12 && uv pip install -r requirements.txt
+#   hoặc: uv venv --python 3.12 && uv pip install -r requirements.txt --index-strategy unsafe-best-match
 # PyTorch 2.11 bản CUDA 12.8 (driver NVIDIA >= 570, chạy được cả RTX 50xx). Máy không có GPU: bỏ dòng index dưới,
 # pip sẽ cài bản CPU.
 --extra-index-url https://download.pytorch.org/whl/cu128
