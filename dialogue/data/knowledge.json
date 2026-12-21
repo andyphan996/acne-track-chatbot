@@ -1,0 +1,245 @@
+[
+ {
+  "id": "tc_rua_mat",
+  "loai": "mun_trung_ca",
+  "muc": "cham_soc",
+  "text": "Rửa mặt nhẹ nhàng 1-2 lần mỗi ngày. Rửa nhiều hơn hoặc chà xát mạnh không có thêm lợi ích.",
+  "source": "Cẩm nang MSD, Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Các vùng bị thương tổn phải được làm sạch 1 hoặc 2 lần/ngày, nhưng việc rửa nhiều, sử dụng xà phòng kháng khuẩn và chà xát sẽ không làm tăng thêm lợi ích."
+ },
+ {
+  "id": "tc_my_pham",
+  "loai": "mun_trung_ca",
+  "muc": "phong_benh",
+  "text": "Tránh mỹ phẩm, kem dưỡng da gây bít tắc lỗ chân lông.",
+  "source": "Cẩm nang MSD, Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Mỹ phẩm gây bít tắc, chất tẩy rửa, kem dưỡng da, và quần áo"
+ },
+ {
+  "id": "tc_an_uong",
+  "loai": "mun_trung_ca",
+  "muc": "phong_benh",
+  "text": "Về ăn uống, hướng dẫn 2023 của Bộ Y tế khuyên tránh ăn uống quá nhiều đường, sữa. Bằng chứng về từng món ăn vẫn còn tranh cãi.",
+  "source": "QĐ 4416/QĐ-BYT (2023)",
+  "url": "https://bvtn.org.vn/wp-content/uploads/securepdfs/2024/06/Huong-dan-Chan-doan-va-dieu-tri-cac-benh-da-lieu-2023.pdf",
+  "quote": "Tránh các yếu tố khởi động, kích thích làm bệnh nặng lên như stress, thức khuya, làm việc quá sức, ăn uống quá nhiều đường, sữa."
+ },
+ {
+  "id": "tc_stress",
+  "loai": "mun_trung_ca",
+  "muc": "phong_benh",
+  "text": "Tránh căng thẳng, thức khuya và làm việc quá sức.",
+  "source": "QĐ 4416/QĐ-BYT (2023)",
+  "url": "https://bvtn.org.vn/wp-content/uploads/securepdfs/2024/06/Huong-dan-Chan-doan-va-dieu-tri-cac-benh-da-lieu-2023.pdf",
+  "quote": "Tránh các yếu tố khởi động, kích thích làm bệnh nặng lên như stress, thức khuya, làm việc quá sức, ăn uống quá nhiều đường, sữa."
+ },
+ {
+  "id": "tc_san_pham",
+  "loai": "mun_trung_ca",
+  "muc": "cham_soc",
+  "text": "Chọn sữa rửa mặt và dưỡng ẩm loại kiềm dầu, hợp với da của bạn.",
+  "source": "QĐ 4416/QĐ-BYT (2023)",
+  "url": "https://bvtn.org.vn/wp-content/uploads/securepdfs/2024/06/Huong-dan-Chan-doan-va-dieu-tri-cac-benh-da-lieu-2023.pdf",
+  "quote": "Sử dụng sản phẩm chăm sóc da phù hợp: sản phẩm rửa mặt, dưỡng ẩm kiềm dầu."
+ },
+ {
+  "id": "tc_corticoid",
+  "loai": "mun_trung_ca",
+  "muc": "phong_benh",
+  "text": "Không tự bôi kem trộn hoặc kem có corticoid để trị mụn.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Hạn chế dùng thuốc có chứa các chất thuộc nhóm halogen, corticoid."
+ },
+ {
+  "id": "nam_mo_hoi",
+  "loai": "mun_nam",
+  "muc": "phong_benh",
+  "text": "Mồ hôi nhiều, kem dưỡng và kem chống nắng gây bít da là các yếu tố thuận lợi. Nên lau khô mồ hôi và chọn sản phẩm không gây bít tắc.",
+  "source": "DermNet, Malassezia folliculitis",
+  "url": "https://dermnetnz.org/topics/malassezia-folliculitis",
+  "quote": "Occlusion from emollients and sunscreens"
+ },
+ {
+  "id": "nam_tai_phat",
+  "loai": "mun_nam",
+  "muc": "khi_nao_kham",
+  "text": "Tình trạng này hay tái phát và dễ nhầm với mụn trứng cá, nên cần bác sĩ xác nhận trước khi điều trị.",
+  "source": "DermNet, Malassezia folliculitis",
+  "url": "https://dermnetnz.org/topics/malassezia-folliculitis",
+  "quote": "Malassezia folliculitis has a tendency to recur"
+ },
+ {
+  "id": "nl_ve_sinh",
+  "loai": "viem_nang_long",
+  "muc": "cham_soc",
+  "text": "Rửa tay thường xuyên bằng xà phòng. Tránh cào gãi, kích thích vùng bị viêm.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Tránh cào gãi, kích thích thương tổn."
+ },
+ {
+  "id": "nl_ma_sat",
+  "loai": "viem_nang_long",
+  "muc": "phong_benh",
+  "text": "Hạn chế mồ hôi đọng, ma sát và bít tắc da.",
+  "source": "Cẩm nang MSD, Viêm nang lông",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/nhi%E1%BB%85m-tr%C3%B9ng-da-do-vi-khu%E1%BA%A9n/vi%C3%AAm-nang-l%C3%B4ng",
+  "quote": "mồ hôi, chấn thương, ma sát và bít tắc da được biết là có khả năng gây nhiễm trùng"
+ },
+ {
+  "id": "nl_nong_am",
+  "loai": "viem_nang_long",
+  "muc": "phong_benh",
+  "text": "Tránh môi trường nóng ẩm và hóa chất dầu mỡ dính lên da.",
+  "source": "QĐ 4416/QĐ-BYT (2023)",
+  "url": "https://bvtn.org.vn/wp-content/uploads/securepdfs/2024/06/Huong-dan-Chan-doan-va-dieu-tri-cac-benh-da-lieu-2023.pdf",
+  "quote": "Tránh các yếu tố thuận lợi như môi trường nóng ẩm, các hóa chất dầu mỡ."
+ },
+ {
+  "id": "nl_cao_rau",
+  "loai": "viem_nang_long",
+  "muc": "phong_benh",
+  "text": "Nếu nốt nổi ở cằm sau khi cạo râu, có thể lông mọc ngược. Nên tạm ngừng cạo sát và hỏi bác sĩ nếu không đỡ.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "hay gặp ở vùng cằm do cạo râu gây hiện tượng lông chọc thịt"
+ },
+ {
+  "id": "nl_khong_nan_nhot",
+  "loai": "viem_nang_long",
+  "muc": "khi_nao_kham",
+  "text": "Nếu nốt sưng to, đau như nhọt: không tự nặn. Nhọt ở môi trên hoặc má có thể gây biến chứng nặng, cần đi khám sớm.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Nhọt ở vùng môi trên, ở má có thể dẫn đến viêm tĩnh mạch xoang hang và nhiễm khuẩn huyết."
+ },
+ {
+  "id": "co_khong_tu_ngung",
+  "loai": "mun_corticoid",
+  "muc": "khi_nao_kham",
+  "text": "Da thường bùng phát lại khi ngừng kem chứa corticoid. Nên đi khám và mang theo sản phẩm để bác sĩ hướng dẫn cách ngừng.",
+  "source": "Topical corticosteroid-induced rosacea-like dermatitis, 110 ca",
+  "url": "https://pubmed.ncbi.nlm.nih.gov/21220878/",
+  "quote": "Most of the patients had rebound phenomenon on discontinuation of the steroid."
+ },
+ {
+  "id": "co_khong_boi_tiep",
+  "loai": "mun_corticoid",
+  "muc": "phong_benh",
+  "text": "Không mua thêm hoặc đổi sang kem trộn khác. Corticoid có thể gây mụn ở mặt.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Corticoid có thể gây trứng cá ở mặt"
+ },
+ {
+  "id": "ro_tac_nhan",
+  "loai": "rosacea",
+  "muc": "phong_benh",
+  "text": "Ghi lại và tránh những thứ làm mặt đỏ bừng: nắng, căng thẳng, thời tiết nóng hoặc lạnh, rượu bia, đồ cay, đồ uống nóng, tắm nước nóng.",
+  "source": "Cẩm nang MSD, Trứng cá đỏ",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1-%C4%91%E1%BB%8F",
+  "quote": "tiếp xúc với ánh nắng mặt trời, căng thẳng tinh thần, thời tiết lạnh hoặc nóng, rượu, thực phẩm nhiều gia vị, tập thể dục, gió, mỹ phẩm, và tắm nước nóng hoặc đồ uống nóng"
+ },
+ {
+  "id": "ro_chong_nang",
+  "loai": "rosacea",
+  "muc": "cham_soc",
+  "text": "Dùng kem chống nắng hằng ngày.",
+  "source": "Cẩm nang MSD, Trứng cá đỏ",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1-%C4%91%E1%BB%8F",
+  "quote": "tránh các yếu tố kích thích (bao gồm sử dụng kem chống nắng)"
+ },
+ {
+  "id": "ro_corticoid",
+  "loai": "rosacea",
+  "muc": "phong_benh",
+  "text": "Không tự bôi kem có corticoid lên mặt vì có thể làm nặng hơn.",
+  "source": "Cẩm nang MSD, Trứng cá đỏ",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1-%C4%91%E1%BB%8F",
+  "quote": "corticosteroid tại chỗ và xịt mũi"
+ },
+ {
+  "id": "ke_lanh_tinh",
+  "loai": "mun_ke",
+  "muc": "cham_soc",
+  "text": "Mụn kê lành tính, thường không cần điều trị và hay tự hết sau vài tháng.",
+  "source": "DermNet, Milium",
+  "url": "https://dermnetnz.org/topics/milium",
+  "quote": "They often clear up by themselves within a few months."
+ },
+ {
+  "id": "ke_khong_nan",
+  "loai": "mun_ke",
+  "muc": "khi_nao_kham",
+  "text": "Không tự chích hoặc nặn, nhất là quanh mắt. Nếu muốn lấy nhân, hãy để bác sĩ làm bằng dụng cụ vô khuẩn.",
+  "source": "DermNet, Milium",
+  "url": "https://dermnetnz.org/topics/milium",
+  "quote": "The lesion may be de-roofed using a sterile needle or blade"
+ },
+ {
+  "id": "th_lanh_tinh",
+  "loai": "mun_thit",
+  "muc": "khi_nao_kham",
+  "text": "Mụn thịt chủ yếu ảnh hưởng thẩm mỹ. Nếu muốn loại bỏ, cần bác sĩ da liễu làm thủ thuật; không tự chấm hoặc đốt tại nhà.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "laser CO"
+ },
+ {
+  "id": "th_yeu_to",
+  "loai": "mun_thit",
+  "muc": "phong_benh",
+  "text": "Trời nóng, môi trường nhiệt độ cao và căng thẳng là các yếu tố thuận lợi.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Một số yếu tố thuận lợi như mùa hè, môi trường làm việc có nhiệt độ cao, stress"
+ },
+ {
+  "id": "cc_tu_khoi",
+  "loai": "mun_coc",
+  "muc": "cham_soc",
+  "text": "Mụn cóc có thể tự hết: khoảng 2/3 mất đi sau 2 năm.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Khoảng 2/3 số hạt cơm tự mất đi sau 2 năm."
+ },
+ {
+  "id": "cc_lay",
+  "loai": "mun_coc",
+  "muc": "phong_benh",
+  "text": "Mụn cóc lây qua da xây xát và đồ dùng chung. Tránh cạo, cào vào nốt và không dùng chung khăn, dao cạo.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "tiếp xúc trực tiếp giữa người với người qua da bị xây sát hoặc qua các vật dụng trung gian"
+ },
+ {
+  "id": "kh_da_dau",
+  "loai": "khac",
+  "muc": "phong_benh",
+  "text": "Nếu da đỏ và bong vảy kiểu viêm da dầu: bệnh hay tái phát khi căng thẳng hoặc uống nhiều rượu. Không nên tự bôi corticoid.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Các yếu tố làm vượng bệnh như stress, nghiện rượu, hoặc một số thuốc."
+ },
+ {
+  "id": "kh_quanh_mieng",
+  "loai": "khac",
+  "muc": "phong_benh",
+  "text": "Nếu nổi quanh miệng: tránh kem đánh răng có fluor và kem có corticoid, và đi khám để xác định nguyên nhân.",
+  "source": "Cẩm nang MSD, Viêm da quanh miệng",
+  "url": "https://msdmanuals.com/vi-vn/chuy%C3%AAn-gia/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/vi%C3%AAm-da-quanh-mi%E1%BB%87ng",
+  "quote": "Tránh các sản phẩm kem đánh răng có florua và corticosteroid tại chỗ"
+ },
+ {
+  "id": "ch_kich_ung",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Tránh sản phẩm gây kích ứng da, giữ tay sạch và không sờ, nặn lên nốt mụn.",
+  "source": "QĐ 75/QĐ-BYT (2015)",
+  "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
+  "quote": "Tránh sử dụng các sản phẩm gây kích ứng da."
+ }
+]

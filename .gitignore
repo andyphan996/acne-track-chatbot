@@ -8,3 +8,7 @@ __pycache__/
 .venv/
 .env
 node_modules/
+*.gguf
+# Sinh lại bằng: python -m dialogue.finetune.make_data
+dialogue/finetune/kaggle_data/
+models/
