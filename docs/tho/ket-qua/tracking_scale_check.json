@@ -1,0 +1,14 @@
+{
+  "note": "117 ảnh val ACNE04, lần chụp hai là cùng ảnh nhưng nhỏ hơn 10%; gọi tracking.compare với đầu ra predict()",
+  "not_aligned": {
+    "images": 17,
+    "base_lesions": 369,
+    "persisted_now": 80,
+    "persisted_if_boxes_rescaled": 309
+  },
+  "aligned": {
+    "images": 100,
+    "persisted_below_half": 5,
+    "false_worse": 20
+  }
+}

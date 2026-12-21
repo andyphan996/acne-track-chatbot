@@ -35,7 +35,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import v2 as T
 
 from vision.common import load_config, resolve, save_json, seed_everything
-from vision.lesion_types import CROP_SIZE, MEAN, STD, TYPES, crop_lesion
+from vision.lesion_types import CROP_SIZE, MEAN, STD, TYPES, assign_types, crop_lesion
 
 LOAD_ZOOM = 1.5  # cắt sẵn rộng hơn để còn dịch / phóng ngẫu nhiên khi train
 LOAD_SIZE = round(CROP_SIZE * LOAD_ZOOM)
@@ -90,8 +90,11 @@ def predict(model, loader, device):
     return np.concatenate(out), np.concatenate(ys)
 
 
-def summary(p: np.ndarray, y: np.ndarray) -> dict:
-    pred, ids = p.argmax(1), sorted(set(y.tolist()))  # chỉ các loại có trong tập này
+def summary(p: np.ndarray, y: np.ndarray, nodule_min_prob: float = 0.0) -> dict:
+    pred, ids = (
+        assign_types(p, nodule_min_prob),
+        sorted(set(y.tolist())),
+    )  # chỉ các loại có trong tập này
     rep = classification_report(
         y, pred, labels=ids, target_names=[TYPES[i] for i in ids], output_dict=True, zero_division=0
     )

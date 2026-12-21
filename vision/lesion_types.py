@@ -41,3 +41,14 @@ def classify_lesions(run, im: Image.Image, boxes: np.ndarray, batch: int = 64) -
     z = np.concatenate([run(to_batch(crops[i : i + batch])) for i in range(0, len(crops), batch)])
     e = np.exp(z - z.max(1, keepdims=True))
     return e / e.sum(1, keepdims=True)
+
+
+def assign_types(p: np.ndarray, nodule_min_prob: float = 0.0) -> np.ndarray:
+    """Chỉ số loại của từng tổn thương; nốt/nang phải đạt ngưỡng, nếu không thì lấy loại đứng kế.
+
+    Module theo dõi báo "xấu đi" ngay khi có một nốt mới, nên một nốt giả rất đắt.
+    """
+    nodule = TYPES.index("nodule")
+    q = np.array(p, dtype=np.float64)
+    q[q[:, nodule] < nodule_min_prob, nodule] = -1.0
+    return q.argmax(1)

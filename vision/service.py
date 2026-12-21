@@ -33,7 +33,15 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from vision.common import hayashi_grade, load_config, resolve
 from vision.conformal import ordinal_sets
-from vision.lesion_types import COUNT_TYPES, DARK_SPOT, MEAN, STD, TYPES, classify_lesions
+from vision.lesion_types import (
+    COUNT_TYPES,
+    DARK_SPOT,
+    MEAN,
+    STD,
+    TYPES,
+    assign_types,
+    classify_lesions,
+)
 from vision.m1_infer import detect_lesions
 
 SEVERITY_KEYS = ["nhe", "trung_binh", "nang", "rat_nang"]
@@ -219,8 +227,9 @@ class VisionService:
         res = detect_lesions(self.m1, im, self.m1_cfg)
         if self.types_run is not None:
             p_type = classify_lesions(self.types_run, im, res.boxes)
-            names = [TYPES[k] for k in p_type.argmax(1)]
-            type_scores = p_type.max(1) if len(p_type) else []
+            kinds = assign_types(p_type, self.cfg["types"]["nodule_min_prob"])
+            names = [TYPES[k] for k in kinds]
+            type_scores = p_type[np.arange(len(kinds)), kinds]
             by_type = dict.fromkeys(COUNT_TYPES, 0)
         else:
             names, type_scores = ["lesion"] * res.count, [None] * res.count

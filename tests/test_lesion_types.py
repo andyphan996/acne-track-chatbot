@@ -92,3 +92,24 @@ def test_deploy_skips_excluded_sources_and_drops_stale_onnx(tmp_path, monkeypatc
     train_types.deploy_best(cfg)
     assert (tmp_path / "models/lesion_type_convnext_t.pth").read_text() == "hf+scu"
     assert not (tmp_path / "models/lesion_type_convnext_t.onnx").exists()
+
+
+def test_assign_types_needs_confident_nodule():
+    from vision.lesion_types import assign_types
+
+    p = np.array([[0.1, 0.3, 0.0, 0.6, 0.0], [0.1, 0.1, 0.0, 0.8, 0.0], [0.6, 0.4, 0.0, 0.0, 0.0]])
+    assert [TYPES[k] for k in assign_types(p)] == ["nodule", "nodule", "comedone"]
+    assert [TYPES[k] for k in assign_types(p, 0.7)] == ["papule", "nodule", "comedone"]
+    assert p[0, 3] == 0.6  # không sửa xác suất gốc
+    assert len(assign_types(np.zeros((0, 5)), 0.7)) == 0
+
+
+def test_revisit_pick_respects_f1_floor():
+    from vision.eval_revisit import pick
+
+    r = {
+        0.0: {"mean_macro_f1": 0.700, "false_new_nodules": 50},
+        0.7: {"mean_macro_f1": 0.697, "false_new_nodules": 26},
+        0.8: {"mean_macro_f1": 0.650, "false_new_nodules": 10},
+    }
+    assert pick(r) == 0.7

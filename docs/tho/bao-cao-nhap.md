@@ -110,16 +110,27 @@ Hai tổ hợp cuối hòa nhau trên val. Bản đầu tiên chúng tôi chọn
 ảnh rất nặng là nốt/nang, so với 16% của `hf + scu` ([types_val_m1_counts.json](ket-qua/types_val_m1_counts.json)). Vì nhãn `det6` hỏng, mọi tổ hợp chứa
 nguồn này bị loại khỏi lựa chọn. Quyết định dựa trên nhãn train và ảnh val; số liệu test của các tổ hợp đã được xem trước đó.
 
-**Kết quả bản được chọn trên test** (F1 từng loại, trong ngoặc là số tổn thương):
+**Ngưỡng cho nốt/nang.** Module theo dõi kết luận "xấu đi" ngay khi có một nốt/nang mới, nên một nốt giả gây báo động sai. Chúng tôi giả lập hai
+lần chụp cùng một khuôn mặt (ảnh sáng hơn 10%, ảnh nhỏ hơn 10%; `vision/eval_revisit.py`) và đặt trước quy tắc: macro-F1 val không giảm
+quá 0,005, rồi lấy ngưỡng ít nốt mới sai nhất. Kết quả chọn là **0,7** ([revisit_eval.json](ket-qua/revisit_eval.json)); dưới ngưỡng này thì lấy loại đứng kế.
+
+| | Lượt so sánh | Nốt/nang mới sai | Kết luận "xấu đi" sai | Macro-F1 trung bình |
+|---|---:|---:|---:|---:|
+| Val, không ngưỡng | 234 | 50 | 44 (18,8%) | 0,703 |
+| Val, ngưỡng 0,7 | 234 | 26 | 30 (12,8%) | 0,715 |
+| Test, không ngưỡng | 584 | 83 | 79 (13,5%) | 0,690 |
+| Test, ngưỡng 0,7 | 584 | 34 | 46 (7,9%) | 0,693 |
+
+**Kết quả bản triển khai trên test**, đã có ngưỡng (F1 từng loại, trong ngoặc là số tổn thương):
 
 | | Nhân mụn | Sẩn | Mụn mủ | Nốt/nang | Đốm thâm | Accuracy | Macro-F1 |
 |---|---|---|---|---|---|---|---|
-| hf (968) | 0,79 (209) | 0,53 (187) | 0,57 (110) | 0,41 (30) | 0,87 (432) | 0,739 | 0,632 |
-| scu (2.276) | 0,93 (1.358) | 0,85 (715) | 0,70 (181) | 0,51 (22) | – | 0,880 | 0,749 |
+| hf (968) | 0,78 (209) | 0,53 (187) | 0,57 (110) | 0,38 (30) | 0,87 (432) | 0,739 | 0,626 |
+| scu (2.276) | 0,93 (1.358) | 0,86 (715) | 0,71 (181) | 0,55 (22) | – | 0,883 | 0,759 |
 
-Luôn đoán loại đông nhất chỉ đạt accuracy 0,446 (hf) và 0,597 (scu). **Nốt/nang yếu nhất** và có rất ít mẫu test: số đếm
-nốt/nang chỉ nên xem là gợi ý. Điểm trên `scu` có thể cao hơn thực tế, vì bộ này không có mã người và chúng tôi thấy có người xuất hiện ở
-cả train lẫn val/test.
+Luôn đoán loại đông nhất chỉ đạt accuracy 0,446 (hf) và 0,597 (scu). **Nốt/nang yếu nhất** và có rất ít mẫu test: ngưỡng giúp ít báo sai
+hơn, đổi lại chỉ tìm được 27% (hf) và 41% (scu) số nốt. Số đếm nốt/nang chỉ nên xem là gợi ý. Điểm trên `scu` có thể cao hơn thực tế, vì bộ
+này không có mã người và chúng tôi thấy có người xuất hiện ở cả train lẫn val/test.
 
 **Đánh giá phát hiện theo loại (TH4).** YOLO11s năm lớp khởi tạo từ trọng số M1 và học trên các ô ảnh của nguồn `hf`.
 Mô hình này chỉ dùng để báo cáo [AP từng loại](ket-qua/types_det_eval.json). Service vẫn dùng M1 để định vị rồi phân loại bằng ConvNeXt-T.
@@ -215,8 +226,8 @@ M1 bị ngắt và chạy tiếp), train lại sẽ ra trọng số hơi khác.
 ## 8. Giới hạn
 
 - **Loại tổn thương còn yếu ở nốt/nang** và hay lẫn sẩn với mụn mủ. F1 của bộ phân loại ở mục 2.1 đo trên tâm hộp do người gán nhãn, khi chạy
-  thật còn cộng thêm sai số của M1. Nhãn `hf` do cộng đồng gán, chưa được bác sĩ kiểm tra. Hệ thống có xu hướng đếm
-  thừa nốt/nang: trên ảnh val, 7% tổn thương M1 tìm được bị gọi là nốt/nang, trong khi nhãn `hf` chỉ có khoảng 3%.
+  thật còn cộng thêm sai số của M1. Nhãn `hf` do cộng đồng gán, chưa được bác sĩ kiểm tra. Hệ thống bỏ sót
+  nhiều nốt/nang, đổi lại ít báo sai. Dù da không đổi, khoảng 8% lượt so sánh trên test vẫn bị kết luận "xấu đi".
 - **Ảnh chụp bằng máy chuyên dụng**, không phải điện thoại; tăng cường chỉ mô phỏng một phần. Cần bộ ảnh thật (KG5).
 - **Trùng người giữa train và test.** Split chính thức ACNE04 chia theo ảnh; xem bằng mắt thấy có người nằm ở cả hai tập. Bộ AcneSCU cũng vậy.
   Lọc theo hash không loại được các ảnh khác nhau của cùng một người.
