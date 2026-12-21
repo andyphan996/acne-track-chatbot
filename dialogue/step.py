@@ -21,6 +21,9 @@ class StepIn(BaseModel):
     facts: dict[str, str] = {}
     question: str | None = Field(None, max_length=500)  # câu hỏi thêm của người dùng sau khi done
     reported: list[str] = []  # cờ đỏ người dùng tự kể trong tin nhắn và đã xác nhận (từ /dialogue/read)
+    # Số câu đã hỏi người dùng (không tính câu sàng lọc). Một tin nhắn tự do có thể cho nhiều facts,
+    # nên giới hạn 5 câu phải đếm câu đã hỏi, không đếm facts. None = coi như bằng số facts (cách cũ).
+    asked: int | None = Field(None, ge=0)
 
 
 class Option(BaseModel):
@@ -88,7 +91,8 @@ def step(x: StepIn) -> StepOut:
         return out
     confident = engine.can_conclude(p, x.facts, x.set_threshold)
     # Một tin nhắn tự do có thể cho nhiều facts cùng lúc, nên câu bắt buộc vẫn phải hỏi dù đã đủ 5.
-    enough = len(x.facts) >= engine.MAX_QUESTIONS and all(m in x.facts for m in engine.MANDATORY)
+    asked = x.asked if x.asked is not None else len(x.facts)
+    enough = asked >= engine.MAX_QUESTIONS and all(m in x.facts for m in engine.MANDATORY)
     q = None if confident or enough else engine.next_question(p, x.facts, BANK)
     if q:
         out.question_id, out.next_question = q["id"], q["text"]

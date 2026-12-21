@@ -12,7 +12,7 @@ DEFAULT = {"mun_trung_ca": 0.46, "mun_nam": 0.38, "viem_nang_long": 0.11, "khac"
 
 
 def main():
-    x = StepIn(acne_type_probs=json.loads(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT)
+    x = StepIn(acne_type_probs=json.loads(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT, asked=0)
     while not (r := step(x)).done:
         print("\n" + r.next_question)
         for i, o in enumerate(r.options, 1):
@@ -28,6 +28,7 @@ def main():
                 continue
             x.facts |= got["facts"]
             x.reported = sorted(set(x.reported) | set(got["screening"]))
+            x.asked += 1
             continue
         try:
             picks = [r.options[int(t) - 1].id for t in raw.split(",") if t.strip() and int(t) > 0]
@@ -35,6 +36,7 @@ def main():
                 x.screening = picks
             else:
                 x.facts[r.question_id] = picks[0]
+                x.asked += 1
         except (ValueError, IndexError):
             print("Chưa hiểu, bạn chọn lại nhé.")
             continue

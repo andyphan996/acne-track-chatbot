@@ -12,3 +12,5 @@ node_modules/
 # Sinh lại bằng: python -m dialogue.finetune.make_data
 dialogue/finetune/kaggle_data/
 models/
+# Log thử nghiệm KH10: câu trả lời của người thật, chỉ giữ trên máy
+dialogue/kiemthu/logs/

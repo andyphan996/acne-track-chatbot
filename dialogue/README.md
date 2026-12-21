@@ -18,8 +18,12 @@ Mở http://localhost:8000/docs. Luồng một tin nhắn tự do:
 2. Hiện `understood` cho người dùng xác nhận hoặc sửa. **Không dùng khi chưa xác nhận.**
 3. Gộp `facts` vào `facts`, `screening` vào `reported`, rồi gọi `POST /dialogue/step`.
 `source = "none"` nghĩa là model không chạy: cho người dùng bấm nút như cũ.
+4. Gửi kèm `asked` = số câu đã hỏi người dùng (không tính câu sàng lọc), tăng 1 mỗi khi người dùng trả lời một câu, dù bằng nút hay bằng chữ. Giới hạn 5 câu đếm theo số này. Không gửi thì hệ thống đếm theo số `facts` như trước, khi đó người gõ một câu dài sẽ bị dừng sớm.
 
 Gọi thẳng từ Python: `dialogue.step.step(StepIn(...))`. Module không giữ trạng thái; client gửi lại `facts` và `screening` mỗi lần.
+
+## Kiểm thử với người thật (KH10)
+Trang thử nghiệm và cách tổ chức buổi thử: [kiemthu/HUONG_DAN.md](kiemthu/HUONG_DAN.md).
 
 ## Lời khuyên và bộ lọc (Giai đoạn 2)
 - `data/knowledge.json`: 27 đoạn chăm sóc, mỗi đoạn có câu gốc nguyên văn và link. Không chứa thuốc điều trị.

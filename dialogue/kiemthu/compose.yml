@@ -1,0 +1,11 @@
+# KH10, chạy từ thư mục gốc repo:
+#   MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf docker compose -f dialogue/docker-compose.yml -f dialogue/kiemthu/compose.yml up --build
+# Mở http://localhost:8000 . Cho điện thoại cùng wifi vào thử: thêm BIND=0.0.0.0 rồi mở http://<IP máy>:8000
+# Log từng phiên nằm ở dialogue/kiemthu/logs/ (không đưa lên git).
+services:
+  api:
+    command: ["uvicorn", "dialogue.kiemthu.app:app", "--host", "0.0.0.0", "--port", "8000"]
+    user: "${UID:-1000}:${GID:-1000}"
+    environment: {KIEMTHU_LOGS: /logs}
+    volumes: ["./kiemthu/logs:/logs:z"]
+    ports: !override ["${BIND:-127.0.0.1}:8000:8000"]

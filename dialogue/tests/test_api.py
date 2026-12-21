@@ -65,6 +65,18 @@ def test_many_facts_at_once_still_asks_mandatory():
     assert r["question_id"] == "kem_tron"
 
 
+def test_limit_counts_questions_asked_not_facts():
+    # KH10: một tin nhắn cho 4 ý, mới hỏi 2 câu thì chưa được dừng vì "đủ 5".
+    facts = {"kem_tron": "khong", "nhan_mun": "khong", "dong_deu": "co", "mo_hoi": "co", "vi_tri": "cam_ham"}
+    body = {"acne_type_probs": PROBS, "screening": [], "facts": facts}
+    old = C.post("/dialogue/step", json=body).json()
+    assert old["done"] and max(old["probs"].values()) < 0.8  # cách cũ: dừng khi chưa chắc
+    r = C.post("/dialogue/step", json=body | {"asked": 2}).json()
+    assert not r["done"] and r["question_id"] not in facts
+    assert C.post("/dialogue/step", json=body | {"asked": 5}).json()["done"]
+    assert C.post("/dialogue/step", json=body | {"asked": -1}).status_code == 422
+
+
 def test_health_without_model(monkeypatch):
     monkeypatch.setattr(llm, "URL", "")
     assert C.get("/health").json() == {"ok": True, "reader": False}
