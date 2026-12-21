@@ -1,7 +1,7 @@
 # Ghi chú tích hợp (TH12)
 
 Kết quả ghép `VisionService` (M1, M2), `M3Service` và `/tracking/compare` bằng code thật, ngày 21/12/2026.
-Test: `tests/test_vision_integration.py`. Backend và hội thoại chưa có code nên chưa thử.
+Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa/dialogue` (`f2dabf0`, PR 1, chưa merge). Backend chưa có code nên chưa thử.
 
 ## Đã chạy được
 
@@ -42,6 +42,16 @@ Hai điểm nên xem thêm:
 - Lưu ảnh gốc cùng `lesions`, vì `/tracking/compare` cần cả ảnh lẫn hộp theo đúng kích thước ảnh đó.
 - Nếu `warnings` của `/tracking/compare` báo không căn chỉnh được, nhắc người dùng chụp lại đủ khuôn mặt.
 
-## Cho Khoa
+## Cho Khoa: nhánh `khoa/dialogue`
 
-- `acne_type_probs` có thể thiếu lớp bị gộp khi train (ví dụ `mun_corticoid`), xem `vision/m3/service.py`.
+- **Ghép được.** 117/117 ảnh val đi từ ảnh qua M1, M2, M3 rồi `/dialogue/step` đến câu trả lời cuối, không lỗi khóa nào
+  ([dialogue_check.json](ket-qua/dialogue_check.json)). Câu trả lời của người dùng là giả lập.
+- **Cờ đỏ dễ bật nhầm.** Luật `nodule >= 1` và `dau = co` dừng hội thoại ngay. Bộ đếm nốt/nang còn báo nhầm: trong 58 ảnh val có nhãn mà không
+  có nốt, 17 ảnh (29%) bị đếm ít nhất một nốt. Người có mụn nhẹ và trả lời "có đau" có thể bị báo cờ đỏ. Đề xuất: không dừng chỉ vì số đếm
+  từ ảnh, mà hỏi lại "có nốt lớn sưng đau không". Cần cả nhóm chốt, vì nới luật cũng có thể bỏ sót ca nặng.
+- **Merge vào `main` đang xung đột** ở `.gitignore` (giữ cả hai phần) và `dialogue/README.md` (lấy bản của nhánh). Giữ dòng
+  `!vision/m3/weights/` ở sau `models/`.
+- **Trên Windows** cần `PYTHONUTF8=1`, nếu không 7 test hỏng vì `read_text()` thiếu `encoding="utf-8"` (`finetune/make_data.py` dòng 37 và 231,
+  `tests/test_kiemthu.py`). Khi có biến này: 133 qua, 1 lỗi là `test_answerable_questions_pass_the_gate` ("bị rosacea cần tránh gì"). Máy thử
+  không có model e5 nên có thể do chỉ chạy BM25; nhờ Khoa xem lại.
+- `acne_type_probs` có thể thiếu lớp bị gộp khi train (`mun_corticoid`). Hội thoại đã tự tách lại, không cần sửa.

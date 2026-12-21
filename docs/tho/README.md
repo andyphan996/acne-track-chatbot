@@ -17,7 +17,7 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | TH9 – Đóng gói | Xong: ONNX khớp PyTorch, `VisionService.predict` trả JSON đúng khóa hợp đồng, 1,6–2,2 s/ảnh | `vision/service.py`, `vision/export_onnx.py`, `vision/benchmark.py` |
 | TH10 – Đánh giá test ACNE04 | Xong, đánh giá lại trên cùng trọng số cho kết quả trùng khớp | `runs/*_eval.json`, [ket-qua/](ket-qua/) |
 | TH11 – Báo cáo | Xong, đủ số liệu và giới hạn; chờ gộp vào báo cáo chung (KH9) | [bao-cao-nhap.md](bao-cao-nhap.md) |
-| TH12 – Kiểm thử end-to-end | Một phần: đã ghép M1 + M2 + M3 + `/tracking/compare` bằng code thật, sửa lỗi nốt/nang giả, [ghi chú cho Khang, Phúc, Khoa](ghi-chu-tich-hop.md). Phần còn lại chờ backend (Phúc) và hội thoại (Khoa) | `tests/test_vision_integration.py`, `vision/eval_revisit.py` |
+| TH12 – Kiểm thử end-to-end | Một phần: đã ghép M1 + M2 + M3 với `/tracking/compare` và với hội thoại (nhánh `khoa/dialogue`), [ghi chú cho Khang, Phúc, Khoa](ghi-chu-tich-hop.md). Còn chờ backend và giao diện (Phúc) | `tests/test_vision_integration.py`, `vision/eval_revisit.py` |
 
 ## Kết quả chính (test ACNE04 fold 0)
 
