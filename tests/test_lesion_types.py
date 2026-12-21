@@ -1,0 +1,73 @@
+"""TH2/TH4 - Thống nhất tên lớp, chống rò dữ liệu, cắt ô phân loại loại tổn thương."""
+
+import numpy as np
+import pytest
+from PIL import Image
+
+pytest.importorskip("imagehash")
+from data.prepare_acne6 import (  # noqa: E402
+    SOURCE_CLASSES,
+    TYPE_MAP,
+    LeakFilter,
+    label_boxes,
+    original_name,
+    scu_subset,
+)
+from vision.lesion_types import TYPES, classify_lesions, crop_lesion  # noqa: E402
+
+
+def test_type_map_covers_contract():
+    assert {TYPE_MAP[c] for c in SOURCE_CLASSES} == set(TYPES)
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["train/images/levle0_376_jpg.rf.a0c.jpg", "test/images/levle0_376_png_jpg.rf.b.jpg"],
+)
+def test_original_name(path):
+    assert original_name(path) == "levle0_376.jpg"
+
+
+def test_label_boxes_bbox_and_polygon():
+    out = label_boxes("1 0.5 0.5 0.2 0.4\n2 0.1 0.1 0.3 0.1 0.3 0.4 0.1 0.4\n\n")
+    assert out[0] == pytest.approx((1, 0.4, 0.3, 0.6, 0.7))
+    assert out[1] == pytest.approx((2, 0.1, 0.1, 0.3, 0.4))
+
+
+def test_leak_filter_catches_flips_and_rotations():
+    rng = np.random.default_rng(0)
+    base = Image.fromarray(rng.integers(0, 255, (8, 8, 3), dtype=np.uint8)).resize((300, 300))
+    other = Image.fromarray(rng.integers(0, 255, (8, 8, 3), dtype=np.uint8)).resize((300, 300))
+    leak = LeakFilter()
+    leak.add(base.resize((256, 256), Image.BILINEAR))
+    assert leak.matches(base)
+    assert leak.matches(base.transpose(Image.FLIP_LEFT_RIGHT))
+    assert leak.matches(base.rotate(90))
+    assert not leak.matches(other)
+
+
+def test_scu_neighbours_share_subset():
+    assert len({scu_subset(f"{i}.jpg", 42) for i in range(10, 15)}) == 1
+    assert {scu_subset(f"{i}.jpg", 42) for i in range(300)} == {"train", "val", "test"}
+
+
+def test_crop_is_centred_and_padded():
+    im = Image.new("RGB", (2048, 1024), "black")
+    im.paste((255, 0, 0), (1000, 500, 1016, 516))
+    crop = np.asarray(crop_lesion(im, 1008, 508))
+    assert crop.shape == (160, 160, 3) and crop[80, 80, 0] > 200 and crop[5, 5, 0] == 0
+    assert crop_lesion(im, 0, 0).size == (160, 160)  # sát góc ảnh
+
+
+def test_classify_lesions_shapes():
+    im = Image.new("RGB", (200, 200))
+    calls = []
+
+    def run(x):
+        calls.append(len(x))
+        return np.tile(np.arange(len(TYPES), dtype=np.float32), (len(x), 1))
+
+    assert classify_lesions(run, im, np.zeros((0, 4))).shape == (0, len(TYPES))
+    p = classify_lesions(run, im, np.tile([10, 10, 20, 20], (70, 1)), batch=64)
+    assert p.shape == (70, len(TYPES)) and calls == [64, 6]
+    assert np.allclose(p.sum(1), 1)

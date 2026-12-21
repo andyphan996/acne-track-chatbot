@@ -24,8 +24,8 @@ class LesionResult:
         return len(self.boxes)
 
 
-def detect_lesions(model, image: Image.Image | str, m1_cfg: dict, conf: float | None = None):
-    """model: ultralytics.YOLO đã nạp trọng số M1."""
+def detect_raw(model, image: Image.Image | str, m1_cfg: dict, conf: float):
+    """Hộp của mọi ô, đã đổi về pixel ảnh gốc, CHƯA gộp. model: ultralytics.YOLO của M1."""
     if not isinstance(image, Image.Image):
         image = Image.open(image)
     im = ImageOps.exif_transpose(image).convert("RGB")
@@ -34,7 +34,6 @@ def detect_lesions(model, image: Image.Image | str, m1_cfg: dict, conf: float | 
         im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     tiles = tile_grid(im.width, im.height, m1_cfg["tile"], m1_cfg["overlap"])
     crops = [np.asarray(im.crop(t))[:, :, ::-1] for t in tiles]  # BGR cho ultralytics
-    conf = m1_cfg["conf"] if conf is None else conf
     all_b, all_s = [], []
     for i in range(0, len(crops), 16):
         preds = model.predict(crops[i : i + 16], imgsz=m1_cfg["imgsz"], conf=conf, verbose=False)
@@ -47,7 +46,11 @@ def detect_lesions(model, image: Image.Image | str, m1_cfg: dict, conf: float | 
                 all_s.append(p.boxes.conf.cpu().numpy())
     if not all_b:
         return LesionResult(np.zeros((0, 4)), np.zeros(0))
-    b = np.concatenate(all_b)
-    sc = np.concatenate(all_s)
-    keep = nms(b, sc, m1_cfg["iou_merge"])
-    return LesionResult(b[keep] / s, sc[keep])
+    return LesionResult(np.concatenate(all_b) / s, np.concatenate(all_s))
+
+
+def detect_lesions(model, image: Image.Image | str, m1_cfg: dict, conf: float | None = None):
+    """Phát hiện theo ô rồi gộp bằng NMS (m1_cfg["iou_merge"])."""
+    raw = detect_raw(model, image, m1_cfg, m1_cfg["conf"] if conf is None else conf)
+    keep = nms(raw.boxes, raw.scores, m1_cfg["iou_merge"])
+    return LesionResult(raw.boxes[keep], raw.scores[keep])

@@ -1,1 +1,19 @@
-{"onnx_cpu": 1.81, "pytorch_gpu": 0.93}
+{
+  "n_images": 20,
+  "torch_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "onnx_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "pytorch": {
+    "median_s": 1.58,
+    "mean_s": 1.49,
+    "max_s": 2.35
+  },
+  "onnx": {
+    "median_s": 2.13,
+    "mean_s": 2.13,
+    "max_s": 3.13
+  }
+}

@@ -1,13 +1,14 @@
 """Đánh giá M1 trên ảnh nguyên (TH5, TH10).
 
 - mAP trên ô test (ultralytics val).
-- Đếm tổn thương trên ảnh nguyên (suy luận theo ô + NMS gộp ô): chọn ngưỡng confidence trên
-  tập val sao cho sai số đếm (MAE) nhỏ nhất, rồi báo MAE, độ lệch, tương quan trên tập test.
+- Đếm tổn thương trên ảnh nguyên (suy luận theo ô + NMS gộp ô): chọn cặp (ngưỡng confidence,
+  IoU của NMS gộp ô) trên tập val sao cho sai số đếm (MAE) nhỏ nhất, rồi báo MAE, độ lệch,
+  tương quan trên tập test.
 - Nhánh luật Hayashi: số đếm -> mức độ, so với mức độ gốc (ngưỡng bài báo và ngưỡng
   hiệu chỉnh trên tập val).
 
 Với mô hình chính (mặc định), ghi thêm cho dịch vụ dùng:
-models/m1_postprocess.json (ngưỡng conf), models/m1_hayashi.json, runs/m1_{val,test}_counts.csv.
+models/m1_postprocess.json (conf, iou_merge), models/m1_hayashi.json, runs/m1_{val,test}_counts.csv.
 
 Chạy: python -m vision.eval_m1
       python -m vision.eval_m1 --weights runs/m1_p2/weights/best.pt --tag m1_p2   # so sánh
@@ -28,18 +29,25 @@ from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix,
 from ultralytics import YOLO
 
 from vision.common import fit_hayashi_bounds, hayashi_grade, load_config, resolve, save_json
-from vision.m1_infer import detect_lesions
+from vision.m1_infer import detect_raw
+from vision.tiling import nms
 
 SCAN_CONF = 0.05  # phát hiện ở ngưỡng thấp một lần, rồi lọc lại theo từng ngưỡng ứng viên
+IOU_GRID = [0.3, 0.4, 0.5, 0.6]
 CONF_GRID = [round(x, 2) for x in np.arange(0.10, 0.61, 0.05)]
 
 
-def detect_subset(model, df: pd.DataFrame, cfg: dict) -> list[np.ndarray]:
-    """Điểm confidence của các box (sau gộp ô) cho từng ảnh."""
+def detect_subset(model, df: pd.DataFrame, cfg: dict) -> dict[float, list[np.ndarray]]:
+    """IoU gộp ô -> điểm confidence của các box còn lại, cho từng ảnh.
+
+    NMS giữ box điểm cao trước, nên lọc conf sau NMS cho kết quả y như lọc trước.
+    """
     img_dir = resolve(cfg, "images")
-    scores = []
+    scores = {iou: [] for iou in IOU_GRID}
     for i, name in enumerate(df["file_name"], 1):
-        scores.append(detect_lesions(model, img_dir / name, cfg["m1"], conf=SCAN_CONF).scores)
+        raw = detect_raw(model, img_dir / name, cfg["m1"], conf=SCAN_CONF)
+        for iou in IOU_GRID:
+            scores[iou].append(raw.scores[nms(raw.boxes, raw.scores, iou)])
         if i % 50 == 0:
             print(f"    {i}/{len(df)}")
     return scores
@@ -97,22 +105,32 @@ def main() -> None:
         parts[subset] = meta[meta["subset"] == subset].reset_index(drop=True)
         scores[subset] = detect_subset(model, parts[subset], cfg)
 
-    def counts(subset, conf):
-        return np.array([int((s >= conf).sum()) for s in scores[subset]])
+    def counts(subset, conf, iou):
+        return np.array([int((s >= conf).sum()) for s in scores[subset][iou]])
 
-    # TH5: chọn ngưỡng conf trên val theo MAE số đếm (chỉ ảnh có nhãn box)
+    # TH5: chọn (conf, IoU gộp ô) trên val theo MAE số đếm (chỉ ảnh có nhãn box)
     val_lab = parts["val"][gt_col].notna().to_numpy()
     sweep = []
-    for c in CONF_GRID:
-        e = counts("val", c)[val_lab] - parts["val"][gt_col].to_numpy()[val_lab]
-        sweep.append({"conf": c, "val_mae": float(np.abs(e).mean()), "val_bias": float(e.mean())})
-    best_conf = min(sweep, key=lambda r: r["val_mae"])["conf"]
-    report["conf_sweep_val"] = sweep
-    report["chosen_conf"] = best_conf
-    print(f"   Ngưỡng conf chọn trên val: {best_conf}")
+    gt_val = parts["val"][gt_col].to_numpy()[val_lab]
+    for iou in IOU_GRID:
+        for c in CONF_GRID:
+            e = counts("val", c, iou)[val_lab] - gt_val
+            sweep.append(
+                {
+                    "iou_merge": iou,
+                    "conf": c,
+                    "val_mae": float(np.abs(e).mean()),
+                    "val_bias": float(e.mean()),
+                }
+            )
+    best = min(sweep, key=lambda r: r["val_mae"])
+    best_conf, best_iou = best["conf"], best["iou_merge"]
+    report["postprocess_sweep_val"] = sweep
+    report["chosen"] = best
+    print(f"   Chọn trên val: {best}")
 
     for subset in ("val", "test"):
-        parts[subset]["pred_count"] = counts(subset, best_conf)
+        parts[subset]["pred_count"] = counts(subset, best_conf, best_iou)
     val, test = parts["val"], parts["test"]
 
     lab = test[test[gt_col].notna()]
@@ -143,7 +161,7 @@ def main() -> None:
         save_json(
             {
                 "conf": best_conf,
-                "iou_merge": m1["iou_merge"],
+                "iou_merge": best_iou,
                 "source": "chọn trên tập val theo MAE số đếm",
             },
             models_dir / "m1_postprocess.json",

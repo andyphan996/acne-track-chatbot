@@ -51,7 +51,7 @@ def main() -> None:
     val, test = load("val", runs), load("test", runs)
     bounds = json.loads((models_dir / "m1_hayashi.json").read_text("utf-8"))["upper_bounds"]
 
-    clf = LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced")
+    clf = LogisticRegression(max_iter=2000, class_weight="balanced")
     clf.fit(features(val), val["level"])  # chỉ fit trên val
     fused_val = clf.predict_proba(features(val))
     fused_test = clf.predict_proba(features(test))
@@ -78,7 +78,23 @@ def main() -> None:
             **evaluate_sets(ordinal_sets(fused_test, q), y),
         },
     }
+    # độ phủ theo từng mức: độ phủ chung 90% không đảm bảo mức nào cũng 90%
+    sets = ordinal_sets(fused_test, q)
+    report["coverage_by_level"] = {
+        str(k): float(np.mean([k in s for s, t in zip(sets, y, strict=True) if t == k]))
+        for k in range(4)
+    }
     print(json.dumps(report, indent=2, ensure_ascii=False))
+    m1 = json.loads((runs / "m1_eval.json").read_text("utf-8"))
+    save_json(  # đầu vào --reference-m12 của realset.evaluate (KG8)
+        {
+            "count_mae": m1["count_test"]["mae"],
+            "qwk": report["test"]["fusion_logreg"]["qwk"],
+            "severity_coverage": report["fusion_conformal_ordinal"]["coverage"],
+            "note": "test ACNE04 fold 0; count_mae tính trên mọi tổn thương M1, gồm cả đốm thâm",
+        },
+        runs / "m12_test_metrics.json",
+    )
     save_json(report, runs / "grade_fusion_eval.json")
     with open(models_dir / "grade_fusion_logreg.pkl", "wb") as f:
         pickle.dump(clf, f)

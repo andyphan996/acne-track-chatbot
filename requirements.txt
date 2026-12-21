@@ -19,6 +19,8 @@ pyyaml>=6.0
 scikit-learn>=1.6
 onnx>=1.17
 onnxruntime>=1.20
+onnxslim>=0.1        # ultralytics dùng khi xuất ONNX (simplify)
+huggingface_hub>=0.24
 
 # Phần của Khang (M3, module theo dõi, bộ test thực tế) - gộp từ requirements-khang.txt
 # (giữ opencv-python bản đầy đủ thay cho opencv-python-headless vì ultralytics cần nó)

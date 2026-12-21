@@ -9,6 +9,9 @@ paths:
   images: data/processed/acne04/images      # ảnh giải nén từ parquet
   metadata: data/processed/acne04/metadata.csv
   yolo_root: data/processed/acne04/yolo     # bộ dữ liệu YOLO (ảnh cắt ô)
+  raw_acne6: data/raw/acne6                 # bộ 6 loại tổn thương (parquet)
+  raw_roboflow: data/raw/roboflow          # acne_det6.zip, acnescu.zip (tự tải, cần đăng nhập)
+  acne6_root: data/processed/acne6           # ảnh, boxes.csv, bộ YOLO 5 lớp
   runs: runs                             # kết quả train (gitignore)
   models: models                         # trọng số tốt nhất xuất ra
 
@@ -37,8 +40,8 @@ m1:
   patience: 20
   workers: 4
   # suy luận theo ô trên ảnh nguyên
-  conf: 0.25
-  iou_merge: 0.5
+  conf: 0.15        # chọn trên val (vision.eval_m1); models/m1_postprocess.json ghi đè nếu có
+  iou_merge: 0.3
 
 m2:
   model: convnext_tiny.fb_in22k_ft_in1k
@@ -54,3 +57,15 @@ m2:
   patience: 10
   # Conformal Prediction (split conformal, LAC) cho đầu ra mức độ
   conformal_alpha: 0.1     # độ phủ mục tiêu 90%
+
+# Bộ phân loại loại tổn thương trên từng tổn thương M1 tìm được
+types:
+  model: convnext_tiny.fb_in22k_ft_in1k
+  batch: 64
+  epochs: 25
+  lr: 1.0e-4
+  weight_decay: 0.05
+  workers: 4
+  patience: 8
+  max_per_source_type: 4000
+  detector_epochs: 50     # YOLO 5 lớp, chỉ để báo mAP@0.5 theo từng loại (TH4)

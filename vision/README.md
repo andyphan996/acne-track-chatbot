@@ -3,6 +3,7 @@
 | Phần | Phụ trách | File |
 |---|---|---|
 | M1 – phát hiện, đếm tổn thương (YOLO11s, cắt ô 640×640) | Thọ | `train_m1.py`, `eval_m1.py`, `m1_infer.py`, `tiling.py` |
+| Loại tổn thương (ConvNeXt-T trên ô quanh từng tổn thương) | Thọ | `train_types.py`, `lesion_types.py` |
 | M2 – phân độ 4 mức Hayashi (ConvNeXt-T) | Thọ | `train_m2.py` |
 | Kết hợp Hayashi + M2 (Logistic Regression) | Thọ | `fuse_grade.py` |
 | Conformal mức độ (tập liền nhau, 90%) | Thọ | `conformal.py` |
@@ -27,12 +28,16 @@ Hoặc dùng `pip install -r requirements.txt` trong môi trường Python 3.12.
 python -m data.download_acne04     # tải ACNE04 (~1,13 GB) + nhãn Acne04-v2 vào data/raw/
 python -m data.prepare_acne04      # giải nén ảnh, chia train/val/test, dựng bộ YOLO cắt ô
 python -m data.check_acne04        # tự kiểm thử dữ liệu (TH2)
+python -m data.prepare_acne6      # gộp dữ liệu loại tổn thương (2 zip Roboflow tự tải vào data/raw/roboflow/)
 python -m vision.augment --n 10    # xem thử tăng cường (TH3)
 python -m vision.train_m1          # train M1 -> models/m1_lesion_yolo11s.pt
-python -m vision.eval_m1           # mAP, MAE số đếm, luật Hayashi -> runs/m1_eval.json
+python -m vision.eval_m1           # mAP, chọn conf + NMS trên val, MAE số đếm, Hayashi -> runs/m1_eval.json
+python -m vision.train_types --sources hf det6 scu   # loại tổn thương
+python -m vision.train_types --deploy                # chọn theo val, chép sang models/
 python -m vision.train_m2          # train M2 + conformal -> runs/m2/m2_eval.json
 python -m vision.fuse_grade        # so sánh Hayashi / M2 / kết hợp -> runs/grade_fusion_eval.json
 python -m vision.export_onnx       # xuất ONNX, kiểm tra khớp PyTorch -> runs/onnx_parity.json
+python -m vision.benchmark --n 20  # đo thời gian predict
 python -m vision.service anh.jpg   # chạy predict(image) trên một ảnh, in JSON
 pytest -q
 ```
@@ -50,7 +55,7 @@ svc.predict(
 
 Trọng số không nằm trong git (nặng, và ACNE04 chỉ dùng cho học thuật). Cần thư mục `models/` gồm
 `m1_lesion_yolo11s.onnx` (hoặc `.pt`), `m1_postprocess.json`, `m1_hayashi.json`, `m2_grade_convnext_t.onnx`
-(hoặc `.pth`), `m2_conformal.json`, `grade_fusion_logreg.pkl`, `grade_fusion_conformal.json`, và
+(hoặc `.pth`), `lesion_type_convnext_t.onnx` (hoặc `.pth`), `m2_conformal.json`, `grade_fusion_logreg.pkl`, `grade_fusion_conformal.json`, và
 `face_landmarker.task` (`python -m tracking.download_models`). Xin Thọ bản nén, hoặc tự chạy lại các lệnh ở trên.
 Kết quả và cách đọc: [docs/tho/](../docs/tho/README.md).
 
@@ -58,10 +63,10 @@ Kết quả và cách đọc: [docs/tho/](../docs/tho/README.md).
 
 - Tập test là **fold 0 của bài báo ACNE04**, gồm 292 ảnh, để kết quả so sánh được với các bài báo khác.
 - Tập val là 10% tập train, chia phân tầng theo mức độ. Tập này dùng để chọn epoch, hiệu chỉnh ngưỡng Hayashi và conformal, và fit Logistic Regression.
-- M1 dùng nhãn **Acne04-v2** (1.204 ảnh, nhãn hình tròn đổi thành hộp). Ảnh không có trong v2 bị loại khỏi M1, M2 vẫn dùng đủ 1.457 ảnh.
+- M1 dùng nhãn **Acne04-v2** (1.204 ảnh, nhãn hình tròn đổi thành hộp). Ảnh không có trong v2 bị loại khỏi M1, M2 dùng 1.442 ảnh (1.457 trừ 15 ảnh trùng).
 
 ## Giới hạn hiện tại
 
-- 15 ảnh trùng nhau (cùng md5) giữa các tập của split gốc ACNE04 đã bị loại khỏi train/val, giữ ở test.
-- ACNE04 và Acne04-v2 chỉ có **một lớp "tổn thương"**. Để đếm theo loại (nhân mụn, sẩn, mụn mủ, nốt/nang) cần các bộ Roboflow 6 lớp hoặc AcneSCU bản Roboflow. Các bộ này phải đăng nhập Roboflow mới tải được, nên chưa có ở đây.
+- Loại tổn thương yếu nhất ở nốt/nang (rất ít mẫu). Thiếu trọng số `lesion_type_*` thì `type` trả về `lesion`.
+- Các giới hạn khác: [báo cáo, mục 8](../docs/tho/bao-cao-nhap.md).
 - ACNE04 chỉ dùng cho học thuật.

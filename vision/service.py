@@ -2,6 +2,8 @@
 
 Trả về các trường của Thọ trong hợp đồng JSON (docs/phan-cong-va-du-lieu.md, mục 3.1):
 lesions, counts_by_type, counts_by_region, severity, severity_set (+ vài trường phụ).
+Đốm thâm sau mụn nằm riêng ở dark_spots, không tính vào counts_*. Mức độ vẫn dùng tổng số M1 đếm
+được (gồm cả đốm thâm), đúng như lúc fit mô hình kết hợp.
 Các trường acne_type_* là của M3 (Khang), backend tự gộp.
 
     from vision.service import VisionService
@@ -18,6 +20,7 @@ import os
 
 os.environ.setdefault("YOLO_AUTOINSTALL", "false")  # không để ultralytics tự cài gói
 
+import io
 import json
 import pickle
 import sys
@@ -26,10 +29,11 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from vision.common import hayashi_grade, load_config, resolve
 from vision.conformal import ordinal_sets
+from vision.lesion_types import COUNT_TYPES, DARK_SPOT, MEAN, STD, TYPES, classify_lesions
 from vision.m1_infer import detect_lesions
 
 SEVERITY_KEYS = ["nhe", "trung_binh", "nang", "rat_nang"]
@@ -38,8 +42,33 @@ DISCLAIMER = (
     "Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ. "
     "Hãy đến khám bác sĩ da liễu để được tư vấn và điều trị."
 )
-MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
-STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
+MIN_SIDE = 64
+
+
+def open_image(image: Image.Image | np.ndarray | bytes | str | Path) -> Image.Image:
+    """Đưa mọi kiểu đầu vào về ảnh RGB đã xoay theo EXIF; ảnh không đọc được -> ValueError.
+
+    Nhận đường dẫn, bytes (file upload), ảnh PIL, hoặc mảng RGB uint8 (H, W, 3) / xám (H, W).
+    """
+    try:
+        if isinstance(image, np.ndarray):
+            image = Image.fromarray(image)
+        elif isinstance(image, (bytes, bytearray)):
+            image = Image.open(io.BytesIO(image))
+        elif not isinstance(image, Image.Image):
+            path = Path(image)
+            if not path.is_file():
+                raise FileNotFoundError(f"Không thấy file ảnh: {path}")
+            image = Image.open(path)
+        im = ImageOps.exif_transpose(image).convert("RGB")
+    except FileNotFoundError:
+        raise
+    # ModuleNotFoundError: ultralytics thay Image.open, gặp file lạ thì đòi pi_heif (ảnh HEIC)
+    except (UnidentifiedImageError, ModuleNotFoundError, OSError, SyntaxError, TypeError) as e:
+        raise ValueError("Không đọc được ảnh (file hỏng hoặc định dạng không hỗ trợ)") from e
+    if min(im.size) < MIN_SIDE:
+        raise ValueError(f"Ảnh quá nhỏ (cạnh ngắn < {MIN_SIDE} px)")
+    return im
 
 
 def region_of(cx: float, cy: float, face: tuple[int, int, int, int]) -> str:
@@ -73,26 +102,10 @@ class VisionService:
             task="detect",
         )
         self.img_size = self.cfg["m2"]["img_size"]
-        m2_onnx = d / "m2_grade_convnext_t.onnx"
-        if prefer_onnx and m2_onnx.exists():
-            import onnxruntime as ort
-
-            prov = [
-                p
-                for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
-                if p in ort.get_available_providers()
-            ]
-            self.m2_sess = ort.InferenceSession(str(m2_onnx), providers=prov)
-            self.m2_torch = None
-        else:
-            import timm
-            import torch
-
-            ckpt = torch.load(d / "m2_grade_convnext_t.pth", map_location="cpu")
-            self.m2_torch = timm.create_model(ckpt["model"], pretrained=False, num_classes=4)
-            self.m2_torch.load_state_dict(ckpt["state_dict"])
-            self.m2_torch.eval()
-            self.m2_sess = None
+        self.m2_run = self._classifier(d / "m2_grade_convnext_t", prefer_onnx)
+        types = d / "lesion_type_convnext_t"  # thiếu trọng số này thì type = "lesion"
+        has_types = types.with_suffix(".pth").exists() or types.with_suffix(".onnx").exists()
+        self.types_run = self._classifier(types, prefer_onnx) if has_types else None
         post = d / "m1_postprocess.json"  # ngưỡng conf chọn trên val (vision.eval_m1)
         if post.exists():
             self.m1_cfg = {**self.m1_cfg, **json.loads(post.read_text("utf-8"))}
@@ -107,26 +120,54 @@ class VisionService:
         conf_file = d / ("grade_fusion_conformal.json" if self.fusion else "m2_conformal.json")
         self.qhat = json.loads(conf_file.read_text("utf-8"))["qhat"] if conf_file.exists() else None
 
+    @staticmethod
+    def _classifier(stem: Path, prefer_onnx: bool):
+        """Nạp <stem>.onnx hoặc <stem>.pth, trả về hàm batch NCHW float32 -> logits."""
+        onnx, pth = stem.with_suffix(".onnx"), stem.with_suffix(".pth")
+        if onnx.exists() and (prefer_onnx or not pth.exists()):
+            import onnxruntime as ort
+
+            prov = [
+                p
+                for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
+                if p in ort.get_available_providers()
+            ]
+            sess = ort.InferenceSession(str(onnx), providers=prov)
+            name = sess.get_inputs()[0].name
+            return lambda x: sess.run(None, {name: x})[0]
+
+        import timm
+        import torch
+
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        ckpt = torch.load(pth, map_location="cpu")
+        n = ckpt["state_dict"]["head.fc.weight"].shape[0]
+        net = timm.create_model(ckpt["model"], pretrained=False, num_classes=n)
+        net.load_state_dict(ckpt["state_dict"])
+        net.eval().to(device)
+
+        def run(x: np.ndarray) -> np.ndarray:
+            with torch.no_grad():
+                return net(torch.from_numpy(x).to(device)).float().cpu().numpy()
+
+        return run
+
     # ---------- M2 ----------
-    def _m2_input(self, im: Image.Image) -> np.ndarray:
-        # giống lúc train: thu về cạnh dài 768 (LANCZOS) rồi resize vuông (bilinear)
+    @staticmethod
+    def m2_input(im: Image.Image, size: int) -> np.ndarray:
+        """Tiền xử lý giống hệt lúc train/đánh giá (vision.train_m2): thu về cạnh dài 768
+        (LANCZOS), nén JPEG q95 như ảnh trong cache, rồi resize vuông (bilinear)."""
         im = im.copy()
         im.thumbnail((768, 768), Image.LANCZOS)
-        x = im.resize((self.img_size, self.img_size), Image.BILINEAR)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=95)
+        x = Image.open(buf).convert("RGB").resize((size, size), Image.BILINEAR)
         x = (np.asarray(x, dtype=np.float32) / 255.0 - MEAN) / STD
         x = x.transpose(2, 0, 1)[None]
         return np.concatenate([x, x[..., ::-1]]).astype(np.float32)  # TTA lật ngang
 
     def m2_probs(self, im: Image.Image) -> np.ndarray:
-        x = self._m2_input(im)
-        if self.m2_sess is not None:
-            logits = self.m2_sess.run(None, {self.m2_sess.get_inputs()[0].name: x})[0]
-        else:
-            import torch
-
-            with torch.no_grad():
-                logits = self.m2_torch(torch.from_numpy(x.copy())).numpy()
-        z = logits.sum(0) / 2
+        z = self.m2_run(self.m2_input(im, self.img_size)).sum(0) / 2
         e = np.exp(z - z.max())
         return e / e.sum()
 
@@ -158,28 +199,39 @@ class VisionService:
             return (lambda x, y: region_of(x, y, (0, 0, w, h))), "image"
 
     # ---------- predict ----------
-    def predict(self, image: Image.Image | str | Path) -> dict:
+    def predict(self, image: Image.Image | np.ndarray | bytes | str | Path) -> dict:
         t0 = time.perf_counter()
-        im = image if isinstance(image, Image.Image) else Image.open(image)
-        im = ImageOps.exif_transpose(im).convert("RGB")
-        if min(im.size) < 64:
-            raise ValueError("Ảnh quá nhỏ (cạnh ngắn < 64 px)")
+        im = open_image(image)
         rgb = np.asarray(im)
         region_fn, region_method = self._region_function(rgb)
 
         res = detect_lesions(self.m1, im, self.m1_cfg)
-        lesions, by_region = [], dict.fromkeys(REGIONS, 0)
-        for (x0, y0, x1, y1), sc in zip(res.boxes, res.scores, strict=True):
+        if self.types_run is not None:
+            p_type = classify_lesions(self.types_run, im, res.boxes)
+            names = [TYPES[k] for k in p_type.argmax(1)]
+            type_scores = p_type.max(1) if len(p_type) else []
+            by_type = dict.fromkeys(COUNT_TYPES, 0)
+        else:
+            names, type_scores = ["lesion"] * res.count, [None] * res.count
+            by_type = {"lesion": 0}
+        lesions, dark_spots, by_region = [], [], dict.fromkeys(REGIONS, 0)
+        for (x0, y0, x1, y1), sc, name, ts in zip(
+            res.boxes, res.scores, names, type_scores, strict=True
+        ):
             r = region_fn((x0 + x1) / 2, (y0 + y1) / 2)
+            item = {
+                "box": [round(float(v)) for v in (x0, y0, x1, y1)],
+                "type": name,
+                "type_score": None if ts is None else round(float(ts), 3),
+                "region": r,
+                "score": round(float(sc), 3),
+            }
+            if name == DARK_SPOT:  # vết thâm sau mụn: không tính là tổn thương đang hoạt động
+                dark_spots.append(item)
+                continue
             by_region[r] += 1
-            lesions.append(
-                {
-                    "box": [round(float(v)) for v in (x0, y0, x1, y1)],
-                    "type": "lesion",  # ACNE04 chỉ có 1 lớp (sau: comedone/papule/...)
-                    "region": r,
-                    "score": round(float(sc), 3),
-                }
-            )
+            by_type[name] += 1
+            lesions.append(item)
 
         p_m2 = self.m2_probs(im)
         hay = hayashi_grade(res.count, self.hayashi_bounds)
@@ -193,7 +245,8 @@ class VisionService:
         sev_set = ordinal_sets(probs[None], self.qhat)[0] if self.qhat is not None else [sev]
         return {
             "lesions": lesions,
-            "counts_by_type": {"lesion": res.count},
+            "dark_spots": dark_spots,
+            "counts_by_type": by_type,
             "counts_by_region": by_region,
             "severity": SEVERITY_KEYS[sev],
             "severity_set": [SEVERITY_KEYS[k] for k in sev_set],
@@ -214,9 +267,9 @@ def main() -> None:
     svc = VisionService()
     for path in sys.argv[1:]:
         out = svc.predict(path)
-        out["lesions"] = out["lesions"][:3] + (
-            [f"... {len(out['lesions']) - 3} nữa"] if len(out["lesions"]) > 3 else []
-        )
+        for key in ("lesions", "dark_spots"):
+            extra = len(out[key]) - 3
+            out[key] = out[key][:3] + ([f"... {extra} nữa"] if extra > 0 else [])
         print(json.dumps(out, ensure_ascii=False, indent=2))
 
 

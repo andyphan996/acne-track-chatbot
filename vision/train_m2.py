@@ -2,6 +2,7 @@
 kèm hiệu chỉnh Conformal Prediction (độ phủ 90%) cho tập mức độ trả về.
 
 Chạy: uv run python -m vision.train_m2
+      uv run python -m vision.train_m2 --eval-only   # đánh giá lại, ghi runs/m2/m2_repeat.json
 """
 
 from __future__ import annotations
@@ -122,6 +123,11 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--epochs", type=int, help="ghi đè số epoch (chạy thử)")
     ap.add_argument("--limit", type=int, help="chỉ dùng N ảnh mỗi tập (chạy thử)")
+    ap.add_argument(
+        "--eval-only",
+        action="store_true",
+        help="không train: đánh giá lại trọng số trong models/, so với kết quả đã lưu (TH10)",
+    )
     args = ap.parse_args()
     smoke = bool(args.epochs or args.limit)
     cfg = load_config()
@@ -194,7 +200,7 @@ def main() -> None:
     run_dir = resolve(cfg, "runs") / ("m2_smoke" if smoke else "m2")
     run_dir.mkdir(parents=True, exist_ok=True)
     history, best_score, bad = [], -1.0, 0
-    for epoch in range(1, m2["epochs"] + 1):
+    for epoch in range(1, (0 if args.eval_only else m2["epochs"]) + 1):
         model.train()
         t0, tot, n = time.time(), 0.0, 0
         for x, y in train_dl:
@@ -234,11 +240,25 @@ def main() -> None:
             if bad >= m2["patience"]:
                 print("Dừng sớm.")
                 break
-    pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
+    if history:
+        pd.DataFrame(history).to_csv(run_dir / "history.csv", index=False)
 
     model.load_state_dict(torch.load(best_path, map_location=device)["state_dict"])
     vp, vy = predict(model, eval_dl["val"], device)
     tp, ty = predict(model, eval_dl["test"], device)
+    if args.eval_only:
+        cols = [f"p{k}" for k in range(4)]
+        rep = {}
+        for name, pr in (("val", vp), ("test", tp)):
+            old = pd.read_csv(run_dir / f"m2_{name}_probs.csv")[cols].to_numpy()
+            rep[name] = {
+                "max_abs_prob_diff": float(np.abs(old - pr).max()),
+                "same_prediction": float((old.argmax(1) == pr.argmax(1)).mean()),
+                **metrics(pr, vy if name == "val" else ty),
+            }
+        save_json(rep, run_dir / "m2_repeat.json")
+        print(json.dumps(rep, indent=2))
+        return
     alpha = m2["conformal_alpha"]
     q_lac = lac_calibrate(vp, vy, alpha)
     q_ord = ordinal_calibrate(vp, vy, alpha)

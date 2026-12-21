@@ -19,22 +19,25 @@ chia phân tầng theo mức độ.
 | val | 117 | 41 / 51 / 15 / 10 | 104 | 1.626 | 5.128 |
 | test | 292 | 103 / 127 / 36 / 26 | 238 | 3.642 | 11.435 |
 
-**Rò rỉ dữ liệu trong split gốc.** So md5 phát hiện **15 ảnh trùng hệt nhau giữa train và test** trong split chính thức
-của ACNE04. Chúng tôi giữ các ảnh này ở test (để vẫn so sánh được) và loại khỏi train/val. Sau khi loại, kiểm tra
-`data/check_acne04.py` cho kết quả: 0 ảnh trùng giữa các tập, 0 hộp ngoài [0, 1], ảnh và file nhãn khớp 1-1.
+**Ảnh trùng.** So md5 thấy 15 ảnh bị trùng hệt giữa các tập và loại khỏi tập ưu tiên thấp hơn (test > val > train).
+Trong đó **12 ảnh nằm ở cả train và test của split chính thức** ACNE04; 3 ảnh còn lại đều thuộc train chính thức, chỉ
+chéo nhau vì chúng tôi tách thêm val. Do đó M2 dùng 1.442 ảnh. Sau khi loại, `data/check_acne04.py` cho kết quả: 0 ảnh
+trùng giữa các tập, 0 hộp ngoài [0, 1], ảnh và file nhãn khớp 1-1.
 
 **Tăng cường mô phỏng ảnh điện thoại (TH3).** `vision/augment.py`: độ sáng/tương phản, nhiệt độ màu (3000–9000 K),
 mờ (chuyển động, lệch nét), nhiễu cảm biến, giảm độ phân giải, nén JPEG chất lượng 40–95, nghiêng/xoay/phối cảnh nhẹ. Kiểm tra bằng mắt trên 10 ảnh: hộp vẫn bám đúng tổn
-thương sau khi xoay. Khang dùng chung module này cho M3.
+thương sau khi xoay. Module này
+để sẵn cho M3 của Khang dùng nếu cần (M3 hiện dùng tăng cường riêng).
 
 ## 2. M1 – Phát hiện và đếm tổn thương (TH4, TH5)
 
 **Cách làm.** YOLO11s (Ultralytics), ảnh thu về cạnh dài 2048 px rồi cắt ô 640×640 chồng lấn 128 px (20%).
 Khi suy luận, chạy trên từng ô, đổi tọa độ về ảnh gốc rồi gộp bằng NMS (IoU 0,5). Test tự động kiểm tra một hộp nằm
-ở vùng chồng lấn không bị đếm hai lần. 80 epoch, batch 16, ~2 phút/epoch.
+ở vùng chồng lấn không bị đếm hai lần. 80 epoch, batch 16, ~1,6 phút/epoch.
+Lần train này bị ngắt và chạy tiếp hai lần từ checkpoint.
 
-**Kiểm tra trước khi train cả bộ.** Train trên ~50 ô, tắt tăng cường: loss phân lớp giảm 9,40 → 0,30, loss hộp
-3,25 → 0,29 sau 60 epoch, mAP50 trên chính các ô đó đạt **0,974**, tức mô hình học thuộc được, pipeline nhãn đúng.
+**Thử học thuộc.** Train trên 53 ô của 7 ảnh mức nhẹ, tắt tăng cường (`vision/overfit_m1.py`): mAP50 trên chính các ô đó
+đạt **0,974** sau 60 epoch, tức pipeline nhãn đúng. Bước này được làm sau lần train chính.
 
 **Kết quả** (epoch tốt nhất: 60):
 
@@ -44,34 +47,73 @@ Khi suy luận, chạy trên từng ô, đổi tọa độ về ảnh gốc rồ
 | mAP@0.5:0.95 | 0,224 | 0,212 |
 | Precision / Recall | 0,627 / 0,467 | 0,599 / 0,478 |
 
-Tổn thương mụn rất nhỏ (thường 10–30 px trên ảnh 2048 px) và ranh giới nhãn tròn → hộp không chặt, nên mAP@0.5:0.95
+Tổn thương mụn rất nhỏ (trung vị 24 px, 5–95% nằm trong 12–57 px, trên ảnh 2048 px) và ranh giới nhãn tròn → hộp không chặt, nên mAP@0.5:0.95
 thấp là dễ hiểu; với bài toán đếm, chỉ số quan trọng hơn là sai số số đếm trên ảnh nguyên.
 
-**Chọn ngưỡng confidence (TH5).** Quét conf 0,10 → 0,60 trên **val**, chọn conf cho MAE số đếm nhỏ nhất: **conf = 0,20**
-(MAE val 7,16; conf 0,25 mặc định cho MAE 8,86 và đếm thiếu 7,9 tổn thương/ảnh). NMS gộp ô giữ IoU 0,5.
+**Chọn confidence và NMS (TH5).** Quét 44 cặp (conf 0,10–0,60 × IoU gộp ô 0,3–0,6) trên **val**, lấy cặp cho MAE số đếm
+nhỏ nhất: **conf 0,15, IoU 0,3** (MAE val 6,88; cặp cũ conf 0,20, IoU 0,5 cho 7,16).
 
-| Số đếm trên ảnh nguyên, test (238 ảnh) | Giá trị |
-|---|---|
-| MAE | **8,22 tổn thương/ảnh** |
-| Sai lệch trung bình | −4,38 (đếm thiếu nhẹ) |
-| Tương quan Pearson r | **0,846** |
-| Trung bình thật / dự đoán | 25,4 / 21,0 |
+| Số đếm trên ảnh nguyên, test (238 ảnh) | conf 0,20 · IoU 0,5 | **conf 0,15 · IoU 0,3 (chọn)** |
+|---|---|---|
+| MAE (tổn thương/ảnh) | 8,22 | **8,05** |
+| Sai lệch trung bình | −4,38 | **+0,02** |
+| Tương quan Pearson r | 0,846 | **0,854** |
+
+Trung bình thật là 25,4 tổn thương/ảnh, M1 đếm 25,4.
 
 **So sánh biến thể P2 (TH5).** YOLOv8s có thêm đầu P2 (stride 4, cho vật thể nhỏ), cùng dữ liệu, cùng cấu hình
-(dừng sớm ở epoch 65, tốt nhất epoch 45). Chọn mô hình theo **val**, test chỉ để báo cáo:
+(dừng sớm ở epoch 65, tốt nhất epoch 45). Chọn mô hình theo **val**, test chỉ để báo cáo.
+So sánh này làm ở IoU gộp ô 0,5 cho cả hai:
 
 | | YOLO11s (chọn) | YOLOv8s-P2 |
 |---|---|---|
-| mAP@0.5 val / test | **0,540** / **0,514** | 0,521 / 0,498 |
+| mAP@0.5 val / test | **0,540** / **0,514** | 0,511 / 0,498 |
 | mAP@0.5:0.95 test | 0,212 | 0,212 |
 | conf chọn trên val · MAE số đếm val | 0,20 · 7,16 | 0,15 · **6,89** |
 | MAE số đếm test · Pearson r | 8,22 · 0,846 | **7,78** · **0,873** |
 | QWK Hayashi (ngưỡng fit val) test | **0,479** | 0,429 |
-| Thời gian train | ~2 phút/epoch | ~2,6 phút/epoch |
+| Thời gian train | ~1,6 phút/epoch | ~2,6 phút/epoch |
 
-P2 đếm sát hơn một chút (MAE val thấp hơn ~4%) nhưng phát hiện kém hơn (mAP thấp hơn ~2 điểm) và chậm hơn. Vì
+P2 đếm sát hơn một chút (MAE val thấp hơn ~4%) nhưng phát hiện kém hơn (mAP val thấp hơn ~3 điểm) và chậm hơn. Vì
 mức độ cuối cùng chủ yếu do M2 quyết định (mục 4), chênh lệch số đếm này không đáng đổi; **giữ YOLO11s**. File so
 sánh: [ket-qua/m1_p2_eval.json](ket-qua/m1_p2_eval.json). Chưa thử RT-DETR (nặng hơn, không vừa thời gian).
+
+### 2.1. Loại tổn thương
+
+M1 học nhãn Acne04-v2 nên chỉ biết "có tổn thương". Để đếm theo loại, một bộ phân loại ConvNeXt-T 160 px
+(`vision/train_types.py`) xem ô vuông quanh tâm từng tổn thương M1 tìm được. Ô có cạnh bằng 1/16 cạnh dài của ảnh.
+
+**Dữ liệu** (`data/prepare_acne6.py`), thống nhất về nhân mụn / sẩn / mụn mủ / nốt-nang / đốm thâm:
+
+| Nguồn | Ảnh train / val / test | Hộp train | Ghi chú |
+|---|---|---|---|
+| `hf`: bản đăng lại trên Hugging Face | 704 / 63 / 150 | 5.646 | phần lớn là ảnh ACNE04, chia theo đúng tập của M1/M2 |
+| `det6`: Roboflow Acne Detection 6 loại | 990 / – / – | 13.683 | chỉ để train: split có sẵn để lẫn các bản xoay, lật của cùng một ảnh |
+| `scu`: Roboflow AcneSCU | 205 / 40 / 30 | 11.674 | đa giác → hộp; bỏ sẹo, nám, nốt ruồi; không có nhãn đốm thâm |
+
+Đã loại 342 ảnh `det6` và 5 ảnh `hf` vì là ảnh val/test hoặc gần giống (so perceptual hash cả bản lật và xoay). Bộ Roboflow
+"Acne types detection" không dùng: cùng nguồn ảnh với `hf` và tên lớp trong file xuất ra bị hỏng.
+
+**Chọn dữ liệu train** theo trung bình macro-F1 trên hai tập **val**:
+
+| Train trên | Val: hf / scu / trung bình | Test: hf / scu |
+|---|---|---|
+| hf | 0,768 / 0,472 / 0,620 | 0,659 / 0,396 |
+| hf + det6 | 0,705 / 0,411 / 0,558 | 0,580 / 0,349 |
+| hf + scu | 0,658 / 0,748 / 0,7029 | 0,632 / 0,749 |
+| **hf + det6 + scu (chọn)** | 0,637 / 0,770 / **0,7031** | 0,580 / 0,736 |
+
+Hai tổ hợp cuối gần như hòa trên val; trên test `hf + scu` nhỉnh hơn, nhưng chúng tôi không đổi lựa chọn theo test.
+
+**Kết quả bản được chọn trên test** (F1 từng loại, trong ngoặc là số tổn thương):
+
+| | Nhân mụn | Sẩn | Mụn mủ | Nốt/nang | Đốm thâm | Accuracy | Macro-F1 |
+|---|---|---|---|---|---|---|---|
+| hf (968) | 0,77 (209) | 0,52 (187) | 0,51 (110) | 0,25 (30) | 0,85 (432) | 0,706 | 0,580 |
+| scu (2.276) | 0,91 (1.358) | 0,83 (715) | 0,71 (181) | 0,50 (22) | – | 0,861 | 0,736 |
+
+Luôn đoán loại đông nhất chỉ đạt accuracy 0,446 (hf) và 0,597 (scu). **Nốt/nang yếu nhất** và có rất ít mẫu test: số đếm
+nốt/nang chỉ nên xem là gợi ý.
 
 ## 3. M2 – Phân độ 4 mức từ ảnh nguyên (TH6)
 
@@ -95,15 +137,19 @@ Ba cách, đều đánh giá trên test 292 ảnh; mọi tham số (ngưỡng Ha
 | Cách | Accuracy | QWK | Macro-F1 | MAE mức |
 |---|---|---|---|---|
 | Luôn đoán mức phổ biến nhất | 0,435 | 0,000 | 0,152 | 0,654 |
-| Hayashi từ số đếm M1, ngưỡng bài báo [5, 20, 50] | 0,366 | 0,445 | 0,338 | – |
-| Hayashi từ số đếm M1, ngưỡng fit trên val [17, 44, 63] | 0,517 | 0,479 | 0,430 | 0,599 |
-| M2 (ConvNeXt-T) | 0,795 | 0,872 | **0,791** | 0,205 |
-| **Kết hợp** (LogReg trên xác suất M2 + log(1 + số đếm M1)) | 0,795 | **0,873** | 0,786 | 0,205 |
+| Hayashi từ số đếm M1, ngưỡng bài báo [5, 20, 50] | 0,332 | 0,423 | 0,322 | – |
+| Hayashi từ số đếm M1, ngưỡng fit trên val [14, 51, 72] | 0,555 | 0,507 | 0,454 | 0,538 |
+| M2 (ConvNeXt-T) | 0,795 | **0,872** | **0,791** | **0,205** |
+| **Kết hợp** (LogReg trên xác suất M2 + log(1 + số đếm M1)) | **0,798** | 0,863 | 0,785 | 0,209 |
 
-Nhận xét: luật Hayashi thuần từ số đếm kém xa M2, vì (1) M1 còn bỏ sót tổn thương và (2) mức độ ACNE04 do bác sĩ
-đánh giá tổng thể, không chỉ đếm. Kết hợp gần như ngang M2 (QWK +0,001): số đếm M1 không thêm nhiều thông tin cho
-M2, nhưng giữ lại để giải thích được (người dùng thấy số tổn thương theo vùng). Hệ thống dùng mô hình kết hợp, và trả
-thêm `severity_hayashi` để đối chiếu.
+Nhận xét:
+
+- **Vì sao luật Hayashi yếu.** Ở cả 1.457 ảnh, mức độ của ACNE04 đúng bằng luật Hayashi áp lên số hộp **gốc** của ACNE04.
+  Nhưng M1 học nhãn Acne04-v2, bộ này đánh dấu nhiều hơn khoảng 3 lần (trung bình 26,9 so với 8,4 hộp/ảnh). Nếu đếm
+  đúng tuyệt đối theo v2 thì luật cũng chỉ đạt accuracy 0,563 và QWK 0,389. Giới hạn nằm ở khác biệt cách gán nhãn,
+  không chỉ ở việc M1 bỏ sót.
+- **Kết hợp không hơn M2 đơn.** Accuracy cao hơn một ảnh, QWK thấp hơn 0,01, đều nằm trong dao động. Hệ thống vẫn dùng bản
+  kết hợp để mức độ gắn với số tổn thương hiển thị cho người dùng, và trả thêm `severity_hayashi` để đối chiếu.
 
 ## 5. Conformal cho mức độ (TH8)
 
@@ -114,37 +160,58 @@ Hiệu chỉnh trên val (117 ảnh), α = 0,1 (mục tiêu độ phủ 90%). Đ
 | Trên test | Độ phủ | Cỡ tập TB | Tỉ lệ tập 1 phần tử | Tỉ lệ liền nhau |
 |---|---|---|---|---|
 | Conformal trên M2 | 0,890 | 1,20 | 80,1% | 100% |
-| **Conformal trên mô hình kết hợp (triển khai)** | **0,908** | 1,29 | 72,9% | 100% |
+| **Conformal trên mô hình kết hợp (triển khai)** | **0,914** | 1,33 | 70,9% | 100% |
 | APS thứ tự (để so sánh) | 1,000 | 2,72 | 2,4% | 100% |
 
 APS thứ tự phủ quá mức (tập gần như luôn chứa 3–4 mức, không hữu ích), nên chọn cách đoạn liền ở trên.
 
+Độ phủ theo từng mức (kết hợp): nhẹ 93,2%, trung bình 92,9%, nặng 88,9%, rất nặng **80,8%**. Conformal chỉ đảm bảo 90% tính
+chung, nên ở mức rất nặng (26 ảnh test) hệ thống bỏ sót mức đúng nhiều hơn.
+
 ## 6. Đóng gói và tốc độ (TH9)
 
-- M1 và M2 xuất ONNX (`vision/export_onnx.py`). So với PyTorch trên ảnh test: số đếm M1 lệch **0** (10 ảnh),
-  xác suất M2 lệch tối đa **4,2 × 10⁻⁷** (yêu cầu < 0,01).
-- `VisionService.predict(image)` trả JSON: `lesions` (hộp, vùng, điểm), `counts_by_type`, `counts_by_region`
-  (trán, má trái, má phải, mũi, cằm – dùng chung định nghĩa vùng `tracking.regions` của Khang qua điểm mốc MediaPipe),
-  `severity`, `severity_set`, `severity_probs`, `severity_hayashi`, `face_detected`, `disclaimer`.
-- Trường hợp biên đã test (`tests/test_service.py`): ảnh quá nhỏ (< 64 px) → báo lỗi rõ ràng; ảnh không có mặt →
-  vẫn trả kết quả, vùng chia theo khung ảnh, `face_detected = false`; ảnh xoay 90°; ảnh xám; ảnh có kênh alpha.
-  Ảnh điện thoại có thẻ EXIF xoay được tự xoay đúng chiều trước khi xử lý.
-- Thời gian một ảnh (gồm MediaPipe, trung bình 5 ảnh test): **0,93 s** (PyTorch + GPU), **1,81 s** (ONNX trên CPU,
-  không cần PyTorch).
+- M1, M2 và bộ phân loại loại tổn thương xuất ONNX (`vision/export_onnx.py`). So với PyTorch trên 10 ảnh test ở đúng ngưỡng
+  triển khai: số đếm M1 lệch **0** (138 tổn thương), hộp lệch tối đa 0,1 px, xác suất M2 lệch tối đa **4,8 × 10⁻⁷**, xác suất loại
+  tổn thương **2,6 × 10⁻⁶** (yêu cầu < 0,01).
+- `VisionService.predict(image)` nhận đường dẫn, bytes, ảnh PIL hoặc mảng numpy, trả JSON: `lesions` (hộp, loại, vùng, điểm),
+  `counts_by_type` (đúng 4 khóa: comedone, papule, pustule, nodule), `counts_by_region` (dùng chung định nghĩa vùng
+  `tracking.regions` của Khang qua điểm mốc MediaPipe), `severity`, `severity_set`, `severity_probs`, `severity_hayashi`,
+  `face_detected`, `disclaimer`.
+- **Đốm thâm** nằm riêng ở `dark_spots`, không tính vào `counts_*`, vì là vết còn lại sau mụn. Mức độ vẫn dùng tổng số M1 đếm
+  được, đúng như lúc fit mô hình kết hợp.
+- Trường hợp biên đã test (`tests/test_service.py`): file hỏng, rỗng hoặc bị cắt cụt → `ValueError` rõ ràng; cạnh ngắn dưới 64 px →
+  báo lỗi; ảnh không có mặt → vẫn trả kết quả, `face_detected = false`; ảnh xoay, xám, có kênh alpha, có thẻ EXIF.
+- Thời gian một ảnh (`vision/benchmark.py`, trung vị 20 ảnh test, gồm cả MediaPipe): **1,6 s** (PyTorch + GPU RTX 5060 Laptop),
+  **2,1 s** (ONNX trên CPU), đo khi máy có mở ứng dụng khác. Chế độ ONNX vẫn cần cài PyTorch vì M1 chạy qua ultralytics.
 
 ## 7. Tái lập (TH10)
 
-Chạy lại toàn bộ đánh giá với cùng seed: kết quả M1 (mAP, conf chọn, MAE, Hayashi) **trùng khớp hoàn toàn**;
-xác suất M2 trên test lệch tối đa 2,9 × 10⁻⁸, dự đoán trùng 100%.
+Chạy lại phần **đánh giá** trên trọng số đã lưu cho kết quả trùng khớp: M1 trùng hoàn toàn; M2 (`vision.train_m2 --eval-only`)
+lệch xác suất tối đa 2,9 × 10⁻⁸ trên test, dự đoán trùng 100%. Phần **train** không tái lập từng bit (`deterministic=False`,
+M1 bị ngắt và chạy tiếp), train lại sẽ ra trọng số hơi khác.
 
 ## 8. Giới hạn
 
-- **Một lớp tổn thương.** ACNE04-v2 không phân loại tổn thương (nhân mụn, sẩn, mủ, nang), nên `counts_by_type` hiện
-  chỉ có `lesion`. Loại mụn do M3 của Khang đảm nhận. Các bộ Roboflow 6 lớp / AcneSCU cần đăng nhập Roboflow nên
-  chưa dùng.
+- **Loại tổn thương còn yếu ở nốt/nang** và hay lẫn sẩn với mụn mủ. Số liệu mục 2.1 đo trên tâm hộp do người gán nhãn; khi chạy
+  thật còn cộng thêm sai số của M1. Nhãn `hf`, `det6` do cộng đồng gán, chưa được bác sĩ kiểm tra.
 - **Ảnh chụp bằng máy chuyên dụng**, không phải điện thoại; tăng cường chỉ mô phỏng một phần. Cần bộ ảnh thật (KG5).
-- Chỉ dùng 1.457 ảnh của bản ACNE04 trên Hugging Face; tập ảnh phụ 1024 nêu trong phân công chưa được bổ sung.
+- **Cùng một người ở cả train và test.** Split chính thức chia theo ảnh, không theo người; xem bằng mắt thấy ít nhất 7 cặp.
+  Số liệu trên người hoàn toàn mới có thể thấp hơn.
+- Thư mục Drive của ACNE04 không có tập ảnh phụ 1024 riêng. Bản Hugging Face `ManuelHettich/acne04` có 99 ảnh lạ
+  (`acnemedium`) nhưng không kèm mức độ, nên không dùng.
 - Val (117 ảnh) dùng cho cả chọn epoch, fit ngưỡng/LogReg và hiệu chỉnh conformal, nên độ phủ có thể lệch nhẹ khỏi
-  lý thuyết (đo thực tế trên test: 0,908).
+  lý thuyết (đo thực tế trên test: 0,914).
 - Lớp "rất nặng" và "nặng" ít ảnh (26 và 36 ảnh test), số liệu theo lớp còn dao động.
 - ACNE04 chỉ dùng cho mục đích học thuật.
+
+## Tài liệu tham khảo
+
+1. X. Wu và cộng sự, "Joint Acne Image Grading and Counting via Label Distribution Learning", ICCV 2019 (bộ ACNE04).
+2. Nhãn Acne04-v2: https://github.com/AIpourlapeau/acne04v2
+3. AcneSCU, bản đăng lại trên Roboflow: https://universe.roboflow.com/detect-4fwbi/acnescu
+4. Acne Detection (6 loại), Roboflow: https://universe.roboflow.com/acne-detection-purwh/acne-detection-q9g59
+5. Ultralytics YOLO11: https://docs.ultralytics.com/models/yolo11/
+6. Z. Liu và cộng sự, "A ConvNet for the 2020s", CVPR 2022 (ConvNeXt).
+7. A. N. Angelopoulos, S. Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty
+   Quantification", arXiv:2107.07511.
+8. N. Hayashi và cộng sự, "Establishment of grading criteria for acne severity", Journal of Dermatology, 2008.
