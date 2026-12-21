@@ -31,8 +31,9 @@ new_b_aligned = new_b * np.array([sx, sy, sx, sy])
 Hai điểm nên xem thêm:
 
 - 5 trên 100 ảnh căn chỉnh được vẫn giữ dưới một nửa số tổn thương, có thể do điểm mốc sai trên ảnh cận mặt.
-- Luật "1 nốt/nang mới là xấu đi" rất nhạy với lỗi phân loại. Phía Thọ đã đặt ngưỡng 0,7, nhưng khoảng 8% lượt so sánh trên test vẫn báo
-  "xấu đi" sai. Có thể đòi `type_score` cao hơn hoặc ít nhất 2 nốt mới; cần cả nhóm chốt.
+- Luật "1 nốt/nang mới là xấu đi" rất nhạy với lỗi phân loại. Phía Thọ đã đặt ngưỡng 0,7, nhưng chạy qua `/tracking/compare` thật,
+  65/584 lượt (11,1%) trên test vẫn báo "xấu đi" sai: 20/292 khi ảnh sáng hơn 10%, 45/292 khi ảnh nhỏ hơn 10%
+  ([revisit_eval.json](ket-qua/revisit_eval.json)). Sửa phần quy đổi cỡ ảnh ở trên sẽ giúp nhóm ảnh không thấy mặt. Có thể đòi `type_score` cao hơn hoặc ít nhất 2 nốt mới; cần cả nhóm chốt.
 
 ## Cho Phúc
 

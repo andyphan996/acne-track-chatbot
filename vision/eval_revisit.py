@@ -1,8 +1,9 @@
 """TH12 - Hai lần chụp cùng một khuôn mặt: hệ thống có báo nhầm tổn thương mới không?
 
 Mỗi ảnh ACNE04 được "chụp lại" hai kiểu (sáng hơn 10%, nhỏ hơn 10%). Da không đổi, nên mọi
-nốt/nang mới hay kết luận "xấu đi" đều là báo nhầm. Hai ảnh được ghép theo tỉ lệ đã biết: chỉ đo
-phần sai do M1 và bộ phân loại, không tính sai số căn chỉnh của module theo dõi.
+nốt/nang mới hay kết luận "xấu đi" đều là báo nhầm. Có hai cách đo:
+- "val"/"test": ghép theo tỉ lệ đã biết, chỉ gồm phần sai do M1 và bộ phân loại (để chọn ngưỡng).
+- "tracking": đi qua tracking.compare thật ở ngưỡng trong config, gồm cả sai số căn chỉnh và mức đỏ.
 
 Dùng để chọn types.nodule_min_prob trên VAL: macro-F1 không giảm quá F1_TOLERANCE so với không đặt
 ngưỡng, rồi lấy mức ít nốt/nang mới sai nhất. TEST chỉ báo số ở ngưỡng đang ghi trong config.
@@ -18,6 +19,7 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageEnhance
 
+from tracking.compare import compare
 from tracking.config import (
     DEFAULT_LESION_WEIGHT,
     LESION_WEIGHTS,
@@ -62,38 +64,70 @@ def labelled_probs(run, cfg: dict, subset: str) -> dict:
     return out
 
 
+def revisits(im: Image.Image):
+    """(ảnh lần một, [(kiểu, ảnh lần hai)])"""
+    im = im.copy()
+    im.thumbnail((MAX_SIDE, MAX_SIDE))
+    w, h = im.size
+    again = {
+        "sang_hon": ImageEnhance.Brightness(im).enhance(1.1),
+        "nho_hon": im.resize((w * 9 // 10, h * 9 // 10)),
+    }
+    return _jpeg(im), [(k, _jpeg(v)) for k, v in again.items()]
+
+
 def revisit_pairs(run, det, m1_cfg: dict, files: list) -> list:
-    """[(xác suất lần 1, xác suất lần 2, kết quả ghép)] cho từng ảnh và từng kiểu chụp lại."""
+    """[(xác suất 1, xác suất 2, hộp 1, hộp 2 đã quy về ảnh 1, khoảng ghép tối đa)]."""
+
+    def look(im):
+        b = np.asarray(detect_lesions(det, im, m1_cfg).boxes, dtype=float).reshape(-1, 4)
+        return classify_lesions(run, im, b), b
+
     out = []
     for path in files:
         with Image.open(path) as src:
-            im = src.convert("RGB")
-        im.thumbnail((MAX_SIDE, MAX_SIDE))
-        w, h = im.size
-        first = _jpeg(im)
-        a = np.asarray(detect_lesions(det, first, m1_cfg).boxes, dtype=float).reshape(-1, 4)
-        pa = classify_lesions(run, first, a)
-        for again in (
-            ImageEnhance.Brightness(im).enhance(1.1),
-            im.resize((w * 9 // 10, h * 9 // 10)),
-        ):
-            second = _jpeg(again)
-            b = np.asarray(detect_lesions(det, second, m1_cfg).boxes, dtype=float).reshape(-1, 4)
-            pb = classify_lesions(run, second, b)
-            max_dist = MATCH_MAX_DIST_DIAG * float(np.hypot(w, h))
-            out.append((pa, pb, match_lesions(a, b * (w / second.width), max_dist)))
+            first, again = revisits(src.convert("RGB"))
+        pa, a = look(first)
+        for _, second in again:
+            pb, b = look(second)
+            max_dist = MATCH_MAX_DIST_DIAG * float(np.hypot(*first.size))
+            out.append((pa, pb, a, b * (first.width / second.width), max_dist))
+    return out
+
+
+def through_tracking(svc, files: list) -> dict:
+    """Cùng phép thử nhưng qua predict() và tracking.compare thật."""
+
+    def bgr(im):
+        return np.asarray(im)[:, :, ::-1].copy()
+
+    keys = ("revisits", "aligned", "false_worse", "false_worse_aligned", "base", "persisted")
+    out = {}
+    for path in files:
+        with Image.open(path) as src:
+            first, again = revisits(src.convert("RGB"))
+        a = svc.predict(first)["lesions"]
+        for kind, second in again:
+            r = compare(bgr(first), bgr(second), a, svc.predict(second)["lesions"], 14, False)
+            c, worse = out.setdefault(kind, dict.fromkeys(keys, 0)), r["status"] == "xau_di"
+            add = (1, r["aligned"], worse, worse and r["aligned"], r["base_count"], r["persisted"])
+            for k, v in zip(keys, add, strict=True):
+                c[k] += int(v)
     return out
 
 
 def score(labelled: dict, pairs: list, threshold: float) -> dict:
     by_source = {s: summary(p, y, threshold) for s, (p, y) in labelled.items()}
     new_nodules, worse, nodules, total = 0, 0, 0, 0
-    for pa, pb, m in pairs:
+    for pa, pb, a, b, max_dist in pairs:
         ta, tb = assign_types(pa, threshold), assign_types(pb, threshold)
+        # đốm thâm nằm ở dark_spots, không vào module theo dõi
+        a, ta, b, tb = a[ta != DARK], ta[ta != DARK], b[tb != DARK], tb[tb != DARK]
+        m = match_lesions(a, b, max_dist)
         fake = int(sum(tb[j] == NODULE for j in m.new))
         st = decide_status(StatusInput(WEIGHTS[ta].sum(), WEIGHTS[tb].sum(), fake))
         new_nodules, worse = new_nodules + fake, worse + (st.status == "xau_di")
-        nodules, total = nodules + int((ta == NODULE).sum()), total + int((ta != DARK).sum())
+        nodules, total = nodules + int((ta == NODULE).sum()), total + len(ta)
     return {
         "mean_macro_f1": float(np.mean([m["macro_f1"] for m in by_source.values()])),
         "revisits": len(pairs),
@@ -142,6 +176,10 @@ def main() -> None:
         "val": {str(t): r for t, r in val.items()},
         "test": {str(t): score(*data["test"], t) for t in (0.0, used)},
     }
+    for s in ("val", "test"):
+        files = [images / f for f in meta[meta["subset"] == s]["file_name"]]
+        report[f"tracking_{s}"] = through_tracking(svc, files)
+        print("tracking", s, report[f"tracking_{s}"], flush=True)
     save_json(report, resolve(cfg, "runs") / "types" / "revisit_eval.json")
     for s in ("val", "test"):
         for t, r in report[s].items():

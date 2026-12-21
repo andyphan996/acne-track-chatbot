@@ -35,8 +35,8 @@ python -m vision.eval_m1           # mAP, chọn conf + NMS trên val, MAE số 
 python -m vision.train_types --detector              # TH4, YOLO 5 lớp chỉ dùng để đánh giá
 python -m vision.train_types --sources hf scu        # loại tổn thương (det6 hỏng nhãn, không dùng)
 python -m vision.train_types --deploy                # chọn theo val, chép sang models/
-python -m vision.eval_revisit      # hai lần chụp cùng mặt: chọn ngưỡng nốt/nang trên val
 python -m vision.train_m2          # train M2 + conformal -> runs/m2/m2_eval.json
+python -m vision.eval_revisit      # hai lần chụp cùng mặt: chọn ngưỡng nốt/nang trên val
 python -m vision.fuse_grade        # so sánh Hayashi / M2 / kết hợp -> runs/grade_fusion_eval.json
 python -m vision.export_onnx       # xuất ONNX, kiểm tra khớp PyTorch -> runs/onnx_parity.json
 python -m vision.benchmark --n 20  # đo thời gian predict

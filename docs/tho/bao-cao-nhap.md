@@ -116,10 +116,14 @@ quá 0,005, rồi lấy ngưỡng ít nốt mới sai nhất. Kết quả chọn
 
 | | Lượt so sánh | Nốt/nang mới sai | Kết luận "xấu đi" sai | Macro-F1 trung bình |
 |---|---:|---:|---:|---:|
-| Val, không ngưỡng | 234 | 50 | 44 (18,8%) | 0,703 |
-| Val, ngưỡng 0,7 | 234 | 26 | 30 (12,8%) | 0,715 |
-| Test, không ngưỡng | 584 | 83 | 79 (13,5%) | 0,690 |
-| Test, ngưỡng 0,7 | 584 | 34 | 46 (7,9%) | 0,693 |
+| Val, không ngưỡng | 234 | 55 | 45 (19,2%) | 0,703 |
+| Val, ngưỡng 0,7 | 234 | 28 | 32 (13,7%) | 0,715 |
+| Test, không ngưỡng | 584 | 97 | 87 (14,9%) | 0,690 |
+| Test, ngưỡng 0,7 | 584 | 39 | 48 (8,2%) | 0,693 |
+
+Bảng trên ghép hai ảnh theo tỉ lệ đã biết, nên chỉ gồm phần sai của M1 và bộ phân loại. Khi đi qua `tracking.compare` thật (có sai số căn chỉnh
+và mức đỏ), kết luận "xấu đi" sai ở ngưỡng 0,7 cao hơn: test **65/584 (11,1%)**, gồm 20/292 khi ảnh sáng hơn và 45/292 khi ảnh nhỏ hơn;
+val 42/234 (17,9%). Đây là phép thử nhẹ, ảnh chụp thật ở hai ngày khác nhau có thể sai nhiều hơn.
 
 **Kết quả bản triển khai trên test**, đã có ngưỡng (F1 từng loại, trong ngoặc là số tổn thương):
 
@@ -227,7 +231,8 @@ M1 bị ngắt và chạy tiếp), train lại sẽ ra trọng số hơi khác.
 
 - **Loại tổn thương còn yếu ở nốt/nang** và hay lẫn sẩn với mụn mủ. F1 của bộ phân loại ở mục 2.1 đo trên tâm hộp do người gán nhãn, khi chạy
   thật còn cộng thêm sai số của M1. Nhãn `hf` do cộng đồng gán, chưa được bác sĩ kiểm tra. Hệ thống bỏ sót
-  nhiều nốt/nang, đổi lại ít báo sai. Dù da không đổi, khoảng 8% lượt so sánh trên test vẫn bị kết luận "xấu đi".
+  nhiều nốt/nang, đổi lại ít báo sai. Dù da không đổi, 11,1% lượt so sánh trên test
+  qua module theo dõi thật vẫn bị kết luận "xấu đi" (mục 2.1).
 - **Ảnh chụp bằng máy chuyên dụng**, không phải điện thoại; tăng cường chỉ mô phỏng một phần. Cần bộ ảnh thật (KG5).
 - **Trùng người giữa train và test.** Split chính thức ACNE04 chia theo ảnh; xem bằng mắt thấy có người nằm ở cả hai tập. Bộ AcneSCU cũng vậy.
   Lọc theo hash không loại được các ảnh khác nhau của cùng một người.
