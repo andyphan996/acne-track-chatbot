@@ -88,6 +88,14 @@ def region_of(cx: float, cy: float, face: tuple[int, int, int, int]) -> str:
     return "ma_trai" if u > 0.5 else "ma_phai"
 
 
+def _weights(stem: Path, suffix: str, prefer_onnx: bool) -> Path:
+    native, onnx = stem.with_suffix(suffix), stem.with_suffix(".onnx")
+    for path in (onnx, native) if prefer_onnx else (native, onnx):
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"Thiếu trọng số {native} hoặc {onnx}")
+
+
 class VisionService:
     def __init__(self, models_dir: Path | str | None = None, prefer_onnx: bool = True):
         self.cfg = load_config()
@@ -96,16 +104,18 @@ class VisionService:
         self.models_dir = d
         from ultralytics import YOLO
 
-        m1_onnx = d / "m1_lesion_yolo11s.onnx"
-        self.m1 = YOLO(
-            str(m1_onnx if prefer_onnx and m1_onnx.exists() else d / "m1_lesion_yolo11s.pt"),
-            task="detect",
-        )
+        m1 = _weights(d / "m1_lesion_yolo11s", ".pt", prefer_onnx)
+        m2 = _weights(d / "m2_grade_convnext_t", ".pth", prefer_onnx)
+        self.m1 = YOLO(str(m1), task="detect")
         self.img_size = self.cfg["m2"]["img_size"]
-        self.m2_run = self._classifier(d / "m2_grade_convnext_t", prefer_onnx)
+        self.m2_run = self._classifier(m2)
         types = d / "lesion_type_convnext_t"  # thiếu trọng số này thì type = "lesion"
-        has_types = types.with_suffix(".pth").exists() or types.with_suffix(".onnx").exists()
-        self.types_run = self._classifier(types, prefer_onnx) if has_types else None
+        try:
+            type_path = _weights(types, ".pth", prefer_onnx)
+        except FileNotFoundError:
+            self.types_run = None
+        else:
+            self.types_run = self._classifier(type_path)
         post = d / "m1_postprocess.json"  # ngưỡng conf chọn trên val (vision.eval_m1)
         if post.exists():
             self.m1_cfg = {**self.m1_cfg, **json.loads(post.read_text("utf-8"))}
@@ -121,10 +131,9 @@ class VisionService:
         self.qhat = json.loads(conf_file.read_text("utf-8"))["qhat"] if conf_file.exists() else None
 
     @staticmethod
-    def _classifier(stem: Path, prefer_onnx: bool):
-        """Nạp <stem>.onnx hoặc <stem>.pth, trả về hàm batch NCHW float32 -> logits."""
-        onnx, pth = stem.with_suffix(".onnx"), stem.with_suffix(".pth")
-        if onnx.exists() and (prefer_onnx or not pth.exists()):
+    def _classifier(path: Path):
+        """Nạp ONNX hoặc PyTorch, trả về hàm batch NCHW float32 -> logits."""
+        if path.suffix == ".onnx":
             import onnxruntime as ort
 
             prov = [
@@ -132,7 +141,7 @@ class VisionService:
                 for p in ("CUDAExecutionProvider", "CPUExecutionProvider")
                 if p in ort.get_available_providers()
             ]
-            sess = ort.InferenceSession(str(onnx), providers=prov)
+            sess = ort.InferenceSession(str(path), providers=prov)
             name = sess.get_inputs()[0].name
             return lambda x: sess.run(None, {name: x})[0]
 
@@ -140,7 +149,7 @@ class VisionService:
         import torch
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        ckpt = torch.load(pth, map_location="cpu")
+        ckpt = torch.load(path, map_location="cpu")
         n = ckpt["state_dict"]["head.fc.weight"].shape[0]
         net = timm.create_model(ckpt["model"], pretrained=False, num_classes=n)
         net.load_state_dict(ckpt["state_dict"])

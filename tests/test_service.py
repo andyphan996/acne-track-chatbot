@@ -86,6 +86,38 @@ def test_min_size_boundary():
         open_image(Image.new("RGB", (MIN_SIDE - 1, 300)))
 
 
+@pytest.mark.parametrize("missing", ["m1_lesion_yolo11s", "m2_grade_convnext_t"])
+def test_missing_required_weights(tmp_path, missing, monkeypatch):
+    from vision.service import VisionService
+
+    if missing.startswith("m2"):
+        (tmp_path / "m1_lesion_yolo11s.onnx").touch()
+    monkeypatch.setattr("ultralytics.YOLO", lambda *a, **kw: pytest.fail("loaded too soon"))
+    with pytest.raises(FileNotFoundError, match=missing):
+        VisionService(tmp_path)
+
+
+@pytest.mark.parametrize("prefer_onnx", [True, False])
+def test_onnx_only_without_optional_types(tmp_path, monkeypatch, prefer_onnx):
+    from vision.service import VisionService
+
+    ort = pytest.importorskip("onnxruntime")
+    from unittest.mock import Mock
+
+    m1 = tmp_path / "m1_lesion_yolo11s.onnx"
+    m2 = tmp_path / "m2_grade_convnext_t.onnx"
+    m1.touch()
+    m2.touch()
+    yolo, session = Mock(), Mock()
+    session.return_value.get_inputs.return_value = [Mock()]
+    monkeypatch.setattr("ultralytics.YOLO", yolo)
+    monkeypatch.setattr(ort, "InferenceSession", session)
+    service = VisionService(tmp_path, prefer_onnx=prefer_onnx)
+    yolo.assert_called_once_with(str(m1), task="detect")
+    assert session.call_args.args[0] == str(m2)
+    assert service.types_run is None
+
+
 # ---------- cần trọng số ----------
 @pytest.fixture(scope="module")
 def svc():

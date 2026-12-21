@@ -9,7 +9,7 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | TH1 – Môi trường, repo chung | Xong: `requirements.txt` gộp cả thư viện của Khang và backend; thư mục `backend/`, `dialogue/`, `frontend/` | `requirements.txt`, README gốc |
 | TH2 – Dữ liệu | Xong: ACNE04 1.457 ảnh, nhãn v2 → YOLO, loại 15 ảnh trùng; gộp thêm AcneSCU, Acne Detection 6 loại và bản Hugging Face có nhãn loại. Drive ACNE04 không có tập 1024 riêng | `data/prepare_acne04.py`, `data/prepare_acne6.py` |
 | TH3 – Augmentation điện thoại | Xong, đã xem bằng mắt; Khang dùng được cho M3 | `vision/augment.py` |
-| TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514; bộ phân loại 5 loại tổn thương, macro-F1 test 0,58 (hf) / 0,74 (AcneSCU) | `vision/train_m1.py`, `vision/train_types.py` |
+| TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514. [YOLO 5 lớp chỉ để đánh giá](ket-qua/types_det_eval.json) đạt mAP@0,5 val/test 0,243 / 0,242. Bộ phân loại 5 loại tổn thương có macro-F1 test 0,58 (hf) / 0,74 (AcneSCU) | `vision/train_m1.py`, `vision/train_types.py` |
 | TH5 – Chốt M1 | Xong: so với YOLOv8s-P2 (mAP val 0,511 < 0,540) → giữ YOLO11s; conf 0,15 và NMS IoU 0,3 chọn trên val | `vision/eval_m1.py` |
 | TH6 – Train M2 | Xong: ConvNeXt-T, QWK test **0,872** (đoán mức phổ biến: 0) | `vision/train_m2.py` |
 | TH7 – Kết hợp Hayashi + M2 | Xong: so sánh 3 cách; LogReg chỉ fit trên val | `vision/fuse_grade.py` |
@@ -29,20 +29,22 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 
 ## JSON của `predict(image)` (gửi Phúc)
 
+Ví dụ minh họa với đủ trọng số, tọa độ tính theo pixel.
+
 ```json
 {
-  "lesions": [{"box": [x1, y1, x2, y2], "type": "papule", "type_score": 0.82, "region": "mui", "score": 0.71}],
-  "dark_spots": [{"box": [x1, y1, x2, y2], "type": "dark_spot", "type_score": 0.9, "region": "cam", "score": 0.4}],
-  "counts_by_type": {"comedone": 16, "papule": 9, "pustule": 1, "nodule": 1},
-  "counts_by_region": {"tran": 9, "ma_trai": 0, "ma_phai": 10, "mui": 5, "cam": 3},
+  "lesions": [{"box": [310, 328, 329, 350], "type": "papule", "type_score": 0.82, "region": "mui", "score": 0.71}],
+  "dark_spots": [{"box": [288, 542, 306, 563], "type": "dark_spot", "type_score": 0.9, "region": "cam", "score": 0.4}],
+  "counts_by_type": {"comedone": 0, "papule": 1, "pustule": 0, "nodule": 0},
+  "counts_by_region": {"tran": 0, "ma_trai": 0, "ma_phai": 0, "mui": 1, "cam": 0},
   "severity": "nang",
   "severity_set": ["nang"],
   "severity_probs": {"nhe": 0.007, "trung_binh": 0.024, "nang": 0.876, "rat_nang": 0.093},
-  "severity_hayashi": "rat_nang",
+  "severity_hayashi": "nhe",
   "severity_source": "fusion_logreg(m1_count, m2_probs)",
   "face_detected": true,
   "region_method": "landmarks",
-  "image_size": [w, h],
+  "image_size": [640, 640],
   "elapsed_ms": 1600,
   "disclaimer": "Kết quả chỉ mang tính tham khảo, ..."
 }

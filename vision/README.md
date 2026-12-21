@@ -32,6 +32,7 @@ python -m data.prepare_acne6      # gộp dữ liệu loại tổn thương (2 z
 python -m vision.augment --n 10    # xem thử tăng cường (TH3)
 python -m vision.train_m1          # train M1 -> models/m1_lesion_yolo11s.pt
 python -m vision.eval_m1           # mAP, chọn conf + NMS trên val, MAE số đếm, Hayashi -> runs/m1_eval.json
+python -m vision.train_types --detector              # TH4, YOLO 5 lớp chỉ dùng để đánh giá
 python -m vision.train_types --sources hf det6 scu   # loại tổn thương
 python -m vision.train_types --deploy                # chọn theo val, chép sang models/
 python -m vision.train_m2          # train M2 + conformal -> runs/m2/m2_eval.json
@@ -67,6 +68,7 @@ Kết quả và cách đọc: [docs/tho/](../docs/tho/README.md).
 
 ## Giới hạn hiện tại
 
-- Loại tổn thương yếu nhất ở nốt/nang (rất ít mẫu). Thiếu trọng số `lesion_type_*` thì `type` trả về `lesion`.
+- `prefer_onnx` đặt thứ tự ưu tiên cho từng mô hình. Nếu chỉ có một định dạng, service dùng định dạng đó. Thiếu cả hai định dạng của M1 hoặc M2 sẽ gây `FileNotFoundError` khi khởi tạo.
+- Loại tổn thương yếu nhất ở nốt/nang (rất ít mẫu). Thiếu trọng số `lesion_type_*` thì `type` trả về `lesion` và `counts_by_type` chỉ có khóa `lesion`. Cần trọng số này để tách đốm thâm và trả đủ bốn loại.
 - Các giới hạn khác: [báo cáo, mục 8](../docs/tho/bao-cao-nhap.md).
 - ACNE04 chỉ dùng cho học thuật.
