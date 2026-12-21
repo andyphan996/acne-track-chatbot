@@ -1,4 +1,4 @@
-# Chạy từ thư mục gốc repo:  MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q8.gguf docker compose -f dialogue/docker-compose.yml up
+# Chạy từ thư mục gốc repo:  MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf docker compose -f dialogue/docker-compose.yml up
 # API ở http://localhost:8000/docs . Không có model thì API vẫn chạy, /dialogue/read trả source="none".
 services:
   reader:

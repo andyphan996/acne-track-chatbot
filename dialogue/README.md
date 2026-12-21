@@ -11,7 +11,7 @@ docker run --rm acne-dialogue python -m dialogue.evaluate --verbose      # KH8
 
 ## API cho backend (Phúc)
 ```
-MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q8.gguf docker compose -f dialogue/docker-compose.yml up
+MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf docker compose -f dialogue/docker-compose.yml up
 ```
 Mở http://localhost:8000/docs. Luồng một tin nhắn tự do:
 1. `POST /dialogue/read` với `{"message": "...", "question_id": "<câu đang hỏi>"}`.
@@ -33,6 +33,7 @@ Gọi thẳng từ Python: `dialogue.step.step(StepIn(...))`. Module không gi�
 - `finetune/phrases.txt`, `mentions.txt`: câu gốc viết tay, kèm nhãn. `câu [ma=gia_tri]` là câu nói thêm một ý khác. Muốn thêm dữ liệu thì thêm vào đây.
 - `python -m dialogue.finetune.make_data` sinh `finetune/kaggle_data/` (14.000 train, 1.000 val, 3 tập test).
 - `finetune/train_kaggle.ipynb`: train LoRA Qwen3-4B (đổi được model), đo điểm, xuất GGUF. Cách chạy ghi ở đầu notebook.
+- Kết quả đo: [finetune/KET_QUA.md](finetune/KET_QUA.md). Dùng bản 4-bit `acne-reader-qwen3-4b-q4km.gguf` (2,5 GB, trong `models/`, không đưa lên git).
 - `finetune/traps.py`: câu gây nhiễu (người khác bị, hỏi chung, mụn nhiều vùng, bệnh khác), để model không đọc thừa.
 - `finetune/test_final.txt`: 30 câu thật, gán nhãn trước khi train bản 2. Không sửa data theo tập này.
 - `finetune/test_real.txt`: 66 câu hỏi thật, trích từ `hungnm/vietnamese-medical-qa` (Apache 2.0), gán nhãn tay. Không dùng để train.
