@@ -1,0 +1,85 @@
+# Câu trả lời ngắn do Claude tự viết, cố ý khác câu gốc và có bẫy. KHÔNG phải câu của người dùng thật.
+ngua|ngua=co|nhiều khi đang ngủ cũng phải dậy gãi
+ngua|ngua=khong|k ngua ti nao
+ngua|ngua=khong,dau=co|ngứa thì không, nhức thì có
+ngua|ngua=co|cũng k đến nỗi, chỉ ngứa xíu xiu
+ngua||mụn có để lại sẹo không bạn
+dau|dau=co|lỡ tay quẹt trúng là la làng
+dau|dau=khong|bóp mạnh cũng chả thấy gì
+dau|dau=khong,ngua=co|ko dau, chi thay ngua thoi
+dau|dau=khong_biet|chưa dám đụng vô nên ko rõ
+nong_rat|nong_rat=co|đắp mặt nạ vô cái xót gần chết
+nong_rat|nong_rat=khong|da tui trâu lắm, bôi gì cũng ko xót
+nhan_mun|nhan_mun=co|mũi với cằm lốm đốm đen đen
+nhan_mun|nhan_mun=khong,nan_mun=co|nặn hoài có thấy nhân nhụy gì đâu
+nhan_mun|nhan_mun=khong_biet|ko biết phân biệt cái nào là nhân
+dong_deu|dong_deu=co|nhìn y như nhau hết trơn
+dong_deu|dong_deu=khong,mun_boc=co|có cục bự bằng hạt đậu, có cục bé tí
+mu_nang_long|mu_nang_long=co,co_mu=co|mủ mọc ngay chỗ sợi râu chui ra
+mu_nang_long|mu_nang_long=khong,co_mu=khong,do_viem=co|toàn nốt đỏ khô, chả có mủ miếc gì
+kem_tron|kem_tron=co|hồi tết có mua hũ kem trắng cấp tốc trên tiktok về bôi
+kem_tron|kem_tron=khong|xưa giờ chỉ xài mỗi srm
+kem_tron|kem_tron=khong|mẹ em xài chứ em thì không
+kem_tron|kem_tron=khong_biet|có bôi 1 loại kem mà ko biết có phải kem trộn ko
+kem_tron||kem trộn là gì vậy
+ngung_kem|ngung_kem=co|mới ngưng có 3 bữa mà mụn nổi rần rần
+ngung_kem|ngung_kem=khong|bỏ cái da khỏe re luôn
+khang_sinh|khang_sinh=co|đang uống 1 viên kháng sinh mỗi ngày
+khang_sinh|khang_sinh=khong|hông, lâu lắm không đụng tới thuốc tây
+mo_hoi|mo_hoi=co|đá banh về là y như rằng nổi thêm
+mo_hoi|mo_hoi=khong|ngồi máy lạnh cả ngày vẫn lên đều
+do_bung|do_bung=co|làm lon bia là mặt như trái cà chua
+do_bung|do_bung=khong|ăn lẩu thái cay xè mà mặt vẫn tỉnh queo
+cao_rau|cao_rau=co|hôm trước cạo, hôm sau lên liền
+cao_rau|cao_rau=khong|tui có râu đâu mà cạo
+noi_tiet|noi_tiet=co|cứ tới mùa thi là mặt thành bãi chiến trường
+noi_tiet|noi_tiet=co|trước ngày đèn đỏ là biết liền
+noi_tiet|noi_tiet=khong|chả theo quy luật nào, ngủ sớm vẫn lên
+khong_doi|khong_doi=co|từ lúc phát hiện tới giờ nó vẫn lì ra đó
+khong_doi|khong_doi=khong|sáng thấy 2 nốt chiều thành 5 nốt
+san_sui|san_sui=co|rờ vô như giấy nhám
+san_sui|san_sui=khong|rờ trơn tuột à
+hat_trang|hat_trang=co|giống mấy hạt tấm nằm dưới da, cưng cứng
+hat_trang|hat_trang=khong,do_viem=co|đỏ lòm chứ có trắng đâu
+bong_vay|bong_vay=co|rửa mặt xong da trắng trắng rớt ra
+bong_vay|bong_vay=khong,loai_da=dau|da bóng dầu, không thấy tróc
+vi_tri|vi_tri=tran|chỗ tóc mái che
+vi_tri|vi_tri=cam_ham|dưới miệng, chỗ để râu dê đó
+vi_tri|vi_tri=ma|gò má bên phải là nặng nhất, trán lác đác
+vi_tri|vi_tri=mui_giua_mat|sống mũi với 2 cánh mũi
+vi_tri|vi_tri=quanh_mat|ngay bọng mắt dưới
+vi_tri||khắp mặt chỗ nào cũng có
+thoi_gian|thoi_gian=duoi_1_tuan|từ hôm kia
+thoi_gian|thoi_gian=1_4_tuan|chắc 20 ngày
+thoi_gian|thoi_gian=1_6_thang|một trăm ngày
+thoi_gian|thoi_gian=tren_6_thang|từ hồi lớp 9 tới giờ, nay em học đại học
+thoi_gian|thoi_gian=tren_6_thang|cỡ năm rưỡi
+tuoi|tuoi=13_25|e 17
+tuoi|tuoi=26_40|ba mươi mốt
+tuoi|tuoi=tren_40|ngoài bốn mươi lăm rồi
+tuoi|tuoi=duoi_13|bé nhà chị mới lên lớp 3
+tuoi|tuoi=13_25,thoi_gian=1_6_thang|19, bị 3 tháng nay rồi
+-|sot=co|từ tối qua người hâm hấp 38 độ
+-|sot=khong,dau=co|ko sốt, chỉ đau chỗ mụn thôi
+-||sốt xuất huyết có làm nổi mụn ko
+-|sung_lan=co|sáng dậy một bên mắt híp lại vì sưng
+-|seo=co|má lỗ chỗ như mặt trăng vì mụn cũ
+-|seo=khong,vet_tham=co|ko bị sẹo, chỉ thâm thôi
+-|ram_long_kinh_nguyet=co|3 tháng nay chưa thấy kinh
+-|mun_boc=co|nổi nguyên cục chà bá trên mặt
+-|mun_boc=khong,mun_an=co|toàn mụn ẩn, ko có mụn bọc
+-|co_mu=co|bể ra toàn mủ vàng
+-|vet_tham=co|mụn đi rồi mà dấu đen ở lại
+-|loai_da=dau|trưa là mặt chảy mỡ chiên trứng được luôn
+-|loai_da=kho|rửa mặt xong da căng rít, khô queo
+-|loai_da=hon_hop|mũi thì dầu mà má lại khô
+-|da_nhay_cam=co|da em đụng gì cũng kích ứng
+-|kich_ung_my_pham=co|thoa cushion mới mua xong hôm sau nổi đầy
+-|nan_mun=co|ngứa tay nên nặn hết rồi
+-|nan_mun=khong|thèm nặn lắm mà ráng nhịn chưa đụng
+-|dang_tri=co|đang bôi klenzit
+-|da_kham=khong,dang_tri=khong|chưa khám cũng chưa thuốc men gì
+-|thai_bu=co|bầu 20 tuần rồi ạ
+-|gioi_tinh=nam,tuoi=13_25|trai 19t
+-||mẹ em bảo da dầu thì rửa mặt nhiều vào
+-||có nên nặn mụn ko ạ

@@ -1,0 +1,57 @@
+# ma_cau_hoi|ma_tra_loi|các cách nói, ngăn bằng dấu ;
+*yn|co|có; có ạ; có nha; dạ có; ừ có; có chứ; có, khá nhiều; có mà nhẹ thôi; đúng rồi; đúng vậy; chuẩn luôn; có bị; thỉnh thoảng có; cũng có; có hơi hơi; ừm đúng; vâng; phải rồi; có á; hình như có; có lúc có
+*yn|khong|không; không ạ; không có; dạ không; hoàn toàn không; không hề; chưa bao giờ; không nha; làm gì có; không thấy; chưa thấy; không bị; không đâu; gần như không; không luôn; chắc là không; không có đâu bạn; đâu có
+*|khong_biet|không biết; mình không rõ; không nhớ nữa; chịu; không để ý; không chắc lắm; mình cũng không biết nữa; khó nói lắm; chưa để ý bao giờ; không biết phải trả lời sao; sao mà biết được; quên mất rồi; không xác định được; mình không phân biệt được; bỏ qua câu này đi
+*|lac_de|hello; chào bạn; bạn tên gì; cảm ơn nha; mụn này có lây không; bao lâu thì hết mụn; cho mình xin tên thuốc; giá khám bao nhiêu; hôm nay trời đẹp ghê; mình nên đi khám ở đâu; alo; hỏi nhiều quá vậy; app này có miễn phí không; mình buồn vì mặt xấu quá; chụp lại ảnh được không; mai mình đi đám cưới; nhà mình ở quận 7; ok; haha; mình bị gì vậy
+ngua|co|ngứa lắm; ngứa dữ lắm; hơi ngứa thôi; ngứa nhẹ; ngứa điên luôn; cứ gãi suốt; lâu lâu ngứa; tối hay ngứa; ngứa ngáy khó chịu; lúc ngứa lúc không; muốn gãi hoài; ra nắng là ngứa; râm ran ngứa
+ngua|khong|không ngứa; chẳng ngứa gì; không ngứa mà chỉ đau [dau=co]; hết ngứa lâu rồi; chưa ngứa bao giờ; không thấy ngứa; bình thường không ngứa ngáy gì; nổi vậy thôi chứ không ngứa
+dau|co|đau lắm; đụng vào là đau; hơi đau; nhức nhức; ấn vào đau điếng; rửa mặt cũng đau; sờ vào thấy đau; nhức cả đêm; đau nhẹ khi ấn; mấy nốt to thì đau; hơi nhói
+dau|khong|không đau; không đau gì hết; ấn vào bình thường; sờ không thấy đau; chẳng đau chỉ ngứa [ngua=co]; không nhức; chạm vào không sao cả; lúc đầu đau giờ hết rồi
+nong_rat|co|rát lắm; nóng rát cả mặt; hay châm chích; bôi gì cũng rát; rát nhẹ; mặt cứ nóng ran; như kim châm; rát khi rửa mặt; hơi xót; da mặt nóng bừng rát
+nong_rat|khong|không rát; không nóng rát gì; chỉ ngứa chứ không rát [ngua=co]; không châm chích; da bình thường không xót; chưa bị rát bao giờ; không có cảm giác nóng
+nhan_mun|co|có đầu đen ở mũi [vi_tri=mui_giua_mat]; nhiều mụn đầu đen; mụn đầu trắng nhiều; nặn ra nhân trắng [nan_mun=co]; có mụn cám; mũi đầy đầu đen [vi_tri=mui_giua_mat]; có nhân; mụn ẩn có nhân [mun_an=co]; nặn ra cồi [nan_mun=co]; vừa đầu đen vừa đầu trắng
+nhan_mun|khong|không có nhân; nặn không ra gì [nan_mun=co]; không thấy đầu đen đầu trắng; mụn không có đầu; không có cồi; chỉ đỏ thôi không có nhân [do_viem=co]; không có mụn đầu đen
+dong_deu|co|nhỏ li ti đều nhau; nốt nào cũng giống nhau; li ti như rôm sảy; đều tăm tắp; toàn nốt nhỏ xíu giống nhau; nhỏ đều; cùng một cỡ; lấm tấm đều nhau
+dong_deu|khong|nốt to nốt nhỏ; không đều; to nhỏ lẫn lộn; đủ loại kích cỡ; mỗi nốt một kiểu; có nốt to có nốt bé; cái sưng to cái li ti [mun_boc=co]; không giống nhau
+mu_nang_long|co|có mủ ở chân lông [co_mu=co]; mủ ngay gốc râu [co_mu=co]; đầu mủ trắng quanh sợi lông [co_mu=co]; mỗi lỗ chân lông một nốt mủ [co_mu=co]; có sợi râu ở giữa nốt mủ [co_mu=co]; chân râu bị mưng mủ [co_mu=co]; mủ ở lỗ chân lông [co_mu=co]
+mu_nang_long|khong|không có mủ [co_mu=khong]; không mủ gì [co_mu=khong]; nốt khô không mủ [co_mu=khong]; chỉ sần lên không có mủ [co_mu=khong]; mủ không ở chân lông [co_mu=co]; không liên quan chân lông; không thấy mủ chỗ râu
+kem_tron|co|có xài kem trộn; trước dùng kem trộn 3 tháng; bôi kem trắng da; mua kem trên mạng không rõ nguồn gốc; có bôi corticoid; dùng kem làm trắng cấp tốc; xài kem của spa tự pha; hồi trước có thoa kem trộn; bôi thuốc có corticoid; chị bán hàng đưa hũ kem trắng da
+kem_tron|khong|không xài kem trộn; chưa dùng kem trộn bao giờ; chỉ dùng sữa rửa mặt; không bôi gì hết; không dùng corticoid; mình chỉ dùng kem chống nắng thôi; không dám xài kem trộn; mặt mộc không bôi gì
+ngung_kem|co|ngưng là bùng lên; bỏ kem cái nổi đầy mặt; ngừng thì đỏ rát; hết kem là mặt đỏ; ngưng mấy bữa là nặng hơn; nghỉ bôi là nổi lại; bỏ ra thì mặt ngứa đỏ; không bôi là mụn lên ầm ầm
+ngung_kem|khong|ngưng vẫn bình thường; bỏ kem không sao cả; ngừng thì đỡ hơn; ngưng rồi không thấy gì; nghỉ kem da ổn hơn; bỏ rồi mà không bị đỏ; ngừng không thay đổi gì
+khang_sinh|co|đang uống kháng sinh; mới uống kháng sinh tuần trước; có bôi kháng sinh; bác sĩ cho uống kháng sinh [da_kham=co]; uống trụ sinh 5 ngày; mới hết đợt kháng sinh; tháng trước có uống kháng sinh trị viêm họng
+khang_sinh|khong|không uống kháng sinh; không uống thuốc gì [dang_tri=khong]; lâu rồi không dùng kháng sinh; chưa dùng thuốc nào [dang_tri=khong]; không dùng trụ sinh; cả năm nay không uống kháng sinh; chỉ uống vitamin
+mo_hoi|co|ra mồ hôi là nổi; trời nóng nổi nhiều hơn; mùa hè nặng hơn; tập gym xong là nổi; đổ mồ hôi là ngứa nổi lên; nóng lên là bị; đội mũ bảo hiểm ra mồ hôi là mọc thêm; chạy bộ về nổi đầy
+mo_hoi|khong|trời nóng hay lạnh cũng vậy; không liên quan mồ hôi; mồ hôi không ảnh hưởng; thời tiết nào cũng như nhau; mùa đông cũng bị y vậy; mình ít ra mồ hôi và vẫn bị; nóng không nổi thêm
+do_bung|co|ăn cay là đỏ mặt; uống bia mặt đỏ bừng; ra nắng là đỏ rần; nóng là mặt đỏ phừng; ngồi gần bếp là đỏ mặt; hay bị bốc hỏa đỏ mặt; gặp nóng đỏ hết hai má; nhậu vào mặt đỏ như gấc
+do_bung|khong|ăn cay không sao; không đỏ mặt; uống bia mặt vẫn bình thường; mặt không bị đỏ bừng; ra nắng chỉ đen thôi; không hay đỏ mặt; nóng cũng không đỏ; không uống rượu bia, ăn cay cũng không đỏ
+cao_rau|co|cạo râu xong là nổi; mới cạo lông mặt hôm qua; nhổ râu xong bị; sau khi wax lông mặt; cạo xong hôm sau nổi đầy cằm [vi_tri=cam_ham]; cứ cạo là nổi; se lông mặt xong bị nổi
+cao_rau|khong|không cạo râu; mình là nữ không cạo gì [gioi_tinh=nu]; không liên quan cạo râu; chưa cạo lông mặt bao giờ; cạo hay không cũng bị; mấy tháng nay không cạo; không nhổ lông mặt
+noi_tiet|co|gần tới tháng là nổi; trước kỳ kinh hay bị; stress là nổi; thức khuya là mọc; tới tháng mụn lên; thi cử căng thẳng nổi đầy; mất ngủ là lên mụn; đến kỳ là nổi vài nốt
+noi_tiet|khong|không theo kỳ kinh; mình là nam không có kinh nguyệt, stress cũng không ảnh hưởng [gioi_tinh=nam]; ngủ đủ vẫn bị; không liên quan tới tháng; lúc nào cũng vậy không theo chu kỳ; thức khuya cũng không nổi thêm; căng thẳng không làm nặng hơn
+khong_doi|co|mấy tháng nay y nguyên; để hoài không hết không lan; không to lên cũng không xẹp; cả năm nay vẫn vậy [thoi_gian=tren_6_thang]; nằm im một chỗ; không thay đổi gì; mãi không lặn; vẫn từng đó nốt
+khong_doi|khong|lúc nổi lúc lặn; nốt này hết nốt kia lên; lặn rồi nổi lại; mỗi ngày một nhiều; đang lan ra; mới nổi mấy hôm [thoi_gian=duoi_1_tuan]; thay đổi liên tục; vài ngày là xẹp
+san_sui|co|sần sùi như bông cải; thô ráp; bề mặt xù xì; sờ cứng và nhám; nhám nhám; như mụn cơm; sờ ráp tay; mặt nốt gồ ghề
+san_sui|khong|bề mặt nhẵn; trơn láng; sờ mịn; không sần; nhẵn bóng; mềm và trơn; không thô ráp; láng o
+hat_trang|co|hạt trắng nhỏ như hạt gạo; trắng cứng dưới da; như hạt kê; hạt trắng li ti cứng; sờ như hạt cát dưới da; nốt trắng ngà cứng cứng; nhìn như hạt gạo
+hat_trang|khong|nốt đỏ không phải trắng [do_viem=co]; không giống hạt gạo; màu da chứ không trắng; mềm chứ không cứng; nốt sưng đỏ to [do_viem=co,mun_boc=co]; không có hạt trắng nào; nhìn đỏ viêm [do_viem=co]
+bong_vay|co|bong tróc da; có vảy trắng; da tróc vảy; tróc như gàu; khô bong từng mảng; đóng vảy vàng; da khô tróc quanh mũi [loai_da=kho]; bong da nhẹ
+bong_vay|khong|không bong tróc; da không tróc vảy; da dầu chứ không bong [loai_da=dau]; không có vảy; da vẫn mịn; không khô không tróc; không đóng vảy
+vi_tri|tran|ở trán; toàn trán; trán là nhiều nhất; chủ yếu trên trán; chỗ trán gần chân tóc; trán nhiều má ít; mọc khắp trán
+vi_tri|ma|hai bên má; má trái nhiều nhất; ở má; chủ yếu hai má; gò má; má nhiều hơn cằm; khắp hai bên má
+vi_tri|cam_ham|ở cằm; quanh quai hàm; cằm là chính; dưới cằm; dọc xương hàm; chỗ râu ở cằm; cằm nhiều trán ít
+vi_tri|quanh_mat|quanh mắt; dưới mắt; mí mắt dưới; bọng mắt; gần khóe mắt; ngay dưới mí; vùng da quanh mắt
+vi_tri|mui_giua_mat|ở mũi; hai bên cánh mũi; giữa mặt; trên sống mũi; đầu mũi; vùng mũi với giữa mặt; quanh mũi
+thoi_gian|duoi_1_tuan|mới hôm qua; mới nổi 3 ngày; hai hôm nay; mấy bữa nay thôi; sáng nay mới thấy; mới 5 ngày; vài ngày trước; mới nổi hồi hôm
+thoi_gian|1_4_tuan|khoảng 2 tuần; hơn tuần nay; 10 ngày rồi; tầm 3 tuần; nửa tháng nay; gần một tháng; được 2 tuần rồi; cỡ chục ngày
+thoi_gian|1_6_thang|1 tháng nay; 2 tháng rồi; hơn một tháng; mấy tháng nay; khoảng 3 tháng; từ 4 tháng trước; gần nửa năm; tầm 5 tháng; hai ba tháng gì đó
+thoi_gian|tren_6_thang|cả năm rồi; lâu lắm rồi, mấy năm; hơn 1 năm; từ hồi cấp 3 tới giờ, 5 năm rồi; 8 tháng nay; bị 2 năm nay; hơn nửa năm; từ nhỏ đến giờ
+tuoi|duoi_13|12 tuổi; bé nhà mình 10 tuổi; em học lớp 5; con mình 8 tuổi; 11 tuổi; em 9 tuổi; cháu được 7 tuổi
+tuoi|13_25|18 tuổi; 20t; em 22; sinh viên năm 2, 19 tuổi; 16 tuổi; em học lớp 11; mình 24 tuổi; em 15t; 25 tuổi; em sinh viên 21 tuổi
+tuoi|26_40|30 tuổi; 28t; mình 35; 32 tuổi rồi; 27 tuổi; gần 40, 39 tuổi; 33t; em 29
+tuoi|tren_40|45 tuổi; hơn 50 rồi; mẹ mình 52 tuổi; 60t; 48; cô 55 tuổi; 43 tuổi; chú ngoài 60
+kem_tron|khong_biet|có xài kem mà không biết trong đó có gì; không rõ kem đó có phải kem trộn không; kem bạn cho, không biết loại gì; không nhớ kem đó có corticoid không
+cao_rau|khong|mình không có râu; làm gì có râu mà cạo; không có lông mặt để cạo
+vi_tri|tran|gần chân tóc; sát mái tóc; chỗ tóc mái phủ xuống
+khang_sinh|khong|lâu rồi chưa uống thuốc gì; không có uống; dạo này không dùng thuốc tây
+nong_rat|khong|da khỏe lắm bôi gì cũng được; thoa kem gì cũng không sao; không thấy rát

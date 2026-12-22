@@ -1,0 +1,14 @@
+# Chạy từ thư mục gốc repo:  MODEL=models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf docker compose -f dialogue/docker-compose.yml up
+# API ở http://localhost:8000/docs . Không có model thì API vẫn chạy, /dialogue/read trả source="none".
+services:
+  reader:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m", "/model.gguf", "-c", "2048", "-np", "2", "-t", "${THREADS:-4}", "--host", "0.0.0.0", "--port", "8080"]
+    volumes: ["../${MODEL:?đặt MODEL=đường dẫn file .gguf}:/model.gguf:ro,z"]
+    restart: unless-stopped
+  api:
+    build: {context: .., dockerfile: dialogue/Dockerfile}
+    command: ["uvicorn", "dialogue.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment: {READER_URL: "http://reader:8080"}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [reader]

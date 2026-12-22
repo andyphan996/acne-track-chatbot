@@ -1,0 +1,37 @@
+id	truth	image_probs	answers
+tc1	mun_trung_ca	mun_trung_ca=.46 mun_nam=.38 viem_nang_long=.11 khac=.05	ngua=khong dau=co nhan_mun=co dong_deu=khong vi_tri=ma thoi_gian=tren_6_thang tuoi=13_25 noi_tiet=co khang_sinh=khong kem_tron=khong mo_hoi=khong
+tc2	mun_trung_ca	mun_trung_ca=.70 rosacea=.15 viem_nang_long=.10 khac=.05	ngua=khong dau=co nhan_mun=co vi_tri=cam_ham thoi_gian=1_6_thang tuoi=26_40 noi_tiet=co kem_tron=khong do_bung=khong khang_sinh=khong
+tc3	mun_trung_ca	viem_nang_long=.45 mun_trung_ca=.40 khac=.15	ngua=co dau=co nhan_mun=co dong_deu=khong mu_nang_long=khong vi_tri=tran cao_rau=khong tuoi=13_25 thoi_gian=1_6_thang kem_tron=khong
+tc4	mun_trung_ca	mun_trung_ca=.35 mun_ke=.35 mun_thit=.20 khac=.10	ngua=khong dau=khong nhan_mun=co hat_trang=khong dong_deu=co vi_tri=tran tuoi=13_25 khong_doi=khong thoi_gian=1_6_thang noi_tiet=co kem_tron=khong
+na1	mun_nam	mun_trung_ca=.46 mun_nam=.38 viem_nang_long=.11 khac=.05	ngua=co dau=khong nhan_mun=khong dong_deu=co vi_tri=tran khang_sinh=co mo_hoi=co tuoi=13_25 thoi_gian=1_4_tuan kem_tron=khong
+na2	mun_nam	mun_trung_ca=.65 viem_nang_long=.25 khac=.10	ngua=co dau=khong nhan_mun=khong dong_deu=co vi_tri=tran khang_sinh=co mo_hoi=co kem_tron=khong thoi_gian=1_6_thang tuoi=13_25
+na3	mun_nam	viem_nang_long=.45 mun_nam=.30 mun_trung_ca=.25	ngua=co nhan_mun=khong dong_deu=co mu_nang_long=co vi_tri=tran khang_sinh=khong mo_hoi=co cao_rau=khong kem_tron=khong tuoi=26_40
+na4	mun_nam	mun_trung_ca=.55 mun_nam=.25 khac=.20	ngua=khong dau=khong nhan_mun=khong dong_deu=co vi_tri=cam_ham khang_sinh=co mo_hoi=co kem_tron=khong tuoi=13_25 thoi_gian=1_4_tuan
+nl1	viem_nang_long	viem_nang_long=.50 mun_trung_ca=.40 khac=.10	ngua=co dau=co nhan_mun=khong mu_nang_long=co vi_tri=cam_ham cao_rau=co thoi_gian=duoi_1_tuan dong_deu=khong kem_tron=khong khang_sinh=khong
+nl2	viem_nang_long	mun_trung_ca=.55 viem_nang_long=.35 khac=.10	ngua=khong dau=co nhan_mun=khong mu_nang_long=co vi_tri=cam_ham cao_rau=co thoi_gian=1_4_tuan kem_tron=khong khang_sinh=khong tuoi=26_40
+nl3	viem_nang_long	mun_nam=.40 viem_nang_long=.35 mun_trung_ca=.25	ngua=co dau=co nhan_mun=khong dong_deu=khong mu_nang_long=co vi_tri=cam_ham khang_sinh=khong mo_hoi=khong cao_rau=co thoi_gian=duoi_1_tuan kem_tron=khong
+nl4	viem_nang_long	khac=.40 viem_nang_long=.40 mun_trung_ca=.20	ngua=co dau=khong mu_nang_long=co bong_vay=khong vi_tri=ma cao_rau=khong thoi_gian=duoi_1_tuan nhan_mun=khong kem_tron=khong
+co1	mun_corticoid	mun_trung_ca=.70 mun_nam=.20 khac=.10	kem_tron=co ngung_kem=co ngua=co nong_rat=co do_bung=co vi_tri=ma nhan_mun=khong dong_deu=co khang_sinh=khong thoi_gian=1_4_tuan
+co2	mun_corticoid	rosacea=.50 mun_trung_ca=.40 khac=.10	kem_tron=co ngung_kem=co ngua=co nong_rat=co do_bung=co vi_tri=ma nhan_mun=khong dong_deu=khong tuoi=26_40 thoi_gian=1_6_thang
+co3	mun_corticoid	mun_trung_ca=.60 viem_nang_long=.25 khac=.15	kem_tron=co ngung_kem=khong_biet ngua=khong nong_rat=khong do_bung=khong vi_tri=ma nhan_mun=khong dong_deu=co mu_nang_long=khong tuoi=13_25
+co4	mun_corticoid	mun_trung_ca=.85 khac=.15	kem_tron=khong_biet ngua=co nong_rat=co do_bung=co vi_tri=ma nhan_mun=khong dong_deu=co tuoi=26_40 noi_tiet=khong khang_sinh=khong mo_hoi=co
+ro1	rosacea	rosacea=.55 mun_trung_ca=.40 khac=.05	do_bung=co nong_rat=co nhan_mun=khong vi_tri=mui_giua_mat tuoi=tren_40 ngua=khong kem_tron=khong thoi_gian=tren_6_thang noi_tiet=khong mo_hoi=co
+ro2	rosacea	mun_trung_ca=.60 rosacea=.30 khac=.10	do_bung=co nong_rat=co nhan_mun=khong vi_tri=ma tuoi=26_40 ngua=khong kem_tron=khong dau=khong thoi_gian=tren_6_thang noi_tiet=khong
+ro3	rosacea	khac=.50 rosacea=.35 mun_trung_ca=.15	do_bung=co nong_rat=khong bong_vay=khong vi_tri=mui_giua_mat tuoi=tren_40 ngua=co kem_tron=khong nhan_mun=khong thoi_gian=1_6_thang mo_hoi=co
+ro4	rosacea	mun_trung_ca=.55 khac=.25 rosacea=.20	do_bung=khong nong_rat=co nhan_mun=khong vi_tri=ma tuoi=tren_40 ngua=khong kem_tron=khong bong_vay=khong thoi_gian=tren_6_thang
+ke1	mun_ke	mun_ke=.50 mun_thit=.35 mun_trung_ca=.15	hat_trang=co ngua=khong vi_tri=quanh_mat khong_doi=co dau=khong dong_deu=co tuoi=13_25 thoi_gian=1_6_thang nhan_mun=khong
+ke2	mun_ke	mun_trung_ca=.55 mun_ke=.35 khac=.10	hat_trang=co ngua=khong vi_tri=ma khong_doi=co dau=khong nhan_mun=co tuoi=26_40 thoi_gian=tren_6_thang kem_tron=khong
+ke3	mun_ke	mun_thit=.55 mun_ke=.35 khac=.10	hat_trang=co ngua=khong vi_tri=quanh_mat khong_doi=khong dau=khong dong_deu=co tuoi=tren_40 thoi_gian=1_6_thang
+ke4	mun_ke	mun_trung_ca=.45 mun_ke=.30 mun_thit=.25	hat_trang=khong_biet ngua=khong vi_tri=quanh_mat khong_doi=co dau=khong nhan_mun=khong tuoi=13_25 thoi_gian=1_6_thang dong_deu=co
+th1	mun_thit	mun_thit=.50 mun_ke=.40 mun_coc=.10	hat_trang=khong ngua=khong vi_tri=quanh_mat khong_doi=co thoi_gian=tren_6_thang tuoi=26_40 san_sui=khong dong_deu=co
+th2	mun_thit	mun_ke=.55 mun_thit=.35 khac=.10	hat_trang=khong ngua=khong vi_tri=quanh_mat khong_doi=co thoi_gian=tren_6_thang tuoi=tren_40 san_sui=khong dong_deu=co
+th3	mun_thit	mun_coc=.50 mun_thit=.35 khac=.15	hat_trang=khong ngua=co vi_tri=quanh_mat khong_doi=co thoi_gian=tren_6_thang tuoi=26_40 san_sui=khong mo_hoi=co
+th4	mun_thit	mun_trung_ca=.45 mun_thit=.35 mun_ke=.20	hat_trang=khong ngua=khong vi_tri=ma khong_doi=co thoi_gian=tren_6_thang tuoi=26_40 nhan_mun=khong dau=khong kem_tron=khong
+cc1	mun_coc	mun_coc=.60 mun_thit=.25 khac=.15	san_sui=co ngua=khong vi_tri=cam_ham khong_doi=co thoi_gian=1_6_thang tuoi=13_25 hat_trang=khong cao_rau=co
+cc2	mun_coc	mun_thit=.50 mun_coc=.40 khac=.10	san_sui=co ngua=khong vi_tri=ma khong_doi=co thoi_gian=tren_6_thang tuoi=duoi_13 hat_trang=khong
+cc3	mun_coc	khac=.50 mun_coc=.35 mun_trung_ca=.15	san_sui=co ngua=khong bong_vay=khong vi_tri=tran khong_doi=khong thoi_gian=1_6_thang tuoi=13_25 nhan_mun=khong
+cc4	mun_coc	mun_trung_ca=.50 mun_coc=.30 mun_thit=.20	san_sui=khong_biet ngua=khong vi_tri=tran khong_doi=co thoi_gian=1_6_thang tuoi=13_25 nhan_mun=khong dau=khong kem_tron=khong
+kh1	khac	khac=.50 rosacea=.35 mun_trung_ca=.15	bong_vay=co ngua=co do_bung=khong vi_tri=mui_giua_mat nhan_mun=khong kem_tron=khong thoi_gian=1_4_tuan nong_rat=khong tuoi=26_40
+kh2	khac	mun_trung_ca=.45 khac=.40 rosacea=.15	bong_vay=co ngua=co nhan_mun=khong vi_tri=ma kem_tron=khong thoi_gian=duoi_1_tuan do_bung=khong dau=khong nong_rat=co
+kh3	khac	viem_nang_long=.45 khac=.35 mun_nam=.20	bong_vay=co ngua=co mu_nang_long=khong vi_tri=mui_giua_mat khang_sinh=khong mo_hoi=khong cao_rau=khong thoi_gian=1_4_tuan dong_deu=khong
+kh4	khac	rosacea=.55 khac=.45	bong_vay=khong ngua=co do_bung=khong nong_rat=co vi_tri=cam_ham kem_tron=khong thoi_gian=1_4_tuan tuoi=26_40 nhan_mun=khong

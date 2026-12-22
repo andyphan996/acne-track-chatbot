@@ -1,0 +1,68 @@
+# Trích từ câu hỏi thật của bệnh nhân: hungnm/vietnamese-medical-qa (Hugging Face, Apache 2.0). Chỉ cắt ngắn, không sửa chữ.
+# Nhãn do Claude gán, cần Khoa duyệt. Quy tắc: chỉ ghi điều nói rõ; mụn ở nhiều vùng mà không nói vùng nào nhiều nhất thì bỏ vi_tri.
+-|ngua=co,nong_rat=co,co_mu=co|Da mặt em hiện đang nổi mụn li ti, mụn mủ quanh mặt, cảm giác ngứa da rất nhiều và da nóng.
+-|ngua=co,san_sui=co|Hiện tại, da mặt em nổi mụn nhiều, da sần sùi mụn mọc thành cụm lớn và có cảm giác ngứa.
+-|tuoi=13_25,nhan_mun=co,loai_da=dau,vet_tham=co|Cháu năm nay 17 tuổi, da cháu là da nhờn. Trên mặt rất nhiều mụn đầu đen và lỗ chân lông to. Da bị thâm lại do mụn.
+-|tuoi=tren_40,vet_tham=co|Tôi năm nay 48 tuổi. Mặt tôi có vết thâm do mụn lại, nám, tàn nhang.
+-|tuoi=13_25,seo=co|Em 22 tuổi, em bị sẹo rỗ do mụn để lại đã lâu ở nhiều chỗ trên mặt nhưng không sâu.
+-|kich_ung_my_pham=co,do_viem=co|Cháu bị dị ứng mỹ phẩm, nổi mụn, mẩn đỏ dày trên mặt.
+-|tuoi=13_25,thoi_gian=1_4_tuan,noi_tiet=co,loai_da=kho,da_nhay_cam=co,do_viem=co|Năm nay, cháu 19 tuổi, da của cháu là da khô và hơi nhạy cảm. Nửa tháng gần đây, cháu có bị lên mụn ở 2 bên má, trán, có vài nốt mụn viêm do thức khuya và vệ sinh da chưa kĩ.
+-|ngua=co,nong_rat=co,nan_mun=co,do_viem=co|Em bị mụn trên mặt và đi nặn mụn ngoài tiệm. Họ bôi thuốc sau nặn. Hôm sau, da mặt của em rát, ngứa và đỏ
+-|thoi_gian=1_4_tuan,dau=khong,nhan_mun=khong,mun_boc=co,do_viem=co,mun_an=co|Khoảng 2 tuần nay, trên mặt em nổi những cục mụn viêm khá to, gây sưng, đau mấy ngày đầu. Nay hết đau nhưng nốt mụn vẫn sưng to, đỏ, sờ vào thấy mềm, lại không có đầu, mụn ẩn dưới da.
+-|san_sui=co,loai_da=kho,mun_an=co|Em muốn hỏi về da mặt. Da em khô, bị mụn ẩn nhiều. Nhìn bên ngoài thì bình thường ạ. Nhưng sờ vào da thì thấy sần sùi
+-||Hiện mặt em đang nổi nhiều mụn trứng cá ở vùng trán và hai bên má từ mũi trở ra. Em không biết mình bị bệnh gì mà nổi nhiều mụn như vậy.
+-|vi_tri=cam_ham,dau=co,nan_mun=co,mun_boc=co,sot=co|Gần đây cháu có bị nổi 1 nốt mụn ở đoạn dưới môi, trên cằm 1 chút. Cháu đã lỡ tay nặn mụn và bây giờ mụn bị sưng to, có triệu chứng sốt và rất đau.
+-|vi_tri=cam_ham,sot=co,sung_lan=co|Mọc mụn cằm và xung quanh mụn bị phù, sốt 2 ngày, cảm giác lúc nào cũng thấy lạnh, nổi da gà
+-|tuoi=13_25,bong_vay=co,ngua=co,loai_da=dau,do_viem=co|Cháu năm nay 22 tuổi và đang sống, làm việc ở nước ngoài. Da mặt cháu bị tróc vảy, mới đầu ở 2 bên cánh mũi, giờ đã lan ra khắp cả mặt. Mặt cháu bị nhờn, ửng đỏ và dễ bị mụn. Khi thời tiết thay đổi thì da mặt rất thô và ngứa.
+-||da tay của em hay bị khô nứt, mặt và lưng hay có mụn, tóc rụng
+-|tuoi=13_25,thoi_gian=tren_6_thang|Em bị mụn ở trán và cằm từ năm 18 tuổi. Năm nay em đã 24 tuổi nhưng mụn vẫn chưa hết, có nám li ti ở gò má.
+-|vi_tri=ma,mun_boc=co|Hiện hai má của em nổi lên nhiều mụn bọc, bác sĩ vui lòng tư vấn giúp em mụn bọc hai bên má ở thanh thiếu niên có chữa khỏi không?
+-||Chảy máu cam, lưng, ngực và mặt nổi mụn
+-||cháu muốn hỏi có những sản phẩm thuốc nào vừa trị mụn và trị thâm cho da mặt không ạ ?
+-|tuoi=13_25,vet_tham=co,loai_da=hon_hop|Dạ chào bác sĩ, cháu 14 tuổi da mặt , hiện tại mặt cháu mụn ít nhưng thâm đỏ thì khá nhiều ,cháu thuộc da hỗn hợp thiên dầu
+-|tuoi=tren_40,thoi_gian=duoi_1_tuan,vi_tri=quanh_mat,dau=co,sung_lan=co,gioi_tinh=nam|Bố tôi 60 tuổi, khoảng 5 ngày trước mí mắt bị sưng lên, kéo dài tới bây giờ. Mấy ngày đầu không bị đau, nhưng khoảng 2-3 hôm là bắt đầu đau nhức. Trên mí mắt có vẻ là có hạt mụn.
+-|tuoi=13_25,noi_tiet=co,mun_an=co|em năm nay 24 tuổi, da e thường hay nổi mụn ẩn mỗi khi đến kinh nguyệt, nổi hai bên má và quai hàm va dưới cằm.
+-|vi_tri=ma,khong_doi=khong|Ngàu trước con không bị mụn, dạo gần đây em bị mụn ở bên má. Cứ bớt cục này sẽ mọc cục kia.
+-|loai_da=dau|Bác sĩ ơi da mặt em thì không mụn nhưng lỗ chân lông to và bị nhờn và có một ít lông mọc ngược ẩn dưới da.
+-|vi_tri=ma,loai_da=dau,vet_tham=co|da mặt em là da dầu,da mặt em bị mụn hai bên má nhiều, và để lại nhiều vết thâm lâu khỏi
+-|tuoi=13_25,thoi_gian=1_6_thang,khong_doi=khong|con năm nay 18 tuổi và hiện con đang nổi rất nhiều mụn như ở hình. việc nổi mụn bắt đầu khoảng 3 tháng nay và ngày có xu hướng nổi nhiều.
+-||Nha đam có giúp ngăn ngừa mụn và giảm thâm trên da mặt ko ạ ?
+-|tuoi=13_25,gioi_tinh=nu,loai_da=dau|Cháu là nữ , 22 tuổi , bây giờ mặt cháu nổi nhiều mụn , da mặt đổ dầu rất nhiều ..
+-|tuoi=13_25,nhan_mun=co,loai_da=hon_hop,gioi_tinh=nam|cháu 14 tuổi da mặt của cháu là da hỗn hợp mụn đâu đen có trứng cá cũng có vây cháu hỏi bác sĩ làm thê nào đê giảm và bớt đi đc ạ cháu là con trai
+-|vi_tri=ma,gioi_tinh=nu,mun_boc=co|dao này mặt e của e nổi đầy mụn toàn mụn to bọc ko bjt có pải do viêm nhiễm hay do dùng phấn rôm lem dưỡng da e của e la con gái bj xung quanh 2 bên má
+-|tuoi=26_40,nhan_mun=co,gioi_tinh=nu,loai_da=dau,mun_boc=co|Tôi là nữ 32 tuổi. Dạo này da mặt tôi rât nhờn và nhiều mụn,có cả mụn đầu đen và mun bọc,mụn chủ yếu ở má và hai bên cằm.
+-||Cháu có đọc được 1 cách trị mụn trên mạng là xông mặt bằng ngải cứu + tía tô + kinh giới + chanh + muối.
+-|tuoi=duoi_13,khong_doi=khong,gioi_tinh=nam|con trai tôi được 4tháng tuổi, da mặt cháu hay bị nổi những nốt như mụn. Rải rác trên trán, quanh má, có lúc lại mọc thành mảng. cháu có hiện tượng bị tái phát nhiều lần, không dứt điểm
+-|loai_da=dau|thời gian gần đây tôi bị rụng tóc va da tiết nhiều dầu gây mụn và viêm da tiết bã nhờn. Tôi đang sử dụng thuốc tránh thai Diana35 (3 năm).
+-|vi_tri=cam_ham|dạo này em bị mọc nhiều mụn ở cằm không biết là bị sao ạ?
+-|vi_tri=tran,thoi_gian=1_6_thang|1 tháng nay trán em thường nổi mụn như thế này ạ , việc này khiến em rất tự ti khi bước ra ngoài
+-||Khi uống vitamin e là da mặt bị nổi nhiều mụn trứng cá là do nguyên nhân gì ạ?
+-||Tuổi dậy thì mặt nhiều mụn quá có cách nào trị dứt không
+-|vet_tham=co,seo=co,da_nhay_cam=co|cháu bị vết thâm do mụn để lại, có ít sẹo nữa, k biết có thuốc gì bôi lên k ạ. Da mặt cháu dễ nhạy cảm
+-|vi_tri=cam_ham,thoi_gian=1_6_thang,dau=co,khong_doi=khong,mun_boc=co|Dưới cằm con có một cái mục gì đó đã hai tháng rồi, lúc đầu nhỏ như nốt mụn, cũng hơi đau, bây giờ thì nó to hơn bằng ngón tay út rồi khi nhấn vào hơi đau.
+-||ăn nhiều loại trái cây nào giúp làm mờ thâm mụn ạ ??
+-|gioi_tinh=nam|tôi thấy con trai tôi mặt mụn nhiều, tôi tìm trên mạng thì thấy cao bí đao coocon tôi định mua để cho con trai tôi dùng nhưng tôi không biết nó có tốt không?
+-|tuoi=13_25,gioi_tinh=nam,loai_da=dau,mun_boc=co|em là nam 18t da em thuộc da dầu khá nhiều và bị mụn trứng cá và mụn bọc nhiều thì em nên sử dụng sữa rữa mặt nào an toàn
+-||con bị mụn ở mặt nhiều.cach khắc phục như thế nào và có nên kiêng gì không ạ
+-|khang_sinh=co,vi_tri=tran|Vì uống quá nhiều thuốc tây kết hợp với tiêm kháng sinh nhiều lần khiến gan của tôi rất mệt mỏi, mụn trên trán cũng nổi rất nhiều
+-|nhan_mun=co|Cháu bị mụn cám đầy khuôn mặt Cháu lột mụn được k bác sĩ :((
+-|tuoi=13_25,gioi_tinh=nam|Em là nam năm nay 20t em bị nổi mụn ở lưng bụng và mặt bây giờ em phải đi khám hay uống thuốc gì
+-|tuoi=13_25,noi_tiet=co,mun_an=co,da_kham=co,vet_tham=co|năm nay em 21t, hay bị nổi mụn ẩn dưới da, đã từng đi da liễu trị hết nhưng hiện tại lại nổi nhiều những ngày gần tới tháng và khi hết thì để lại thâm rất lâu.
+-|ngua=co,san_sui=co,do_viem=co|mặt em hay bị ngứa và khó chịu và khi hết nó để lại trên da em nhiều mụt đỏ giống mụn trứng cá và khi e sờ da thì thấy nó không có mịn mà nó sần sần
+-|loai_da=dau,gioi_tinh=nam|Mặt tôi thường xuyên chảy nhờn,khiến cho mụn mọc nhiều và tóc bị khô,xơ,rối.nam giới nhá bác sĩ
+-|vi_tri=ma,mun_boc=co,do_viem=co,loai_da=dau|Em bị mụn bọc, mụn viêm nổi đỏ 2 bên má cũng lâu rồi mà không khỏi. Với lại da mặt em rất nhiều dầu.
+-|bong_vay=co,khong_doi=khong,do_viem=co|nổi mụn li ti đỏ,rồi da nứt như bị nẻ ạ,sau đó đóng vẩy,vẩy của nó màu như rêu giống như nấm ạ,màu rêu rất rất nhạt thôi ạ. 1 tgian tự khỏi và lại tái phát lại.
+-|nhan_mun=khong,mun_boc=co|Tôi bị mụn trứng cá bọc tập trung ơ vùng cằm,hai bên má và hai bên thái dương.như mọi người thì mụn sẽ trăng đâu và vơ,nhưng tôi thì khác.mụn k hề có đầu và cũng k trắng.
+-|khong_doi=khong,dang_tri=co|sau 1 tháng uống thuốc mụn đã đỡ hơn rất nhiều, nhưng sau đó 1 thời gian mụn lại tái phát và có lúc rất nhiều, lúc lại thuyên giảm, cứ liên tục như vậy cho tới bây giờ.
+-|bong_vay=co,ngua=co,nong_rat=co,loai_da=kho,do_viem=khong,kich_ung_my_pham=co|theo sử dụng thì dòng này kiềm dầu và ngăn chặn nổi mụn, nhưng e sử dụng được 1 tuần rồi thì da rất khô, bong tróc, xỉn màu và ngứa, nhưng không nổi mẩn đỏ, khô đến mức rát cả da mặt khi thoa kem.
+-|thoi_gian=tren_6_thang,khong_doi=khong|em bị nổi mụn ở mặt nhiều từ năm lớp 10 tới vẫn chưa thấy hết mặc dù có xài mỹ phẩm nhưg hạn chế rồi chỉ đỡ 1-2 tháng lại tái phát , Tại e sinh viên mà bị z thiếu tự tin ạ
+-|tuoi=13_25,nhan_mun=co,vi_tri=tran|em năm nay 21 tuổi và bị nhiều mụn li ti, đầu trắng,nhất là trên trán.
+-|tuoi=13_25,nhan_mun=co|Dạ con chào Bác Sĩ , năm nay con 14t , trên mặt con xuất hiện khá nhiều mụn cám , v con cần làm gì để bớt triệu chứng này ạ
+-|tuoi=13_25,vi_tri=ma,nhan_mun=co,do_viem=co,mun_boc=co|Em năm nay 23t... nhiều nhất là 2 bên má.... đỏ ửng cả 2 bên, mụn bọc cũng có, mụn có nhân cũng có
+-|thai_bu=co|Em sinh con được 6 tháng và đang cho con bú.
+-|nan_mun=co,mun_boc=co,sung_lan=co,co_mu=co,sot=co|Em tự ý nặn mụn sau đó bị sưng to và phù mặt, sau có thành mủ nóng sốt ở 2 bên vùng vết thương
+-|mun_boc=co,do_viem=co,vet_tham=co,khong_doi=khong|cháu hay xuất hiện những mụn to trên mặt lúc đầu sưng to tấy đỏ sau một khoảng thời gian xẹp đi và thâm lại
+-|dang_tri=co,da_kham=co|Em đang điều trị mụn, nhưng do bị covid nên đã dừng uống thuốc của bác sĩ đã kê đơn
+-|gioi_tinh=nu,tuoi=13_25,ram_long_kinh_nguyet=co|Cháu là nữ , 22 tuổi , cháu bị kinh nguyệt không đều đã 8 tháng nay
+-|gioi_tinh=nu,tuoi=13_25,da_kham=co,dang_tri=co|Vợ em năm nay 21 tuổi, làm cô giáo dạy mầm non, mặt nổi mụn nhiều. Vợ em có đi khám và được bác sĩ kê toa thuốc uống
+-|da_kham=co,dang_tri=co,khong_doi=khong|Cách đây hơn 2 tháng em đi khám bác sĩ kê đơn em uống và bôi theo đơn nhưng sau lại lên nhiều hơn.

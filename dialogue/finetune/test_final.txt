@@ -1,0 +1,32 @@
+# Câu hỏi thật, cùng nguồn với test_real.txt, chỉ cắt ngắn. Gán nhãn ngày 2026-12-21, trước khi train bản 2.
+# KHÔNG sửa data hay tham số theo tập này. Nhãn do Claude gán, cần Khoa duyệt.
+-|tuoi=26_40|Tôi năm nay 40 tuổi. Tôi hơi tóp má, mắt sâu vì hơi gầy.
+-|tuoi=tren_40|Năm nay tôi 45 tuổi và hiện nay trên mặt tôi đã xuất hiện những nếp nhăn, nhất là ở khóe mắt và da mặt không được căng mịn nữa.
+-|thoi_gian=1_6_thang,khong_doi=khong|Em bị nấm da mặt bên trái khoảng 2 tháng, vừa đi điều trị gần đây. Nhưng bôi thuốc thì bệnh càng ngày càng lan rộng và có dấu hiệu bị luôn bên má phải.
+-|nong_rat=co,bong_vay=co,da_kham=co|Da mặt em lúc nào cũng có cảm giác nóng rát và bong tróc da ở cằm, cánh mũi 2 bên, vùng da của lông mày, da đầu xuất hiện gàu. Em có đi khám thì được bác sĩ chẩn đoán bị viêm da tiết bã
+-||câu hỏi của tôi liên quan đến ra nhiều mồ hôi ở mặt. Tôi thường bị đổ mồ hôi nhớt trên da mặt là triệu chứng bệnh gì?
+-|tuoi=26_40|tôi năm nay 35 tuổi, da mặt tôi bị lỗ chân lông to. Mong bác sĩ tư vấn giùm cách khắc phục, hạn chế lỗ chân lông to trên mặt.
+-|bong_vay=co,san_sui=co|Mỗi khi thời tiết hanh khô là hai bên miệng của cháu thường bị tróc vảy, sờ và đó thì thấy sần sùi làm nhăn da mặt
+-|gioi_tinh=nu,tuoi=13_25,thoi_gian=tren_6_thang,da_kham=khong|Nữ 17 tuổi da mặt bị vàng xung quanh vùng miệng , bị gần 1 năm hiện tại bây giờ bị vàng da xung quanh vùng miệng hiện rõ hơn khi ra ngoài trời , chưa đi khám ở đâu
+-||em mới bị chó nhà cắn ở mũi hôm qua nhưng vết thương rất nhỏ giống như cục mụn á
+-|tuoi=duoi_13,vi_tri=mui_giua_mat|con em hiện tại 7,5 tuổi, nằm sấp bé kêu đau. ấn vào đầu ti bé kêu đau. mũi nổi mụn li ti.
+-|gioi_tinh=nu,tuoi=13_25|Giới tính: Nữ. Tuổi: 23 Triệu chứng gặp phải: nổi mụn trứng cá, đau, căng ngực, cảm giác mệt mỏi, khó ngủ, đầy trướng bụng
+-|khong_doi=khong,co_mu=co|Sau đó bị lan ra . Chạm vào thấy cứng , có mủ.
+-||chân em trắng nhưng da mặt em thì bị đen kiểu như bị tương phản vậy , cho em hỏi da em bị gì ạ
+-|tuoi=13_25|25 tuổi. Hôm trước em mới làm trị liệu se khít lỗ chân lông da mặt bằng phương pháp bôi than hoạt tính carbon và bắn laser
+-|vi_tri=quanh_mat,bong_vay=co,ngua=co,nong_rat=co|Phần da mặt dưới 2 mắt của em nó cứ bị tróc da ra, khi tắm em miết cậy đi hết thì được 2,3 ngày nó lại dầy sừng lên xong hơi ngứa rát
+-|dang_tri=co,da_kham=co|2 tuần gần đây em hay bị chảy máu cam một bên mũi. Cứ cách 2 ngày lại chảy một lần. Trước đó e có uống thuốc điều trị mụn của bác sĩ da liễu.
+-|vi_tri=tran|e thấy mình bị nổi khá nhiều mụn trên trán từ khi uống thuốc tránh thai khẩn cấp ạ.. như vậy có sao ko ạ
+-|do_viem=co,nhan_mun=co,vi_tri=mui_giua_mat|Nhất là vùng da cạnh mũi, đỏ ửng với những mụn liti. Trên mũi thì có nhiều mụn đầu đen và trắng.
+-|tuoi=13_25,loai_da=dau,co_mu=co,mun_boc=co|tôi 18 tuổi, da mặt là da dầu, mụn thường có mủ và sưng to. vậy nên tôi muốn hỏi nên làm cách nào để chữa khỏi
+-|loai_da=dau|da cháu hay nổi mụn li ti với lại nhiều dầu làm cách gì để hết ạ
+-|gioi_tinh=nam,tuoi=13_25,loai_da=dau|Em là nam 24t. Trước giờ da mặt em rất nhiều dầu, bóng nhờn rất khó chịu, xin hỏi bác sĩ em nên xài thuốc gì để da không bóng nhờn nữa ạ.
+-|nhan_mun=co,vi_tri=mui_giua_mat|làm sao để giải quyết mụn đầu đen trên mũi tại nhà đc ạ bs ???
+-|san_sui=co,mun_an=co|sau sinh thì da hơi nhám có mụn và mụn dưới da. Cháu cần phải làm gì ạ?
+-|da_nhay_cam=co,kich_ung_my_pham=co|da mặt của cháu rất nhạy cảm, cháu đang sử dụng sữa rửa mặt cetaphil, 1 tuần cháu kết hợp sử bột yến mạch , bột trà xanh và mật ong để đắp mặt cháu dùng khoảng 2 tuần thì thấy mụn nổi lên rất nhiều
+-||Em bị nám da mặt. Có có cách để ngắn ngừa ko cho nám phát sinh thêm ko ạ
+-|tuoi=13_25,loai_da=dau|năm nay e 21 tuổi. Em muốn bác sĩ tư vấn giúp e là e nên dùng loại kem dưỡng nào mà có tác dụng làm trắng, se khít lỗ chân lông. Da em là da nhờn. Dễ mụn ạ!
+-|tuoi=13_25,gioi_tinh=nu,loai_da=kho,bong_vay=co|Con nay 15 tuổi, nữ. Da mặt của con lúc trời rét thì khô, da khô bong ra đầy mặt
+-|sung_lan=co,gioi_tinh=nu|Mẹ em hiện đang mắc một chứng bệnh kì lạ..hiện tại mặt mẹ em có bị phù,,lúc phù lên rồi lại xẹp xuống
+-|sot=co,thoi_gian=duoi_1_tuan|Người em vẫn sốt và mệt mệt ạ! Ngày thứ hai ạ!
+-|tuoi=13_25,loai_da=dau|Em 25 tuổi, có da mặt nhiều dầu nên dùng loại sửa rữa mặt nào tốt chống da dầu và có tác dụng dưỡng ẩm.

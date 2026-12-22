@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử trợ lý hỏi về mụn</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb; --accent:#2f6fde; --warn:#b54708; --stop:#c0262d; --ok:#137a4b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:640px; margin:0 auto; padding:16px 14px 80px; }
+  h1 { font-size:1.25rem; margin:8px 0 4px; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  p { margin:6px 0; }
+  .muted { color:var(--muted); font-size:.92rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin:12px 0; }
+  .role { border-left:4px solid var(--accent); }
+  .role ul { margin:6px 0 0; padding-left:20px; }
+  button { font:inherit; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:9px 14px; cursor:pointer; margin:4px 6px 4px 0; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  textarea, input[type=text] { width:100%; font:inherit; padding:9px 10px; border:1px solid var(--line); border-radius:10px; resize:vertical; }
+  label.row { display:flex; gap:10px; align-items:flex-start; padding:6px 0; cursor:pointer; }
+  label.row input { margin-top:4px; width:18px; height:18px; flex:none; }
+  .bubble { padding:9px 12px; border-radius:12px; margin:8px 0; max-width:90%; white-space:pre-wrap; }
+  .bot { background:#fff; border:1px solid var(--line); }
+  .me { background:#e8f0fe; margin-left:auto; }
+  .sys { color:var(--muted); font-size:.9rem; text-align:center; margin:6px 0; }
+  .bars div { display:grid; grid-template-columns:1fr 44px; gap:8px; align-items:center; font-size:.9rem; margin:3px 0; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; grid-column:1 / -1; }
+  .bar span { display:block; height:100%; background:var(--accent); }
+  .answer { white-space:pre-wrap; }
+  .flag { color:var(--stop); font-weight:600; }
+  .scale { display:flex; gap:4px; flex-wrap:wrap; }
+  .scale button { min-width:44px; }
+  .scale button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .spin { color:var(--muted); font-size:.92rem; }
+  .err { color:var(--stop); font-size:.92rem; }
+  #log { min-height:20px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thử trợ lý hỏi về mụn trên mặt</h1>
+  <p class="muted">Bản thử nghiệm của đồ án sinh viên. Kết quả chỉ mang tính tham khảo, không thay cho bác sĩ.</p>
+  <div id="app"></div>
+</main>
+<script>
+"use strict";
+const SCREEN_IDS = ["sot", "sung_lan", "seo", "ram_long_kinh_nguyet"];
+const $app = document.getElementById("app");
+let S = null;      // phiên hiện tại, gửi lên server để lưu
+let req = null;    // StepIn đang dùng
+let saveTimer = null;
+
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat()) if (k != null) e.append(k.nodeType ? k : String(k));
+  return e;
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("lỗi " + r.status));
+  return r.json();
+}
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => post("/kiemthu/save", { sid: S.sid, session: S.data }).catch(() => {}), 300);
+}
+function now() { return new Date().toISOString(); }
+
+// ---------- Màn 1: giới thiệu, đồng ý, chọn chế độ ----------
+function intro() {
+  window.scrollTo(0, 0);
+  const consent = el("input", { type: "checkbox", id: "consent" });
+  const err = el("p", { class: "err" });
+  const go = async mode => {
+    if (!consent.checked) { err.textContent = "Bạn tick ô đồng ý trước nhé."; return; }
+    err.textContent = "";
+    try {
+      const r = await post("/kiemthu/start", { mode, consent: true });
+      S = { sid: r.sid, card: r.card, data: { mode, started: now(), turns: [], followups: [] } };
+      req = { acne_type_probs: r.image_probs, facts: {}, screening: null, reported: [], asked: 0 };
+      chat();
+    } catch (e) { err.textContent = "Không mở được phiên: " + e.message; }
+  };
+  $app.replaceChildren(
+    el("div", { class: "card" },
+      el("h2", {}, "Trước khi bắt đầu"),
+      el("p", {}, "Trợ lý sẽ hỏi vài câu ngắn về mụn trên mặt. Bạn có thể bấm nút hoặc gõ câu trả lời như khi nhắn tin. Mất khoảng 3–5 phút."),
+      el("p", {}, "Những gì bạn gõ được lưu trên máy của nhóm để cải thiện trợ lý, không có tên, không có ảnh. ",
+        el("b", {}, "Đừng gõ tên, số điện thoại hay thông tin cá nhân.")),
+      el("p", { class: "muted" }, "Bạn muốn xóa dữ liệu của mình thì báo người hướng dẫn mã phiên hiện ở cuối."),
+      el("label", { class: "row", for: "consent" }, consent, el("span", {}, "Mình đồng ý tham gia thử và cho lưu câu trả lời ẩn danh."))),
+    el("div", { class: "card" },
+      el("h2", {}, "Chọn cách thử"),
+      el("button", { class: "primary", onclick: () => go("vai") }, "Đóng vai (có thẻ mô tả)"),
+      el("button", { onclick: () => go("that") }, "Kể tình trạng thật của mình"),
+      el("p", { class: "muted" }, "Đóng vai: bạn nhận một thẻ mô tả tình trạng, hãy trả lời theo thẻ bằng lời của bạn. Nhóm biết đáp án nên chấm được trợ lý đúng hay sai.")),
+    err);
+}
+
+// ---------- Màn 2: hội thoại ----------
+function chat() {
+  const parts = [];
+  if (S.card) parts.push(el("div", { class: "card role" },
+    el("h2", {}, "Thẻ vai của bạn"),
+    el("p", { class: "muted" }, "Trả lời theo thẻ, bằng lời của bạn, như nhắn tin cho bạn bè. Đừng chép nguyên câu. Thẻ không nói tới thì trả lời \"không biết\"."),
+    el("ul", {}, S.card.map(t => el("li", {}, t)))));
+  parts.push(el("div", { id: "log" }), el("div", { id: "turn" }));
+  $app.replaceChildren(...parts);
+  bot("Chào bạn! Bạn có thể kể ngắn tình trạng mụn trước (không bắt buộc), hoặc bấm \"Bắt đầu hỏi\".");
+  openTell();
+  save();
+}
+const $ = id => document.getElementById(id);
+function bot(text, cls = "bot") { $("log").append(el("div", { class: "bubble " + cls }, text)); }
+function me(text) { $("log").append(el("div", { class: "bubble me" }, text)); }
+function sys(text) { $("log").append(el("div", { class: "sys" }, text)); }
+function scrollEnd() { window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }); }
+
+function openTell() {
+  const box = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Ví dụ: mụn ở cằm được 2 tháng, hơi đau..." });
+  $("turn").replaceChildren(el("div", { class: "card" }, box,
+    el("button", { class: "primary", onclick: () => box.value.trim() ? readText(box.value.trim(), null, null) : next() }, "Gửi"),
+    el("button", { onclick: next }, "Bắt đầu hỏi")));
+}
+
+async function next() {
+  $("turn").replaceChildren(el("p", { class: "spin" }, "Đang tính…"));
+  let r;
+  try { r = await post("/dialogue/step", req); }
+  catch (e) { $("turn").replaceChildren(el("p", { class: "err" }, "Lỗi: " + e.message), el("button", { onclick: next }, "Thử lại")); return; }
+  if (r.done) return result(r);
+  ask(r);
+}
+
+function ask(r) {
+  bot(r.next_question);
+  const turn = { qid: r.question_id, question: r.next_question, at: now() };
+  const card = el("div", { class: "card" });
+  if (r.multi_select) {
+    const boxes = r.options.map(o => [o, el("input", { type: "checkbox", checked: (r.checked || []).includes(o.id) })]);
+    card.append(...boxes.map(([o, b]) => el("label", { class: "row" }, b, el("span", {}, o.label))),
+      el("button", { class: "primary", onclick: () => {
+        const picks = boxes.filter(([, b]) => b.checked).map(([o]) => o.id);
+        me(picks.length ? boxes.filter(([, b]) => b.checked).map(([o]) => o.label).join("; ") : "Không có dấu hiệu nào");
+        req.screening = picks;
+        S.data.turns.push({ ...turn, kind: "button", value: picks });
+        save(); next();
+      } }, "Xác nhận (không tick = không có)"));
+  } else {
+    card.append(el("div", {}, r.options.map(o => el("button", { onclick: () => {
+      me(o.label);
+      req.facts[r.question_id] = o.id;
+      req.asked++;
+      S.data.turns.push({ ...turn, kind: "button", value: o.id });
+      save(); next();
+    } }, o.label))));
+  }
+  const box = el("input", { type: "text", maxlength: 1000, placeholder: "…hoặc gõ câu trả lời" });
+  const send = () => box.value.trim() && readText(box.value.trim(), r.multi_select ? null : r.question_id, turn);
+  box.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  card.append(el("div", { style: "display:flex;gap:6px;margin-top:8px" }, box, el("button", { onclick: send }, "Gửi")));
+  $("turn").replaceChildren(card);
+  scrollEnd();
+}
+
+async function readText(message, qid, turn) {
+  me(message);
+  turn = turn || { qid: null, question: "(tự kể)", at: now() };
+  $("turn").replaceChildren(el("p", { class: "spin" }, "Đang đọc câu trả lời… (có thể mất 10–20 giây)"));
+  let r;
+  try { r = await post("/dialogue/read", { message, question_id: qid }); }
+  catch (e) { r = { understood: [], source: "error", ms: 0, error: e.message }; }
+  const rec = { ...turn, kind: "text", message, read: { understood: r.understood, source: r.source, ms: r.ms } };
+  if (!r.understood.length) {
+    rec.kept = []; rec.rejected = [];
+    S.data.turns.push(rec); save();
+    bot(r.source === "none" ? "Hiện mình chưa đọc được chữ, bạn bấm nút giúp mình nhé." : "Mình chưa hiểu ý này, bạn bấm nút giúp mình nhé.");
+    return next();  // câu đang hỏi chưa có đáp án nên engine hỏi lại đúng câu đó
+  }
+  confirmRead(rec, r);
+}
+
+function confirmRead(rec, r) {
+  bot("Mình hiểu như dưới đây. Ý nào sai thì bạn bỏ tick giúp mình.");
+  const rows = r.understood.map(u => [u, el("input", { type: "checkbox", checked: true })]);
+  const missing = el("input", { type: "checkbox" });
+  const missingText = el("input", { type: "text", maxlength: 300, placeholder: "Ý bị thiếu là gì? (không bắt buộc)" });
+  const use = () => {
+    const kept = rows.filter(([, b]) => b.checked).map(([u]) => u);
+    rec.kept = kept.map(u => u.id + "=" + u.value);
+    rec.rejected = rows.filter(([, b]) => !b.checked).map(([u]) => u.id + "=" + u.value);
+    rec.missing = missing.checked;
+    if (missing.checked && missingText.value.trim()) rec.missing_text = missingText.value.trim();
+    S.data.turns.push(rec);
+    const ids = {};
+    for (const u of kept) ids[u.id] = u.value;
+    for (const u of kept) if (r.facts[u.id] !== undefined) req.facts[u.id] = u.value;
+    if (rec.qid) req.asked++;  // trả lời một câu đã hỏi, dù tin nhắn cho bao nhiêu ý
+    const flags = SCREEN_IDS.filter(k => ids[k] === "co");
+    if (ids.mun_boc === "co" && ids.dau === "co") flags.push("not_sung_dau");
+    req.reported = [...new Set([...req.reported, ...flags])];
+    S.data.notes = { ...(S.data.notes || {}), ...Object.fromEntries(kept.filter(u => !(u.id in r.facts) && !SCREEN_IDS.includes(u.id)).map(u => [u.id, u.value])) };
+    const wrong = rows.length - kept.length;
+    me(!kept.length ? "Không ý nào đúng" : kept.map(u => "✓ " + u.label + " → " + u.value_label).join("\n") + (wrong ? `\n(bỏ ${wrong} ý sai)` : ""));
+    save(); next();
+  };
+  $("turn").replaceChildren(el("div", { class: "card" },
+    rows.map(([u, b]) => el("label", { class: "row" }, b, el("span", {}, u.label + " → ", el("b", {}, u.value_label)))),
+    el("p", { class: "muted" }, "Bỏ tick những ý mình hiểu sai."),
+    el("label", { class: "row" }, missing, el("span", {}, "Bạn còn nói ý khác mà mình chưa hiểu")), missingText,
+    el("button", { class: "primary", onclick: use }, "Dùng các ý đã tick")));
+  scrollEnd();
+}
+
+// ---------- Màn 3: kết quả, hỏi thêm, góp ý ----------
+function bars(ps) {
+  return el("div", { class: "bars" }, ps.map(p => el("div", {}, el("span", {}, p.name), el("span", {}, Math.round(p.prob * 100) + "%"),
+    el("div", { class: "bar" }, el("span", { style: `width:${Math.round(p.prob * 100)}%` })))));
+}
+function result(r) {
+  S.data.result = { red_flag: r.red_flag, acne_type_set: r.acne_type_set, possibilities: r.possibilities, warnings: r.warnings, answer: r.answer,
+                    facts: req.facts, screening: req.screening, reported: req.reported, at: now() };
+  save();
+  const card = el("div", { class: "card" });
+  if (r.red_flag) card.append(el("p", { class: "flag" }, "Cần đi khám sớm"));
+  else card.append(bars(r.possibilities));
+  card.append(el("p", { class: "answer" }, r.answer));
+  if (r.citations.length) card.append(el("p", { class: "muted" }, "Nguồn: ", r.citations.map(c => el("span", {}, `[${c.n}] `, el("a", { href: c.url, target: "_blank", rel: "noopener" }, c.source), " "))));
+  $("log").append(card);
+  r.red_flag ? feedback() : followup();
+}
+function followup() {
+  const box = el("input", { type: "text", maxlength: 500, placeholder: "Ví dụ: nên rửa mặt mấy lần một ngày?" });
+  const send = async () => {
+    const q = box.value.trim(); if (!q) return feedback();
+    me(q);
+    $("turn").replaceChildren(el("p", { class: "spin" }, "Đang tìm…"));
+    try {
+      const r = await post("/dialogue/step", { ...req, question: q });
+      bot(r.answer);
+      S.data.followups.push({ q, answer: r.answer, citations: r.citations.map(c => c.source) });
+    } catch (e) { bot("Lỗi: " + e.message, "bot err"); }
+    save(); followup();
+  };
+  box.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  $("turn").replaceChildren(el("div", { class: "card" }, el("p", {}, "Bạn muốn hỏi thêm gì không? (thử hỏi khó cũng được)"), box,
+    el("button", { onclick: send }, "Hỏi"), el("button", { class: "primary", onclick: feedback }, "Xong, góp ý")));
+  scrollEnd();
+}
+function scale(name, fb) {
+  const btns = [1, 2, 3, 4, 5].map(n => el("button", { onclick: () => { fb[name] = n; btns.forEach((b, i) => b.classList.toggle("on", i + 1 === n)); } }, n));
+  return el("div", { class: "scale" }, btns);
+}
+function feedback() {
+  const fb = {};
+  const odd = el("input", { type: "text", maxlength: 300, placeholder: "Câu hỏi nào khó hiểu hoặc lạ? (không bắt buộc)" });
+  const note = el("textarea", { rows: 3, maxlength: 1000, placeholder: "Góp ý khác (không bắt buộc)" });
+  const q = (t, name) => [el("p", {}, t), scale(name, fb)];
+  $("turn").replaceChildren(el("div", { class: "card" },
+    el("h2", {}, "Góp ý nhanh (1 = rất tệ, 5 = rất tốt)"),
+    q("Câu hỏi có dễ hiểu không?", "de_hieu"),
+    q("Trợ lý có hiểu đúng ý bạn gõ không?", "hieu_dung"),
+    q(S.card ? "Kết quả có khớp với thẻ vai không?" : "Kết quả có hợp lý với tình trạng của bạn không?", "hop_ly"),
+    q("Lời khuyên có dễ làm theo không?", "loi_khuyen"),
+    odd, el("div", { style: "height:8px" }), note,
+    el("button", { class: "primary", onclick: () => {
+      S.data.feedback = { ...fb, cau_la: odd.value.trim(), gop_y: note.value.trim(), at: now() };
+      S.data.ended = now(); save();
+      $("turn").replaceChildren(el("div", { class: "card" }, el("h2", {}, "Cảm ơn bạn!"),
+        el("p", {}, "Mã phiên: ", el("b", {}, S.sid)), el("p", { class: "muted" }, "Muốn xóa dữ liệu, báo người hướng dẫn mã này."),
+        el("button", { class: "primary", onclick: intro }, "Thử lượt mới")));
+      scrollEnd();
+    } }, "Gửi góp ý")));
+  scrollEnd();
+}
+intro();
+</script>
+</body>
+</html>
