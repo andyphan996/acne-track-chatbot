@@ -19,7 +19,13 @@ docker compose down                          # tắt
 |---|---|---|
 | `m1_lesion_yolo11s.onnx`, `m2_grade_convnext_t.onnx`, `lesion_type_convnext_t.onnx`, `m1_*.json`, `m2_conformal.json`, `grade_fusion_*`, `face_landmarker.task` | Thọ | giải nén `tho-models.zip` |
 | `m3.onnx` | Khang | `python -m vision.m3.export_onnx --art <thư mục>` (cần `onnx`, tải DINOv2-base ~350 MB), rồi chép `m3.onnx` vào `models/` |
-| `qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf` | Khoa | xin Khoa (2,5 GB) |
+| `qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf` | Khoa | dataset Kaggle **private** `phannhatdangkhoa/acne-reader-qwen3-4b-model` (xin Khoa thêm vào cộng tác viên), xem lệnh dưới |
+
+Tải model đọc chữ (cần Kaggle CLI và quyền xem dataset):
+
+```bash
+kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b-model -p models/qwen3-4b-v2 --unzip
+```
 
 **Thiếu trọng số:**
 - Thiếu file nào thì module đó tự dùng **bản giả** (PH3), và trang web hiện dòng "Đang dùng dữ liệu giả".
