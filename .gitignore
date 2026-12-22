@@ -12,7 +12,8 @@ node_modules/
 # Phần của Khang: ảnh, đặc trưng, mô hình MediaPipe và dữ liệu cá nhân của bộ test thực tế
 data/m3/raw/
 data/m3/review/
-data/m3/contact_sheets/
+# ảnh ghép có mặt bệnh nhân (kể cả bản chép từ outputs.zip của Kaggle): chỉ xem trên máy
+contact_sheets/
 # dữ liệu của người tham gia (ảnh, phiếu đồng ý, nhãn, dự đoán, báo cáo theo từng ảnh): không commit
 data/realset/
 artifacts/

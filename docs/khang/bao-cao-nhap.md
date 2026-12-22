@@ -48,7 +48,7 @@ Theo nguồn: Fitzpatrick17k 1.294, DermNet 627, SCIN 119.
 
 **Tự kiểm thử KG1: chưa đạt hoàn toàn** (rà lại ngày 22/12/2026).
 - `check_dataset` báo 0 lỗi với ngưỡng perceptual hash ≤ 6, nhưng ngưỡng này còn sót. Với ngưỡng ≤ 12 có 56 cặp nghi trùng nằm ở hai tập khác nhau, 25 cặp dính tới tập test ([kg1_nghi_trung.csv](ket-qua/kg1_nghi_trung.csv)). Đây là danh sách cần xem bằng mắt, không phải cặp nào cũng trùng thật (15 cặp khác nhãn). Đã xác nhận bằng mắt ít nhất 1 cặp là cùng một ảnh, ở train và test của lớp mụn thịt.
-- Ảnh ghép 20 ảnh ngẫu nhiên mỗi lớp cho thấy vẫn còn ảnh không phải mặt: lớp mụn thịt 4 / 20 ảnh là vùng sinh dục ngoài; lớp mụn cóc có ảnh ngón tay; viêm nang lông có ảnh vai và da đầu; mụn trứng cá có ảnh gáy.
+- Ảnh ghép 20 ảnh ngẫu nhiên mỗi lớp (có mặt bệnh nhân nên không để trên GitHub; tạo lại trên máy bằng `python -m vision.m3.data.check_dataset --sheets`) cho thấy vẫn còn ảnh không phải mặt: lớp mụn thịt 4 / 20 ảnh là vùng sinh dục ngoài; lớp mụn cóc có ảnh ngón tay; viêm nang lông có ảnh vai và da đầu; mụn trứng cá có ảnh gáy.
 - Hệ quả: F1 của các lớp nhỏ (mụn thịt, mụn kê chỉ có 7–8 ảnh test) có thể cao hơn thực tế. Muốn sửa phải lọc lại dữ liệu và train lại M3.
 
 ## 2. M3 – phân loại loại mụn (KG2–KG4)
