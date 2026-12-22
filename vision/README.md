@@ -41,6 +41,7 @@ python -m vision.fuse_grade        # so sánh Hayashi / M2 / kết hợp -> runs
 python -m vision.export_onnx       # xuất ONNX, kiểm tra khớp PyTorch -> runs/onnx_parity.json
 python -m vision.benchmark --n 20  # đo thời gian predict
 python -m vision.service anh.jpg   # chạy predict(image) trên một ảnh, in JSON
+python -m vision.predict_folder    # M1 + M2 + M3 cho cả thư mục ảnh (KG8), không cần backend
 pytest -q
 ```
 

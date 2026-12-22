@@ -208,7 +208,8 @@ APS thứ tự phủ quá mức (độ phủ 100%, trung bình 2,72 trên 4 mứ
 
 - M1, M2 và bộ phân loại loại tổn thương xuất ONNX (`vision/export_onnx.py`). So với PyTorch trên 10 ảnh test ở đúng ngưỡng
   triển khai: số đếm M1 lệch **0** (138 tổn thương), hộp lệch tối đa 0,1 px, xác suất M2 lệch tối đa **4,8 × 10⁻⁷**, xác suất loại
-  tổn thương **1,5 × 10⁻⁶** (yêu cầu < 0,01).
+  tổn thương **1,5 × 10⁻⁶** (yêu cầu < 0,01). Trên cả 292 ảnh test, bản ONNX chạy CPU cho số đếm giống bản PyTorch chạy GPU ở 283 ảnh,
+  9 ảnh còn lại lệch 1; QWK và độ phủ giữ nguyên ([kg8_reference.json](ket-qua/kg8_reference.json)).
 - `VisionService.predict(image)` nhận đường dẫn, bytes, ảnh PIL hoặc mảng numpy, trả JSON: `lesions` (hộp, loại, vùng, điểm),
   `counts_by_type` (đúng 4 khóa: comedone, papule, pustule, nodule), `counts_by_region` (dùng chung định nghĩa vùng
   `tracking.regions` của Khang qua điểm mốc MediaPipe), `severity`, `severity_set`, `severity_probs`, `severity_hayashi`,

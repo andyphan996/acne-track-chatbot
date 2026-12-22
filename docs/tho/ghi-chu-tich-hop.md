@@ -9,6 +9,26 @@ Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa
 - Đưa `lesions` của hai lần chụp kèm ảnh vào `/tracking/compare` qua HTTP: trả 200, số đếm khớp với M1.
 - Cùng một ảnh gửi hai lần: `on_dinh`, 0 tổn thương mới, 0 đã lành.
 
+## Cho Khang: chạy KG8 không cần backend
+
+`realset.evaluate predict` chỉ lấy được M1, M2 qua API của Phúc. Khi chưa có backend, dùng:
+
+```bash
+python -m vision.predict_folder        # data/realset/images -> data/realset/predictions.jsonl
+python -m realset.evaluate score --reference-m3 docs/khang/ket-qua/metrics_dinov2-base.json \
+    --reference-m12 docs/tho/ket-qua/kg8_reference.json
+```
+
+Cần gói trọng số của Thọ trong `models/` và `m3.onnx` (`python -m vision.m3.export_onnx`). Trên CPU mất khoảng 2 giây mỗi ảnh.
+
+- **Đã diễn tập trên 292 ảnh test ACNE04:** QWK 0,863 và độ phủ 0,914 trùng TH10, tức là cùng cách tính.
+- **Dùng mốc [kg8_reference.json](ket-qua/kg8_reference.json), không dùng `m12_test_metrics.json`.** KG8 cộng `counts_by_type`, không gồm đốm thâm,
+  nên MAE mốc là **9,29**. Số 8,05 của TH10 có gồm đốm thâm; so với số đó thì M1 sẽ bị tính là kém đi dù không phải.
+- MAE còn phụ thuộc số mụn mỗi ảnh. Ảnh điện thoại ít mụn hơn sẽ có MAE nhỏ hơn mà không có nghĩa là M1 tốt hơn; nên ghi kèm số tổn thương trung bình.
+- **M3 trên ACNE04:** 222/292 ảnh (76%) có lớp cao nhất là mụn trứng cá, 62 ảnh ra "khác"; tập conformal chứa mụn trứng cá ở 91,4% ảnh.
+- `.gitignore` chưa chặn `data/realset/predictions.jsonl` và `data/realset/labels*.csv`. Đây là dữ liệu về da của người tham gia, nên thêm vào
+  trước khi thu ảnh.
+
 ## Cho Khang: `tracking/compare.py` khi không thấy khuôn mặt
 
 Khi MediaPipe không thấy mặt, nhánh "giả định hai ảnh chụp cùng góc" so thẳng toạ độ pixel. Nếu hai ảnh khác kích thước thì gần như không
