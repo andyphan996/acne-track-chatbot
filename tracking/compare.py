@@ -82,6 +82,12 @@ def compare(
         aligned = True
     else:
         new_b_aligned = new_b
+        if base_image is not None and new_image is not None and base_image.shape[:2] != new_image.shape[:2]:
+            # Hai ảnh khác kích thước (ảnh gửi lại bị thu nhỏ, chụp máy khác…): quy đổi box về cỡ ảnh mốc.
+            # Thọ đo trên 17 ảnh val không thấy mặt, ảnh hai nhỏ hơn 10%: giữ được 309/369 tổn thương thay vì 80/369.
+            sx = base_image.shape[1] / new_image.shape[1]
+            sy = base_image.shape[0] / new_image.shape[0]
+            new_b_aligned = new_b * np.array([sx, sy, sx, sy])
         warnings.append("Không căn chỉnh được hai ảnh; giả định hai ảnh chụp cùng góc")
         if base_image is not None:
             h, w = base_image.shape[:2]

@@ -16,6 +16,11 @@ data/m3/contact_sheets/
 data/realset/raw/
 data/realset/images/
 data/realset/private/
+# dữ liệu về da của người tham gia (nhãn, dự đoán, báo cáo theo từng ảnh): không commit
+data/realset/labels*.csv
+data/realset/predictions*.jsonl
+data/realset/*.json
+data/realset/*.md
 artifacts/
 models/
 *.npz

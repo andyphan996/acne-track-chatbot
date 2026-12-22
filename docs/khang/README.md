@@ -12,8 +12,8 @@ Báo cáo (KG9): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả train: [ket-q
 | KG4 – Đóng gói M3 | Xong: ONNX (khớp PyTorch) + `M3Service.predict` trả đúng JSON đã chốt | `vision/m3/weights/`, `vision/m3/service.py` |
 | KG5 – Bộ test ảnh điện thoại | Có công cụ (ẩn danh, kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận); **chưa thu ảnh** | `realset/`, `docs/khang/phieu-dong-y*` |
 | KG6 – Căn chỉnh, chia vùng | Xong | `tracking/`, [ket-qua/kg6_alignment.md](ket-qua/kg6_alignment.md) |
-| KG7 – So sánh diễn tiến | Xong, đánh giá trên box thật ACNE04-v2 | `tracking/`, [ket-qua/kg7_acne04v2.md](ket-qua/kg7_acne04v2.md) |
-| KG8 – Đánh giá trên ảnh thật | Có script; chờ ảnh KG5 và M1/M2 của Thọ | `realset/evaluate.py` |
+| KG7 – So sánh diễn tiến | Xong, đánh giá trên box thật ACNE04-v2; đã ghép với M1 thật (TH12 của Thọ) | `tracking/`, [ket-qua/kg7_acne04v2.md](ket-qua/kg7_acne04v2.md) |
+| KG8 – Đánh giá trên ảnh thật | Sẵn sàng: đã ghép M1/M2 của Thọ, diễn tập đủ chuỗi; **chỉ còn chờ ảnh KG5** | `vision/predict_folder.py`, `realset/evaluate.py` |
 | KG9 – Báo cáo | Có số liệu thật cho dữ liệu, M3, module theo dõi | [bao-cao-nhap.md](bao-cao-nhap.md) |
 | KG10 – Kiểm thử luồng theo dõi | Chờ chụp ảnh nhiều ngày trên người thật | – |
 
@@ -46,6 +46,21 @@ svc.predict("anh.jpg")                  # {"acne_type_probs": {...}, "acne_type_
 ```
 
 Backend chỉ cần `onnxruntime`, `Pillow`, `numpy`, không cần PyTorch. M3 không có lớp "da bình thường": chỉ gọi khi M1 phát hiện có tổn thương.
+
+## KG8 khi đã có ảnh điện thoại (không cần backend)
+
+1. Giải nén gói trọng số của Thọ (`tho-models.zip`) vào `models/` ở gốc repo. Gói này chỉ dùng nội bộ, **không đưa lên GitHub**.
+2. Tạo `vision/m3/weights/m3.onnx`: `python -m vision.m3.export_onnx`.
+3. Ảnh đã ẩn danh vào `data/realset/images/`, nhãn vào `data/realset/labels.csv` (theo `realset/labels_template.csv`).
+4. Chạy:
+
+```bash
+python -m vision.predict_folder          # M1 + M2 + M3 -> data/realset/predictions.jsonl (~2–10 giây/ảnh trên CPU)
+python -m realset.evaluate score         # so với mốc TH10 (docs/tho/ket-qua/kg8_reference.json) và M3 (ket-qua/metrics_dinov2-base.json)
+```
+
+Nhãn, dự đoán và báo cáo theo từng ảnh trong `data/realset/` đều bị `.gitignore` chặn (dữ liệu về da của người tham gia). Chỉ chép số tổng hợp vào báo cáo.
+Khi so MAE số đếm, ghi kèm số tổn thương trung bình mỗi ảnh: ảnh ít mụn hơn ACNE04 sẽ có MAE nhỏ hơn mà không có nghĩa M1 tốt hơn.
 
 ## Train lại (trên Kaggle, không dùng máy cá nhân)
 

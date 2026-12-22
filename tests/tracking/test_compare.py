@@ -120,3 +120,15 @@ def test_more_spots_and_redder_is_worse():
     out = compare(_skin_with_spots(base, 200), _skin_with_spots(new, 250), base, new)
     assert out["redness_change"] >= 0.25
     assert out["status"] == "xau_di"
+
+
+def test_no_face_but_resized_second_photo_still_matches():
+    """Không thấy mặt (ảnh da trơn) và ảnh lần hai nhỏ hơn 10%: box được quy đổi về cỡ ảnh mốc."""
+    base_img = np.full((700, 600, 3), 180, np.uint8)
+    new_img = cv2.resize(base_img, (540, 630))
+    base = lesions_grid(20)
+    new = [{**l, "box": [v * 0.9 for v in l["box"]]} for l in base]
+    out = compare(base_img, new_img, base, new, 14, False)
+    assert not out["aligned"]
+    assert out["persisted"] == 20 and out["new"] == 0 and out["healed"] == 0
+    assert out["status"] == "on_dinh"

@@ -2,13 +2,15 @@
 hiệu năng so với tập test chuẩn.
 
 Bước 1 – lấy dự đoán (chọn một):
+    # chưa có backend: chạy M1, M2 (trọng số của Thọ trong models/) và M3 cục bộ cho cả thư mục
+    python -m vision.predict_folder
     # gọi API /vision/predict của backend (khi M1+M2+M3 đã gắn vào)
     python -m realset.evaluate predict --url http://localhost:8000/vision/predict
     # hoặc chỉ M3, chạy ONNX cục bộ
     python -m realset.evaluate predict --m3-local
 Bước 2 – tính độ đo và so với tập test chuẩn:
-    python -m realset.evaluate score --reference-m3 artifacts/m3/metrics.json \
-        --reference-m12 artifacts/m12/test_metrics.json
+    python -m realset.evaluate score      # mốc mặc định: docs/khang/ket-qua/metrics_dinov2-base.json
+                                          # và docs/tho/ket-qua/kg8_reference.json
 
 Lưu ý so sánh công bằng (tự kiểm thử KG8): dùng cùng cách tính với TH10 của Thọ. Bộ ảnh thật
 chỉ có số đếm, không có box, nên M1 được đo bằng MAE số đếm (không đo được mAP).
@@ -130,7 +132,11 @@ def drop_table(real: dict, ref_m3: dict | None, ref_m12: dict | None) -> str:
     rm12 = ref_m12 or {}
     row("M3 macro-F1", rm3.get("macro_f1"), m3.get("macro_f1"))
     row("M3 độ chính xác", rm3.get("accuracy"), m3.get("accuracy"))
-    row("M3 độ phủ conformal", rm3.get("conformal", {}).get("coverage"), m3.get("conformal_coverage"))
+    # mốc độ phủ: trung bình qua nhiều lần chia lại (ổn định hơn một lần chia cố định), nếu có
+    cov_ref = rm3.get("conformal_resplit", {}).get(rm3.get("conformal", {}).get("method", "aps"), {}).get("coverage_mean")
+    if cov_ref is None:
+        cov_ref = rm3.get("conformal", {}).get("coverage")
+    row("M3 độ phủ conformal", cov_ref, m3.get("conformal_coverage"))
     row("M1 MAE số đếm", rm12.get("count_mae"), m1.get("count_mae"), higher_better=False)
     row("M2 QWK", rm12.get("qwk"), m2.get("qwk"))
     row("M2 độ phủ conformal", rm12.get("severity_coverage"), m2.get("set_coverage"))
@@ -149,8 +155,9 @@ def main(argv=None) -> int:
     s = sub.add_parser("score")
     s.add_argument("--labels", type=Path, default=DATA / "labels.csv")
     s.add_argument("--pred", type=Path, default=PRED)
-    s.add_argument("--reference-m3", type=Path, default=ROOT / "artifacts" / "m3" / "metrics.json")
-    s.add_argument("--reference-m12", type=Path, help="JSON kết quả TH10 của Thọ: count_mae, qwk, severity_coverage")
+    s.add_argument("--reference-m3", type=Path, default=ROOT / "docs" / "khang" / "ket-qua" / "metrics_dinov2-base.json")
+    s.add_argument("--reference-m12", type=Path, default=ROOT / "docs" / "tho" / "ket-qua" / "kg8_reference.json",
+                   help="mốc TH10 của Thọ cùng cách tính KG8 (MAE không gồm đốm thâm): count_mae, qwk, severity_coverage")
     s.add_argument("--out", type=Path, default=DATA / "realset_report.md")
     args = ap.parse_args(argv)
 

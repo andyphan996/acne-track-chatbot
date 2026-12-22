@@ -182,9 +182,21 @@ Mọi ca đều kèm đổi pose ngẫu nhiên (xoay ±15°, phóng 0,85–1,2, 
 
 Ghép cặp và căn chỉnh hoạt động đúng. Sai số chủ yếu đến từ **độ ổn định của M1 giữa hai lần chụp**: khi M1 bỏ sót ≥ 20%, các ca "ổn định" bị đọc thành "cải thiện". Với M1 thật cần đo tỉ lệ bỏ sót trên cùng một người chụp hai lần (KG10).
 
+### 3.6. Ghép với M1 thật (TH12 của Thọ)
+
+Thọ đã chạy `/tracking/compare` với `lesions` do M1 sinh ra trên 292 ảnh test ACNE04, mỗi ảnh "chụp lại" hai kiểu: sáng hơn 10% và nhỏ hơn 10%. Da không đổi nên mọi kết luận "xấu đi" đều là báo nhầm ([revisit_eval.json](../tho/ket-qua/revisit_eval.json)):
+
+| Lần chụp hai | Căn chỉnh được | Báo nhầm "xấu đi" | Tổn thương còn giữ |
+|---|---|---|---|
+| Sáng hơn 10% | 247 / 292 | 20 (6,8%) | 5.162 / 5.555 |
+| Nhỏ hơn 10% | 247 / 292 | 45 (15,4%) | 3.823 / 5.555 |
+
+- Khi không thấy khuôn mặt, bản cũ so thẳng toạ độ pixel nên ảnh khác kích thước gần như không ghép được. Đã sửa: quy đổi box về cỡ ảnh mốc. Trên 17 ảnh val không căn chỉnh được, số tổn thương giữ được tăng từ 80 lên 309 / 369 (số đo của Thọ).
+- Luật "1 nốt / nang mới là xấu đi" rất nhạy với lỗi phân loại nốt của M1. Phía Thọ đã đặt ngưỡng xác suất nốt 0,7. Các phương án như đòi ≥ 2 nốt mới hoặc ngưỡng cao hơn cần cả nhóm chốt, vì nới luật cũng có thể bỏ sót ca nặng.
+
 ## 4. Bộ test ảnh điện thoại thật và đánh giá cả hệ thống (KG5, KG8, KG10)
 
-Đã có đủ công cụ trong `realset/` và phiếu đồng ý ([phieu-dong-y.md](phieu-dong-y.md)): ẩn danh ảnh (xoá EXIF, đổi tên), kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận hai người gán (kappa, QWK, MAE) và đánh giá M1 / M2 / M3 trên ảnh thật. **Chưa thu ảnh** vì cần người tham gia thật; KG8 còn cần M1 / M2 của Thọ.
+Đã có đủ công cụ trong `realset/` và phiếu đồng ý ([phieu-dong-y.md](phieu-dong-y.md)): ẩn danh ảnh (xoá EXIF, đổi tên), kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận hai người gán (kappa, QWK, MAE) và đánh giá M1 / M2 / M3 trên ảnh thật. Đã ghép trọng số M1 / M2 của Thọ và diễn tập đủ chuỗi `vision.predict_folder` → `realset.evaluate score`. Mốc so sánh dùng cùng cách tính: M1 MAE số đếm 9,29 (không gồm đốm thâm), M2 QWK 0,863, độ phủ M2 0,914 ([kg8_reference.json](../tho/ket-qua/kg8_reference.json)); M3 macro-F1 0,795, độ phủ 0,905. **Chưa thu ảnh** vì cần người tham gia thật.
 
 ## 5. Giới hạn
 
