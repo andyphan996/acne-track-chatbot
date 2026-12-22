@@ -115,3 +115,12 @@ Build `app` từ `main` `897b6da`, mount `./models` chứa đủ trọng số. C
 - Thêm vào `backend/Dockerfile`: `ENV USER=app TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor MPLCONFIGDIR=/tmp/mpl` (hoặc tạo user uid 1000).
   Sửa xong thì bỏ `docs/tho/compose.uidfix.yml`.
 - Chuyển e5 ra ngoài `/models` như trên.
+
+### Có model đọc chữ của Khoa (dataset `phannhatdangkhoa/acne-reader-qwen3-4b-model`)
+
+- Bật cả `reader` và `app`: health `reader: "that"`, e2e vẫn **22/22** ([th12_e2e_docker_reader.json](ket-qua/th12_e2e_docker_reader.json)).
+  Luồng e2e chỉ bấm nút nên không đi qua model.
+- Gõ chữ tự do vào `/dialogue/read` ([th12_reader_docker.json](ket-qua/th12_reader_docker.json)): 3/3 câu trả `source: "model"`, mất 7,9 s
+  (câu đầu, model vừa nạp), 1,2 s, 0,8 s. Đọc đúng "hơi đau, có mủ" → `dau=co`, `co_mu=co`; "xài kem trộn 3 tháng" → `kem_tron=co`;
+  "không đau lắm" → `dau=khong`. Câu đầu có nhắc "cằm, quai hàm" và "thức khuya" nhưng model không lấy ra thông tin nào.
+- Lệnh `kaggle datasets download ... --unzip` báo 404 với dataset mới tạo (Kaggle chưa dựng xong zip). Tải từng file bằng `-f` thì được.

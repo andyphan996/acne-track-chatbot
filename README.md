@@ -63,7 +63,7 @@ Code ở GitHub. Trọng số **không** ở GitHub: file nặng, và ACNE04 ch�
 
 ```powershell
 kaggle datasets download tranminhtho/acne-track-models -p models --unzip          # M1, M2, loại tổn thương, M3, MediaPipe
-kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b -p models/qwen3-4b-v2 --unzip   # model đọc chữ (Khoa)
+kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b-model -p models/qwen3-4b-v2 --unzip   # model đọc chữ (Khoa)
 python -m vision.install_models --from-dir models
 ```
 

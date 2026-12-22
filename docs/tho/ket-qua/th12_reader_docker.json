@@ -1,0 +1,76 @@
+[
+  {
+    "message": "mụn mọc ở cằm với quai hàm, hơi đau, có mủ, dạo này em hay thức khuya",
+    "status": 200,
+    "s": 7.87,
+    "resp": {
+      "facts": {
+        "dau": "co"
+      },
+      "screening": [],
+      "notes": {
+        "co_mu": "co"
+      },
+      "understood": [
+        {
+          "id": "dau",
+          "label": "Khi chạm hoặc ấn vào nốt mụn, bạn có thấy đau không?",
+          "value": "co",
+          "value_label": "Có"
+        },
+        {
+          "id": "co_mu",
+          "label": "Nốt có mủ, ở bất kỳ đâu",
+          "value": "co",
+          "value_label": "Có"
+        }
+      ],
+      "source": "model",
+      "ms": 7858
+    }
+  },
+  {
+    "message": "em có xài kem trộn của tiệm khoảng 3 tháng rồi",
+    "status": 200,
+    "s": 1.24,
+    "resp": {
+      "facts": {
+        "kem_tron": "co"
+      },
+      "screening": [],
+      "notes": {},
+      "understood": [
+        {
+          "id": "kem_tron",
+          "label": "Trước khi nổi mụn, bạn có bôi kem trộn, kem làm trắng nhanh hoặc kem chứa corticoid không?",
+          "value": "co",
+          "value_label": "Có"
+        }
+      ],
+      "source": "model",
+      "ms": 1236
+    }
+  },
+  {
+    "message": "không đau lắm",
+    "status": 200,
+    "s": 0.84,
+    "resp": {
+      "facts": {
+        "dau": "khong"
+      },
+      "screening": [],
+      "notes": {},
+      "understood": [
+        {
+          "id": "dau",
+          "label": "Khi chạm hoặc ấn vào nốt mụn, bạn có thấy đau không?",
+          "value": "khong",
+          "value_label": "Không"
+        }
+      ],
+      "source": "model",
+      "ms": 837
+    }
+  }
+]
