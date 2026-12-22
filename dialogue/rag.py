@@ -104,7 +104,7 @@ def has_lexical_match(query, docs):
     names = {t for n in NAME.values() for t in tokens(n)}
     words = {t for t in q if "_" not in t} - names
     for d in docs:
-        hit = q & set(tokens(d["text"]))
+        hit = q & set(tokens(f"{SECTION[d['muc']]}. {d['text']}"))  # tên mục ("nên tránh") cũng là nội dung đoạn
         if any("_" in t and not set(t.split("_")) & STOP for t in hit) or (words and len(hit & words) * 2 >= len(words)):
             return True
     return False

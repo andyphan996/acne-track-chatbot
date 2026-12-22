@@ -34,7 +34,7 @@ def phrase(raw):
 
 
 def rows(name):
-    for line in (HERE / name).read_text().splitlines():
+    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
         if line and not line.startswith("#"):
             a, b, text = line.split("|", 2)
             yield a, b, [phrase(t) for t in text.split(";")]
@@ -228,7 +228,7 @@ def row(q, text, facts):
 def load_test(name):
     """Định dạng: ma_cau_hoi hoặc - | facts dạng a=b,c=d | câu"""
     out = []
-    for line in (HERE / name).read_text().splitlines():
+    for line in (HERE / name).read_text(encoding="utf-8").splitlines():
         if line and not line.startswith("#"):
             q, facts, text = line.split("|", 2)
             out.append(row(None if q == "-" else q, text, pairs(facts)))
@@ -269,5 +269,5 @@ if __name__ == "__main__":
     out = HERE / "kaggle_data"
     out.mkdir(exist_ok=True)
     for name, items in build().items():
-        (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in items))
+        (out / f"{name}.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in items), encoding="utf-8")
         print(f"{name}: {len(items)}")

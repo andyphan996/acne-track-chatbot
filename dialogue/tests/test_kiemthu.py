@@ -38,7 +38,7 @@ def test_start_needs_consent_and_hides_truth(c, tmp_path):
     assert c.post("/kiemthu/start", json={"mode": "x", "consent": True}).status_code == 422
     r = c.post("/kiemthu/start", json={"mode": "vai", "consent": True}).json()
     assert set(r) == {"sid", "image_probs", "card"} and "truth" not in json.dumps(r)
-    saved = json.loads((tmp_path / f"{r['sid']}.json").read_text())
+    saved = json.loads((tmp_path / f"{r['sid']}.json").read_text(encoding="utf-8"))
     assert saved["card"]["truth"] and saved["mode"] == "vai"
     real = c.post("/kiemthu/start", json={"mode": "that", "consent": True}).json()
     assert real["card"] is None and step(StepIn(acne_type_probs=real["image_probs"])).question_id == "sang_loc"
@@ -46,13 +46,13 @@ def test_start_needs_consent_and_hides_truth(c, tmp_path):
 
 def test_save_is_safe(c, tmp_path):
     sid = c.post("/kiemthu/start", json={"mode": "vai", "consent": True}).json()["sid"]
-    truth = json.loads((tmp_path / f"{sid}.json").read_text())["card"]["truth"]
+    truth = json.loads((tmp_path / f"{sid}.json").read_text(encoding="utf-8"))["card"]["truth"]
     assert c.post("/kiemthu/save", json={"sid": "../../etc/passwd", "session": {}}).status_code == 422
     assert c.post("/kiemthu/save", json={"sid": "0" * 16, "session": {}}).status_code == 404
     assert c.post("/kiemthu/save", json={"sid": sid, "session": {"x": "a" * 300_000}}).status_code == 413
     # Client không ghi đè được thẻ vai / đáp án.
     assert c.post("/kiemthu/save", json={"sid": sid, "session": {"card": {"truth": "khac"}, "turns": []}}).json()["ok"]
-    assert json.loads((tmp_path / f"{sid}.json").read_text())["card"]["truth"] == truth
+    assert json.loads((tmp_path / f"{sid}.json").read_text(encoding="utf-8"))["card"]["truth"] == truth
 
 
 def _record(truth="mun_nam", flag=None, red_flag=None, top="mun_nam"):
@@ -78,5 +78,5 @@ def test_summary_and_export(tmp_path):
     assert s["vai_y_khop_the"] == "6/6 (100%)" and s["diem_gop_y"]["de_hieu"] == 4
     out = tmp_path / "x.txt"
     assert phan_tich.export(recs[:1], out) == 2
-    rows = [l for l in out.read_text().splitlines() if not l.startswith("#")]
+    rows = [l for l in out.read_text(encoding="utf-8").splitlines() if not l.startswith("#")]
     assert rows == ["-|ngua=co,vi_tri=tran|ngứa ở trán, da dầu", "mo_hoi||ko biết nữa"]
