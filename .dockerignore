@@ -1,0 +1,14 @@
+# Không gửi trọng số, dữ liệu và kết quả vào ngữ cảnh build (trọng số gắn vào lúc chạy)
+models/
+data/raw/
+data/realset/
+data/m3/raw/
+runs/
+artifacts/
+kaggle_*
+dialogue/finetune/kaggle_data/
+dialogue/kiemthu/logs/
+backend/data/
+**/__pycache__
+.git
+.venv

@@ -1,0 +1,27 @@
+# Cả sản phẩm (PH8). Chạy từ thư mục gốc repo:
+#   docker compose up -d --build          -> http://localhost:8000
+#   BIND=0.0.0.0 docker compose up -d     -> điện thoại cùng wifi mở http://<IP máy>:8000
+# Cần trong models/: trọng số của Thọ (tho-models.zip), m3.onnx (python -m vision.m3.export_onnx),
+# và model đọc chữ READER_MODEL. Thiếu trọng số nào thì module đó tự dùng bản giả.
+services:
+  reader:  # model đọc câu trả lời tự do (Qwen3-4B fine-tune, 4-bit), chạy CPU
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m", "/model.gguf", "-c", "2048", "-np", "2", "-t", "${THREADS:-4}", "--host", "0.0.0.0", "--port", "8080"]
+    volumes: ["./${READER_MODEL:-models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf}:/model.gguf:ro,z"]
+    restart: unless-stopped
+  app:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    image: acne-app
+    environment:
+      READER_URL: http://reader:8080
+      MODELS_DIR: /models
+      M3_ONNX: /models/m3.onnx
+      FACE_LANDMARKER_MODEL: /models/face_landmarker.task
+      DATA_DIR: /data
+    volumes:
+      - ./models:/models:ro,z
+      - ./backend/data:/data:z   # SQLite + ảnh người dùng: chỉ trên máy này
+    user: "${UID:-1000}:${GID:-1000}"
+    ports: ["${BIND:-127.0.0.1}:8000:8000"]
+    depends_on: [reader]
+    restart: unless-stopped
