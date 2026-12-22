@@ -36,6 +36,12 @@ class M3Service:
         c = meta.get("conformal")
         self.conformal = Conformal(c["method"], c["alpha"], c["qhat"]) if c else None
         self.sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+        # m3.onnx và m3_meta.json phải cùng một lần xuất: file ONNX cũ (DINOv2, ảnh 224) đi với meta mới
+        # (EfficientNet-B3, ảnh 300) sẽ tiền xử lý sai mà không báo gì.
+        shape = self.sess.get_inputs()[0].shape
+        if isinstance(shape[-1], int) and shape[-1] != self.cfg.size:
+            raise ValueError(f"{onnx_path} nhận ảnh {shape[-1]}px nhưng {meta_path} ghi {self.cfg.size}px: "
+                             "hai file không cùng một mô hình. Chép lại vision/m3/weights/m3.onnx.")
 
     def probs(self, images) -> np.ndarray:
         x = np.stack([preprocess(im, self.cfg) for im in images])

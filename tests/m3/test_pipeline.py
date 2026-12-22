@@ -305,3 +305,23 @@ def test_committed_weights_consistent():
     assert abs(sum(out["acne_type_probs"].values()) - 1) < 1e-5
     top = max(out["acne_type_probs"], key=out["acne_type_probs"].get)
     assert top in out["acne_type_set"] and np.all([c in meta["classes"] for c in out["acne_type_set"]])
+
+
+def test_service_rejects_onnx_meta_mismatch(tmp_path):
+    """m3.onnx cũ (ảnh 224) đi với m3_meta.json mới (ảnh 300) phải báo lỗi, không âm thầm tiền xử lý sai."""
+    import json
+
+    import pytest
+
+    from vision.m3.export_onnx import WEIGHTS
+
+    if not (WEIGHTS / "m3.onnx").exists():
+        pytest.skip("chưa có m3.onnx")
+    from vision.m3.service import M3Service
+
+    meta = json.loads((WEIGHTS / "m3_meta.json").read_text(encoding="utf-8"))
+    meta["preprocess"]["size"] = 224
+    bad = tmp_path / "m3_meta.json"
+    bad.write_text(json.dumps(meta), encoding="utf-8")
+    with pytest.raises(ValueError, match="không cùng một mô hình"):
+        M3Service(WEIGHTS / "m3.onnx", bad)

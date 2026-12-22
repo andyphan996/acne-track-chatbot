@@ -1,0 +1,466 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "name": "health: M1/M2 và M3 chạy thật",
+      "ok": true,
+      "detail": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {},
+        "reader": "tat"
+      }
+    },
+    {
+      "name": "frontend phục vụ ở /",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "predict trả 200 cho mọi ảnh",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "không ảnh nào dùng bản giả",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mọi kết quả có câu tham khảo",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "severity_set chứa mức dự đoán",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ảnh hỏng: /vision/predict trả 400",
+      "ok": true,
+      "detail": {
+        "detail": "Không đọc được ảnh. Bạn thử chụp lại hoặc chọn ảnh JPG/PNG khác."
+      }
+    },
+    {
+      "name": "không có X-User thì bị từ chối",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ảnh quá nhỏ: /api/scans trả 422 có issues",
+      "ok": true,
+      "detail": [
+        {
+          "code": "too_small",
+          "message": "Ảnh quá nhỏ. Bạn chụp lại bằng camera điện thoại, không dùng ảnh chụp màn hình."
+        }
+      ]
+    },
+    {
+      "name": "chụp lần 1 qua cổng chất lượng và lưu (201)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "ảnh lưu không còn EXIF",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "hội thoại kết thúc trong 12 lượt",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "name": "kết luận có khuyên khám bác sĩ",
+      "ok": true,
+      "detail": "Các đặc điểm bạn mô tả nghiêng nhiều về mụn liên quan corticoid/kem trộn. Mức phù hợp ước tính: mụn liên quan corticoid/kem trộn 85%, mụn trứng cá 12%.\nBạn có dùng loại kem có thể chứa corticoid. Bạn "
+    },
+    {
+      "name": "lưu kết quả hội thoại",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "chụp lần 2 (201)",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "theo dõi: 2 điểm, lần 2 có trạng thái",
+      "ok": true,
+      "detail": "on_dinh"
+    },
+    {
+      "name": "cùng ảnh, chỉ đổi sáng: không ra 'xấu đi'",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "báo cáo HTML có câu tham khảo",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "xóa 1 lần chụp",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "còn 1 lần chụp sau khi xóa",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "xóa toàn bộ dữ liệu",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "mã người dùng hết hiệu lực sau khi xóa",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "health": {
+    "ok": true,
+    "modules": {
+      "m1_m2": "that",
+      "m3": "that",
+      "errors": {},
+      "reader": "tat"
+    }
+  },
+  "acne04_test_images": [
+    {
+      "file": "levle0_103.jpg",
+      "true_severity": "nhe",
+      "label_count": 2,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 2.2,
+      "severity": "nhe",
+      "severity_set": [
+        "nhe"
+      ],
+      "count_active": 5,
+      "n_dark_spots": 3,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca",
+        "khac"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle0_107.jpg",
+      "true_severity": "nhe",
+      "label_count": 1,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 2.46,
+      "severity": "nhe",
+      "severity_set": [
+        "nhe"
+      ],
+      "count_active": 13,
+      "n_dark_spots": 1,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca",
+        "khac"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle1_106.jpg",
+      "true_severity": "trung_binh",
+      "label_count": 7,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 2.09,
+      "severity": "nhe",
+      "severity_set": [
+        "nhe",
+        "trung_binh"
+      ],
+      "count_active": 15,
+      "n_dark_spots": 3,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "viem_nang_long",
+        "khac"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle1_109.jpg",
+      "true_severity": "trung_binh",
+      "label_count": 12,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 1.89,
+      "severity": "trung_binh",
+      "severity_set": [
+        "trung_binh"
+      ],
+      "count_active": 12,
+      "n_dark_spots": 1,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle1_30.jpg",
+      "true_severity": "nang",
+      "label_count": 21,
+      "quality_ok": false,
+      "quality_issues": [
+        "no_face"
+      ],
+      "predict_status": 200,
+      "predict_s": 1.31,
+      "severity": "nang",
+      "severity_set": [
+        "nang"
+      ],
+      "count_active": 1,
+      "n_dark_spots": 20,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle2_111.jpg",
+      "true_severity": "nang",
+      "label_count": 29,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 3.15,
+      "severity": "nang",
+      "severity_set": [
+        "nang"
+      ],
+      "count_active": 58,
+      "n_dark_spots": 14,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca",
+        "rosacea"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle3_1.jpg",
+      "true_severity": "rat_nang",
+      "label_count": 60,
+      "quality_ok": false,
+      "quality_issues": [
+        "no_face"
+      ],
+      "predict_status": 200,
+      "predict_s": 2.57,
+      "severity": "rat_nang",
+      "severity_set": [
+        "rat_nang"
+      ],
+      "count_active": 108,
+      "n_dark_spots": 4,
+      "face_detected": false,
+      "region_method": "image",
+      "acne_type_set": [
+        "mun_trung_ca"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    },
+    {
+      "file": "levle3_10.jpg",
+      "true_severity": "rat_nang",
+      "label_count": 58,
+      "quality_ok": false,
+      "quality_issues": [
+        "turned"
+      ],
+      "predict_status": 200,
+      "predict_s": 1.13,
+      "severity": "rat_nang",
+      "severity_set": [
+        "nang",
+        "rat_nang"
+      ],
+      "count_active": 19,
+      "n_dark_spots": 8,
+      "face_detected": true,
+      "region_method": "landmarks",
+      "acne_type_set": [
+        "mun_trung_ca"
+      ],
+      "has_disclaimer": true,
+      "mock": false
+    }
+  ],
+  "acne04_summary": {
+    "n": 8,
+    "quality_pass": 0,
+    "severity_in_set": 8,
+    "severity_exact": 7,
+    "predict_s_max": 3.15
+  },
+  "scan1": {
+    "severity": "nhe",
+    "severity_set": [
+      "nhe",
+      "trung_binh"
+    ],
+    "counts_by_type": {
+      "comedone": 0,
+      "papule": 0,
+      "pustule": 0,
+      "nodule": 0
+    },
+    "acne_type_set": [],
+    "quality_metrics": {
+      "width": 640,
+      "height": 640,
+      "face_check": true,
+      "face_ratio": 0.304,
+      "yaw": 0.037,
+      "sharpness": 51.9,
+      "brightness": 195.6,
+      "bright_frac": 0.012
+    }
+  },
+  "dialogue": {
+    "turns": [
+      {
+        "question_id": "sang_loc",
+        "checked": [],
+        "done": false,
+        "set": [
+          "mun_trung_ca"
+        ]
+      },
+      {
+        "question_id": "kem_tron",
+        "checked": [],
+        "done": false,
+        "set": [
+          "mun_trung_ca"
+        ]
+      },
+      {
+        "question_id": "do_bung",
+        "checked": [],
+        "done": false,
+        "set": [
+          "mun_trung_ca",
+          "mun_corticoid"
+        ]
+      },
+      {
+        "question_id": null,
+        "checked": [],
+        "done": true,
+        "set": [
+          "mun_corticoid"
+        ]
+      }
+    ],
+    "final_answer": "Các đặc điểm bạn mô tả nghiêng nhiều về mụn liên quan corticoid/kem trộn. Mức phù hợp ước tính: mụn liên quan corticoid/kem trộn 85%, mụn trứng cá 12%.\nBạn có dùng loại kem có thể chứa corticoid. Bạn nên mang sản phẩm đi khám sớm để bác sĩ hướng dẫn cách ngừng an toàn.\nGợi ý chăm sóc:\n- Không mua thêm hoặc đổi sang kem trộn khác. Corticoid có thể gây mụn ở mặt. [1]\n- Da thường bùng phát lại khi ngừng kem chứa corticoid. Nên đi khám và mang theo sản phẩm để bác sĩ hướng dẫn cách ngừng. [2]\n- Tránh sản phẩm gây kích ứng da, giữ tay sạch và không sờ, nặn lên nốt mụn. [1]\nKết quả chỉ mang tính tham khảo. Bạn nên đến bác sĩ da liễu để được khám.",
+    "red_flag": null,
+    "citations": 2
+  },
+  "progress": {
+    "n_points": 2,
+    "seconds": 0.04,
+    "comparison": {
+      "status": "on_dinh",
+      "delta_total": 0.0,
+      "new": 0,
+      "healed": 0,
+      "redness_change": 0.0,
+      "by_region": {
+        "tran": {
+          "base": 0,
+          "new": 0,
+          "delta": 0,
+          "new_lesions": 0,
+          "healed": 0
+        },
+        "ma_trai": {
+          "base": 0,
+          "new": 0,
+          "delta": 0,
+          "new_lesions": 0,
+          "healed": 0
+        },
+        "ma_phai": {
+          "base": 0,
+          "new": 0,
+          "delta": 0,
+          "new_lesions": 0,
+          "healed": 0
+        },
+        "mui": {
+          "base": 0,
+          "new": 0,
+          "delta": 0,
+          "new_lesions": 0,
+          "healed": 0
+        },
+        "cam": {
+          "base": 0,
+          "new": 0,
+          "delta": 0,
+          "new_lesions": 0,
+          "healed": 0
+        }
+      },
+      "persisted": 0,
+      "base_count": 0,
+      "new_count": 0,
+      "area_change": 0.0,
+      "aligned": true,
+      "reasons": [
+        "thay đổi nhỏ (+0%)"
+      ],
+      "warnings": []
+    }
+  },
+  "passed": 22,
+  "total": 22
+}

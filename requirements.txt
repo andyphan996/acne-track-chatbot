@@ -31,6 +31,7 @@ requests>=2.31
 transformers>=4.40
 # backend (Phúc)
 fastapi>=0.110
+uvicorn>=0.30
 python-multipart>=0.0.9
 pydantic>=2.5
 httpx>=0.27
@@ -38,3 +39,4 @@ httpx>=0.27
 # phát triển
 pytest>=8.3
 ruff>=0.8
+kaggle>=1.7   # tải trọng số nhóm (dataset Kaggle riêng tư)
