@@ -42,6 +42,7 @@ python -m vision.export_onnx       # xuất ONNX, kiểm tra khớp PyTorch -> r
 python -m vision.benchmark --n 20  # đo thời gian predict
 python -m vision.service anh.jpg   # chạy predict(image) trên một ảnh, in JSON
 python -m vision.predict_folder    # M1 + M2 + M3 cho cả thư mục ảnh (KG8), không cần backend
+python -m vision.e2e_backend --url http://127.0.0.1:8000  # TH12: thử cả sản phẩm qua backend đang chạy
 pytest -q
 ```
 

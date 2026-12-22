@@ -1,7 +1,39 @@
 # Ghi chú tích hợp (TH12)
 
 Kết quả ghép `VisionService` (M1, M2), `M3Service` và `/tracking/compare` bằng code thật, ngày 21/12/2026, đo lại 22/12/2026.
-Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa/dialogue` (`f2dabf0`, PR 1, chưa merge). Backend chưa có code nên chưa thử.
+Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa/dialogue` (`f2dabf0`, PR 1, chưa merge).
+Ngày 22/12/2026 thử cả sản phẩm sau khi merge PR 1 và PR 2 (`51a5067`): xem mục "Cả sản phẩm qua backend" ngay dưới.
+
+## Cả sản phẩm qua backend (22/12/2026, `main` `51a5067`)
+
+Backend của Phúc chạy trên máy bằng `uvicorn` (không qua docker), trọng số thật: M1, M2 của Thọ và `m3.onnx` của Khang.
+Chưa có model đọc chữ của Khoa (file GGUF 2,5 GB), nên hội thoại trả lời bằng nút bấm.
+Lệnh: `python -m vision.e2e_backend --url http://127.0.0.1:8000`. Kết quả: [th12_e2e.json](ket-qua/th12_e2e.json).
+
+**22/22 kiểm tra đạt:**
+- `/api/health` báo M1/M2 và M3 chạy thật.
+- 8 ảnh test ACNE04 (2 ảnh mỗi mức) qua `/vision/predict` đều trả 200, có câu "tham khảo". Mức đúng nằm trong `severity_set` ở 8/8 ảnh, đoán đúng mức 7/8. Chậm nhất 3,15 s/ảnh trên CPU.
+- Ảnh hỏng trả 400. Ảnh 40x40 bị cổng chất lượng trả 422 kèm câu hướng dẫn.
+- Chụp lần 1, rồi hội thoại kết thúc sau 1 câu sàng lọc và 2 câu hỏi (câu trả lời là giả lập: luôn chọn ô đầu tiên), có trích nguồn Bộ Y tế, có câu khuyên đi khám.
+- Chụp lần 2 (cùng ảnh, sáng hơn 10%): `/api/progress` báo `on_dinh`. Có báo cáo HTML. Xóa một lần chụp và xóa toàn bộ dữ liệu đều chạy; mã người dùng hết hiệu lực sau khi xóa.
+- Ảnh lưu trên máy chủ không còn EXIF.
+- Đã thử thêm bằng trình duyệt: chụp (chọn file), xem kết quả, trả lời 5 câu bằng nút, xem màn Theo dõi. Không có lỗi.
+
+**Điều cả nhóm cần biết:**
+- **Ảnh ACNE04 không qua được cổng chất lượng:** 8/8 ảnh bị chặn (6 ảnh "mặt quay nghiêng", 2 ảnh "không thấy mặt"), vì ACNE04 chụp nghiêng
+  hai bên má. Cổng làm đúng thiết kế. Nhưng như vậy sản phẩm chỉ nhận ảnh chính diện, còn M1, M2 được train và đánh giá trên ảnh nghiêng.
+  Số đo trên ACNE04 chưa nói được độ chính xác trên ảnh selfie. Cần bộ ảnh thật của Khang (KG5, KG8) để đo lại. Khi demo, dùng ảnh
+  chụp chính diện, không dùng ảnh ACNE04.
+- **Phúc, mặt không có mụn:** M1 đếm 0 tổn thương nhưng `severity_set` là `[nhe, trung_binh]`. Màn kết quả hiện "Nhẹ – Trung bình, ảnh chưa đủ
+  rõ", còn màn Theo dõi hiện "Nhẹ". Nên thống nhất một cách hiện: khi đếm 0, có thể hiện "không thấy tổn thương" thay cho mức độ.
+  Thọ không đổi mô hình vì ngưỡng đã chọn trên val; ACNE04 không có ảnh da sạch, nên M2 không chắc chắn ở trường hợp này.
+- **Khoa, Phúc, ảnh không có tổn thương:** backend không gọi M3, nên hội thoại bắt đầu từ phân bố đều. Kết luận "chưa đủ thông tin" kèm 7 khả năng
+  (có cả "mụn cóc 19%"). Nên cân nhắc nói thẳng "ảnh không thấy mụn" trước danh sách này.
+- **Đặt `m3.onnx`:** trên máy Thọ file nằm ở `vision/m3/weights/m3.onnx`. Phải đặt `M3_ONNX` trỏ tới đó, hoặc chép vào `models/` như README backend. Nếu không, `test_real_modules` của backend bị bỏ qua; khi có biến này, cả 11 test backend đều qua.
+- **Lỗi cũ của Khoa đã sửa:** test hội thoại qua trên Windows mà không cần `PYTHONUTF8=1`. Ảnh đếm được nốt/nang giờ chỉ tick sẵn ô sàng lọc,
+  người dùng xác nhận thì mới dừng (đúng đề xuất ở mục Khoa bên dưới).
+- **ruff:** cấu hình ruff ở `pyproject.toml` chỉ áp cho phần của Thọ, nên đã loại thêm `backend/`, `dialogue/`, `frontend/`, `tests/backend/`
+  (trước đó báo 300 lỗi kiểu, đa số là dòng dài). Đã thêm `uvicorn` vào `requirements.txt` để chạy backend không cần docker.
 
 ## Đã chạy được
 
