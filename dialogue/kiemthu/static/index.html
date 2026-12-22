@@ -145,7 +145,7 @@ function ask(r) {
   const turn = { qid: r.question_id, question: r.next_question, at: now() };
   const card = el("div", { class: "card" });
   if (r.multi_select) {
-    const boxes = r.options.map(o => [o, el("input", { type: "checkbox" })]);
+    const boxes = r.options.map(o => [o, el("input", { type: "checkbox", checked: (r.checked || []).includes(o.id) })]);
     card.append(...boxes.map(([o, b]) => el("label", { class: "row" }, b, el("span", {}, o.label))),
       el("button", { class: "primary", onclick: () => {
         const picks = boxes.filter(([, b]) => b.checked).map(([o]) => o.id);

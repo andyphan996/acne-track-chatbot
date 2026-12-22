@@ -43,6 +43,7 @@ class StepOut(BaseModel):
     next_question: str | None = None
     options: list[Option] = []
     multi_select: bool = False
+    checked: list[str] = []  # câu sàng lọc: các ô nên tick sẵn (ảnh thấy nốt/nang), người dùng vẫn bỏ tick được
     probs: dict[str, float]
     acne_type_set: list[str]
     possibilities: list[Possibility] = []  # các loại >= 5%, cao đến thấp, để hiển thị
@@ -88,6 +89,7 @@ def step(x: StepIn) -> StepOut:
     if x.screening is None:
         out.question_id, out.next_question, out.multi_select = "sang_loc", redflags.SCREENING_TEXT, True
         out.options = [Option(id=k, label=v) for k, v in redflags.SCREENING.items()]
+        out.checked = redflags.suggested(x.counts_by_type)
         return out
     confident = engine.can_conclude(p, x.facts, x.set_threshold)
     # Một tin nhắn tự do có thể cho nhiều facts cùng lúc, nên câu bắt buộc vẫn phải hỏi dù đã đủ 5.

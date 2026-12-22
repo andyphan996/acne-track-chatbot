@@ -10,8 +10,14 @@ SCREENING = {
 }
 
 
+def suggested(counts_by_type=None):
+    """Dấu hiệu nên đánh dấu sẵn ở câu sàng lọc. Ảnh đếm được nốt/nang thì chỉ gợi ý, người dùng xác nhận mới dừng:
+    bộ đếm báo nhầm nốt ở 29% ảnh val không có nốt (Thọ, docs/tho/ghi-chu-tich-hop.md). Khoa chốt 2026-12-22."""
+    return ["not_sung_dau"] if (counts_by_type or {}).get("nodule", 0) >= 1 else []
+
+
 def check(screening=(), facts=None, counts_by_type=None):
-    facts, counts = facts or {}, counts_by_type or {}
+    facts = facts or {}
     s = set(screening)
     out = []
 
@@ -22,7 +28,7 @@ def check(screening=(), facts=None, counts_by_type=None):
         add("sung_lan", "stop", "Sưng đỏ lan nhanh hoặc sưng quanh mắt có thể là nhiễm trùng nặng. Bạn nên đến cơ sở y tế ngay hôm nay.")
     if "sot" in s:
         add("sot", "stop", "Sốt kèm mụn bùng phát cần được khám sớm. Bạn nên đến cơ sở y tế trong hôm nay.")
-    if "not_sung_dau" in s or (counts.get("nodule", 0) >= 1 and facts.get("dau") == "co"):
+    if "not_sung_dau" in s:
         add("not_sung_dau", "stop", "Nốt lớn sưng đau cần bác sĩ da liễu khám sớm. Bạn không nên tự nặn.")
     if "seo" in s:
         add("seo", "warn", "Mụn đang để lại sẹo. Bạn nên khám bác sĩ da liễu sớm để hạn chế sẹo thêm.")

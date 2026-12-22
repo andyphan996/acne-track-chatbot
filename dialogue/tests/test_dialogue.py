@@ -86,10 +86,22 @@ def test_stops_at_fifth_question():
 FLAGS = [("sung_lan", "stop", dict(screening=["sung_lan"]), dict(screening=["seo"])),
     ("sot", "stop", dict(screening=["sot"]), dict(screening=[])),
     ("not_sung_dau", "stop", dict(screening=["not_sung_dau"]), dict(counts_by_type={"papule": 9}, facts={"dau": "co"})),
-    ("not_sung_dau", "stop", dict(counts_by_type={"nodule": 1}, facts={"dau": "co"}), dict(counts_by_type={"nodule": 1}, facts={"dau": "khong"})),
+    ("not_sung_dau", "stop", dict(screening=["not_sung_dau"]), dict(counts_by_type={"nodule": 3}, facts={"dau": "co"})),
     ("seo", "warn", dict(screening=["seo"]), dict(screening=["sot"])),
     ("noi_tiet", "warn", dict(screening=["ram_long_kinh_nguyet"]), dict(facts={"noi_tiet": "co"})),
     ("corticoid", "warn", dict(facts={"kem_tron": "co"}), dict(facts={"kem_tron": "khong"}))]
+
+
+def test_image_nodules_only_suggest_the_flag():
+    # Ảnh đếm nốt không tự dừng: tick sẵn ô ở câu sàng lọc để người dùng xác nhận.
+    x = StepIn(acne_type_probs={"mun_trung_ca": 1}, counts_by_type={"nodule": 2}, facts={"dau": "co"})
+    r = step(x)
+    assert not r.done and r.question_id == "sang_loc" and r.checked == ["not_sung_dau"]
+    assert step(StepIn(acne_type_probs={"mun_trung_ca": 1}, counts_by_type={"papule": 5})).checked == []
+    x.screening = ["not_sung_dau"]
+    assert step(x).red_flag == "not_sung_dau"
+    x.screening = []
+    assert not step(x).red_flag
 
 
 @pytest.mark.parametrize("code,level,hit,miss", FLAGS)
