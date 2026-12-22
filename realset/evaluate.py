@@ -9,7 +9,7 @@ Bước 1 – lấy dự đoán (chọn một):
     # hoặc chỉ M3, chạy ONNX cục bộ
     python -m realset.evaluate predict --m3-local
 Bước 2 – tính độ đo và so với tập test chuẩn:
-    python -m realset.evaluate score      # mốc mặc định: docs/khang/ket-qua/metrics_dinov2-base.json
+    python -m realset.evaluate score      # mốc mặc định: docs/khang/ket-qua/metrics_finetune.json
                                           # và docs/tho/ket-qua/kg8_reference.json
 
 Lưu ý so sánh công bằng (tự kiểm thử KG8): dùng cùng cách tính với TH10 của Thọ. Bộ ảnh thật
@@ -155,7 +155,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("score")
     s.add_argument("--labels", type=Path, default=DATA / "labels.csv")
     s.add_argument("--pred", type=Path, default=PRED)
-    s.add_argument("--reference-m3", type=Path, default=ROOT / "docs" / "khang" / "ket-qua" / "metrics_dinov2-base.json")
+    s.add_argument("--reference-m3", type=Path, default=ROOT / "docs" / "khang" / "ket-qua" / "metrics_finetune.json")
     s.add_argument("--reference-m12", type=Path, default=ROOT / "docs" / "tho" / "ket-qua" / "kg8_reference.json",
                    help="mốc TH10 của Thọ cùng cách tính KG8 (MAE không gồm đốm thâm): count_mae, qwk, severity_coverage")
     s.add_argument("--out", type=Path, default=DATA / "realset_report.md")

@@ -26,9 +26,13 @@ kaggle_kernel/
 kaggle_backup/
 kaggle_output*/
 
-# Trọng số M3 dùng thật: head.npz (3 MB). m3.onnx (~350 MB) tạo lại bằng `python -m vision.m3.export_onnx`
+# Trọng số M3 dùng thật: m3.onnx (EfficientNet-B3, 43 MB) + m3_meta.json + conformal.json.
+# Phương án dự phòng DINOv2-base: chỉ commit head.npz; m3.onnx (~350 MB) tạo lại bằng
+# `python -m vision.m3.export_onnx --art vision/m3/weights/dinov2-base`
 !vision/m3/weights/
-!vision/m3/weights/*.npz
+!vision/m3/weights/m3.onnx
+!vision/m3/weights/dinov2-base/
+!vision/m3/weights/dinov2-base/*.npz
 
 # Phần của Thọ: kết quả train, dữ liệu đã xử lý
 runs/

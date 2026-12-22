@@ -289,7 +289,7 @@ Bảng theo dõi: https://claude.ai/artifact/7jUJeenYUK6njtS7nd43fE · Mỗi ng�
 
 **Tự kiểm thử – Khang** (thời gian đã tính trong giờ của từng việc)
 
-- [ ] **KG1** (còn ảnh không phải mặt và cặp nghi trùng, xem docs/khang/bao-cao-nhap.md mục 1.3): script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
+- [x] **KG1** (đã lọc lại và duyệt tay toàn bộ ngày 22/12/2026, xem docs/khang/bao-cao-nhap.md mục 1.3): script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
 - [x] **KG2:** train thử trên 10 ảnh mỗi lớp, mô hình phải học thuộc được. So sánh với cách đoán theo lớp phổ biến nhất. Xem ma trận nhầm lẫn để tìm cặp lớp hay nhầm.
 - [x] **KG3:** độ phủ thực tế trên tập test xấp xỉ 90%; tính kích thước tập trung bình theo từng lớp.
 - [x] **KG4:** unit test `predict()` trả đúng JSON đã chốt; tổng xác suất các lớp bằng 1; bản ONNX khớp bản PyTorch.

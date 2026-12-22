@@ -59,21 +59,60 @@ class FocalLoss:
         return ((1 - pt) ** self.gamma * ce).mean()
 
 
+class PhoneAug:
+    """TH3 của Thọ (vision.augment.phone_augment): ánh sáng, nhiệt độ màu, mờ, nhiễu, nén JPEG, nghiêng mặt.
+
+    Ở cấp module để DataLoader nhiều worker pickle được.
+    """
+
+    def __init__(self, strength: float = 1.0):
+        self.strength = strength
+        self._aug = None
+
+    def __call__(self, im):
+        from PIL import Image
+
+        if self._aug is None:
+            from vision.augment import phone_augment
+
+            self._aug = phone_augment(with_boxes=False, strength=self.strength)
+        return Image.fromarray(self._aug(image=np.asarray(im))["image"])
+
+
+def phone_aug_available() -> bool:
+    try:
+        import albumentations  # noqa: F401
+
+        from vision.augment import phone_augment  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
 def make_datasets(rows, classes, cfg: Preprocess, aug_strength: float = 1.0):
     import torch
     from torchvision import transforms as T
 
     idx = {c: i for i, c in enumerate(classes)}
-    train_tf = T.Compose([
-        T.RandomResizedCrop(cfg.size, scale=(0.5, 1.0)),
-        T.RandomHorizontalFlip(),
-        T.RandomRotation(int(15 * aug_strength)),
-        # mô phỏng ảnh điện thoại: ánh sáng, nhiệt độ màu, mờ
-        T.ColorJitter(0.35 * aug_strength, 0.35 * aug_strength, 0.25 * aug_strength, 0.04 * aug_strength),
-        T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 1.5))], p=0.3),
-        T.ToTensor(),
-        T.Normalize(cfg.mean, cfg.std),
-    ])
+    if phone_aug_available():
+        # augmentation dùng chung với M1, M2 (TH3 của Thọ) + cắt ngẫu nhiên
+        train_tf = T.Compose([
+            PhoneAug(aug_strength),
+            T.RandomResizedCrop(cfg.size, scale=(0.5, 1.0)),
+            T.ToTensor(),
+            T.Normalize(cfg.mean, cfg.std),
+        ])
+    else:
+        print("Không có albumentations / vision.augment -> dùng augmentation mặc định của torchvision")
+        train_tf = T.Compose([
+            T.RandomResizedCrop(cfg.size, scale=(0.5, 1.0)),
+            T.RandomHorizontalFlip(),
+            T.RandomRotation(int(15 * aug_strength)),
+            T.ColorJitter(0.35 * aug_strength, 0.35 * aug_strength, 0.25 * aug_strength, 0.04 * aug_strength),
+            T.RandomApply([T.GaussianBlur(5, sigma=(0.1, 1.5))], p=0.3),
+            T.ToTensor(),
+            T.Normalize(cfg.mean, cfg.std),
+        ])
 
     by = {s: [r for r in rows if r["split"] == s] for s in ("train", "val", "test")}
     return (ImageDS(by["train"], idx, cfg, train_tf), ImageDS(by["val"], idx, cfg),

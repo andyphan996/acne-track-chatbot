@@ -8,10 +8,10 @@
     "rosacea",
     "viem_nang_long"
   ],
-  "backbone": "dinov2-base",
+  "backbone": "efficientnet_b3",
   "preprocess": {
-    "size": 224,
-    "resize": 256,
+    "size": 300,
+    "resize": 321,
     "mean": [
       0.485,
       0.456,
@@ -26,7 +26,7 @@
   "conformal": {
     "method": "aps",
     "alpha": 0.1,
-    "qhat": 0.8387124100950509
+    "qhat": 0.7755919694900513
   },
-  "onnx_max_abs_diff": 3.7550926208496094e-06
+  "onnx_max_abs_diff": 8.940696716308594e-08
 }

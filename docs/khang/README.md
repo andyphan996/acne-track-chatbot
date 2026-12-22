@@ -6,8 +6,8 @@ Báo cáo (KG9): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả train: [ket-q
 
 | Việc | Trạng thái | Ở đâu |
 |---|---|---|
-| KG1 – Dữ liệu 9 loại mụn | Có dữ liệu (DermNet, Fitzpatrick17k, SCIN; chưa dùng Roboflow vì cần API key); **còn ảnh không phải mặt và cặp nghi trùng giữa train / test**, cần lọc lại (báo cáo mục 1.3) | `vision/m3/data/`, `data/m3/`, [ket-qua/kg1_stats.md](ket-qua/kg1_stats.md), [ket-qua/kg1_nghi_trung.csv](ket-qua/kg1_nghi_trung.csv) |
-| KG2 – Train M3 (2 cách) | Xong, train trên Kaggle GPU | `vision/m3/`, [ket-qua/](ket-qua/) |
+| KG1 – Dữ liệu 9 loại mụn | Xong, đã lọc lại (22/12): 1.712 ảnh vùng mặt, duyệt tay toàn bộ, ảnh gần trùng cùng một split (DermNet, Fitzpatrick17k, SCIN; chưa dùng Roboflow vì cần API key). **Viêm nang lông 26, mụn thịt 44, mụn kê 49 ảnh: dưới 50, cần nhóm quyết định gộp** | `vision/m3/data/`, `data/m3/` (gồm `review.csv`), [ket-qua/kg1_stats.md](ket-qua/kg1_stats.md) |
+| KG2 – Train M3 (2 cách) | Xong, train lại trên Kaggle GPU với dữ liệu đã lọc; fine-tune dùng augmentation TH3 của Thọ | `vision/m3/`, [ket-qua/](ket-qua/) |
 | KG3 – Conformal | Xong, độ phủ ≈ 90% | `vision/m3/conformal.py` |
 | KG4 – Đóng gói M3 | Xong: ONNX (khớp PyTorch) + `M3Service.predict` trả đúng JSON đã chốt | `vision/m3/weights/`, `vision/m3/service.py` |
 | KG5 – Bộ test ảnh điện thoại | Có công cụ (ẩn danh, kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận); **chưa thu ảnh** | `realset/`, `docs/khang/phieu-dong-y*` |
@@ -30,18 +30,18 @@ python -m pytest                     # toàn bộ test, ~2–3 phút trên CPU
 
 ## Dùng mô hình M3 đã train
 
-Mô hình được chọn: **DINOv2-base + Logistic Regression**, macro-F1 trên test 0,795, độ phủ conformal 0,905 ([ket-qua/m3_dinov2-base.md](ket-qua/m3_dinov2-base.md)).
-`vision/m3/weights/` chứa phần đầu phân loại (`head.npz`, 3 MB), ngưỡng conformal và `m3_meta.json`. File ONNX đầy đủ (~350 MB, có cả DINOv2-base) vượt giới hạn file của GitHub, nên tạo lại một lần:
+Mô hình được chọn (theo macro-F1 trên val): **EfficientNet-B3 fine-tune**, macro-F1 trên test 0,629, độ phủ conformal 0,903 ([ket-qua/m3_efficientnet-b3.md](ket-qua/m3_efficientnet-b3.md)).
+`vision/m3/weights/` có sẵn `m3.onnx` (43 MB), `m3_meta.json` và `conformal.json`, dùng được ngay không cần tạo lại.
+
+Phương án dự phòng **DINOv2-base + Logistic Regression** (test 0,742, tốt hơn trên test nhưng thua sát trên val; xem báo cáo mục 2.4) nằm ở `vision/m3/weights/dinov2-base/`. Muốn dùng thì tạo ONNX (~350 MB) rồi trỏ `M3Service` vào đó:
 
 ```bash
-python -m vision.m3.export_onnx        # tải DINOv2-base từ Hugging Face, ghép với head.npz -> vision/m3/weights/m3.onnx
+python -m vision.m3.export_onnx        # tải DINOv2-base, ghép head.npz -> vision/m3/weights/dinov2-base/m3.onnx
 ```
-
-(hoặc tải `outputs.zip` của notebook Kaggle `khangdi/acne-track-chatbot`, lấy `artifacts/m3_dinov2-base/m3.onnx`).
 
 ```python
 from vision.m3.service import M3Service
-svc = M3Service()                       # đọc vision/m3/weights/m3.onnx
+svc = M3Service()                       # đọc vision/m3/weights/m3.onnx (hoặc M3Service("vision/m3/weights/dinov2-base/m3.onnx"))
 svc.predict("anh.jpg")                  # {"acne_type_probs": {...}, "acne_type_set": [...]}
 ```
 
@@ -50,13 +50,13 @@ Backend chỉ cần `onnxruntime`, `Pillow`, `numpy`, không cần PyTorch. M3 k
 ## KG8 khi đã có ảnh điện thoại (không cần backend)
 
 1. Giải nén gói trọng số của Thọ (`tho-models.zip`) vào `models/` ở gốc repo. Gói này chỉ dùng nội bộ, **không đưa lên GitHub**.
-2. Tạo `vision/m3/weights/m3.onnx`: `python -m vision.m3.export_onnx`.
+2. `vision/m3/weights/m3.onnx` đã có sẵn trong repo.
 3. Ảnh đã ẩn danh vào `data/realset/images/`, nhãn vào `data/realset/labels.csv` (theo `realset/labels_template.csv`).
 4. Chạy:
 
 ```bash
 python -m vision.predict_folder          # M1 + M2 + M3 -> data/realset/predictions.jsonl (~2–10 giây/ảnh trên CPU)
-python -m realset.evaluate score         # so với mốc TH10 (docs/tho/ket-qua/kg8_reference.json) và M3 (ket-qua/metrics_dinov2-base.json)
+python -m realset.evaluate score         # so với mốc TH10 (docs/tho/ket-qua/kg8_reference.json) và M3 (ket-qua/metrics_finetune.json)
 ```
 
 Nhãn, dự đoán và báo cáo theo từng ảnh trong `data/realset/` đều bị `.gitignore` chặn (dữ liệu về da của người tham gia). Chỉ chép số tổng hợp vào báo cáo.
@@ -85,10 +85,10 @@ Xem [chay-tren-kaggle.md](chay-tren-kaggle.md). Tóm tắt: `python -m kagglerun
 |---|---|---|
 | `vision/m3/classes.py` | KG1 | 9 lớp, ánh xạ nhãn từ Fitzpatrick17k, DermNet, SCIN, Roboflow; gộp lớp |
 | `vision/m3/data/sources.py` | KG1 | tải / quét từng nguồn → `data/m3/manifests/*.csv` |
-| `vision/m3/data/build_dataset.py` | KG1 | lọc ảnh mặt (MediaPipe) + lọc vùng cơ thể (CLIP), loại trùng bằng perceptual hash, chia split theo nhóm, thống kê |
-| `vision/m3/data/check_dataset.py` | KG1 | tự kiểm thử: rò rỉ giữa split, trùng khác nhãn, ảnh ghép 20 ảnh/lớp |
+| `vision/m3/data/build_dataset.py` | KG1 | lọc theo tên file, MediaPipe, CLIP + SigLIP, quyết định duyệt tay (`data/m3/review.csv`); loại trùng bằng perceptual hash; gom ảnh gần trùng (hash, embedding CLIP) vào cùng split; thống kê |
+| `vision/m3/data/check_dataset.py` | KG1 | tự kiểm thử: rò rỉ giữa split (Hamming ≤ 12), trùng khác nhãn, ảnh ghép 20 ảnh/lớp hoặc toàn bộ ảnh đánh số để duyệt tay |
 | `vision/m3/features.py` + `train_head.py` | KG2 cách 1 | DINOv2 / CLIP đóng băng + Logistic Regression / MLP, chọn bằng CV trên train |
-| `vision/m3/train_finetune.py` | KG2 cách 2 | EfficientNet-B3 + focal loss + lấy mẫu cân bằng |
+| `vision/m3/train_finetune.py` | KG2 cách 2 | EfficientNet-B3 + focal loss + lấy mẫu cân bằng + augmentation TH3 của Thọ |
 | `vision/m3/conformal.py` | KG3 | split conformal LAC / APS, đánh giá độ phủ qua nhiều lần chia lại |
 | `vision/m3/export_onnx.py`, `service.py` | KG4 | xuất ONNX (kiểm tra khớp PyTorch), `M3Service.predict(image)` |
 | `tracking/` | KG6, KG7 | điểm mốc → căn chỉnh → 5 vùng → Hungarian → mức đỏ a* → luật 4 trạng thái; API `/tracking/compare`; `eval_simulated.py` đánh giá trên box ACNE04-v2 |

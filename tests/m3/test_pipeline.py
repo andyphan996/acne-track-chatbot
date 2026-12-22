@@ -80,6 +80,61 @@ def test_build_dataset_dedup_and_no_leakage(tmp_path, monkeypatch):
     assert "< 50 ảnh" in text  # 30 ảnh/lớp -> phải cảnh báo
 
 
+def test_build_dataset_near_duplicates_same_split_and_body_words(tmp_path, monkeypatch):
+    """Rà lại KG1: ảnh gần trùng (đổi sáng nhẹ, hash > 6) phải cùng split; tên file vùng cơ thể bị loại;
+    quyết định tay trong review.csv được ưu tiên."""
+    from PIL import ImageEnhance
+
+    from vision.m3.data import build_dataset as B
+    from vision.m3.data.check_dataset import check
+
+    monkeypatch.setattr(B, "OUT", tmp_path)
+    rows = []
+    for i in range(40):
+        p = tmp_path / f"a_{i}.png"
+        _pattern_image(p, seed=7000 + i)
+        rows.append({"path": str(p), "source": "syn", "source_label": f"Acne/acne-{i}", "label": "mun_trung_ca",
+                     "fitzpatrick": "", "group_id": ""})
+    near = []
+    for i in range(10):
+        q = tmp_path / f"near_{i}.png"
+        ImageEnhance.Brightness(Image.open(tmp_path / f"a_{i}.png")).enhance(1.25).save(q)
+        near.append(str(q))
+        rows.append({**rows[i], "path": str(q), "source_label": f"Acne/acne-near-{i}"})
+    foot = tmp_path / "foot.png"
+    _pattern_image(foot, seed=99)
+    rows.append({**rows[0], "path": str(foot), "source_label": "Warts/plantar-warts-3"})
+    man = tmp_path / "m.csv"
+    with man.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+    review = tmp_path / "review.csv"
+    review.write_text(f"path,keep,reason\n{tmp_path / 'a_39.png'},0,không phải mặt\n", encoding="utf-8")
+
+    out = B.build([man], face_filter=False, review=review, threshold=2, seed=0, group_threshold=12)
+    by_path = {r["path"]: r for r in out}
+    assert str(foot) not in by_path and str(tmp_path / "a_39.png") not in by_path
+    pairs = [(str(tmp_path / f"a_{i}.png"), near[i]) for i in range(10)]
+    kept_pairs = [(a, b) for a, b in pairs if a in by_path and b in by_path]
+    assert kept_pairs, "đổi sáng nhẹ phải còn trên ngưỡng trùng 2 để kiểm tra được việc gom nhóm"
+    for a, b in kept_pairs:
+        assert by_path[a]["split"] == by_path[b]["split"]
+    assert check(out, threshold=2, leak_threshold=12) == []
+
+
+def test_body_word_and_similar_pairs():
+    from vision.m3.data.build_dataset import body_word, similar_pairs
+
+    assert body_word("Warts/plantar-warts-12") == "plantar"
+    assert body_word("Warts/wartfinger") == "finger"
+    assert body_word("Acne/acne-cystic-3") is None and body_word("Acne/backne") is None
+    e = np.eye(4, dtype=np.float32)
+    e[1] = [0.99, 0.141, 0, 0]
+    e /= np.linalg.norm(e, axis=1, keepdims=True)
+    assert similar_pairs(e, 0.95) == [(0, 1)]
+
+
 def test_strip_sfs_crops_bottom_once(tmp_path):
     from vision.m3.data.sources import SFS_CROP, strip_sfs
 
@@ -235,11 +290,11 @@ def test_committed_weights_consistent():
     meta = json.loads((WEIGHTS / "m3_meta.json").read_text(encoding="utf-8"))
     cp = Conformal.load(WEIGHTS / "conformal.json")
     assert abs(cp.qhat - meta["conformal"]["qhat"]) < 1e-9
-    if (WEIGHTS / "head.npz").exists():
-        from vision.m3.train_head import Head
+    from vision.m3.export_onnx import DINO
+    from vision.m3.train_head import Head
 
-        head = Head.load(WEIGHTS / "head.npz")
-        assert list(head.classes) == meta["classes"]
+    if (DINO / "head.npz").exists():  # phương án dự phòng: cùng bộ lớp
+        assert list(Head.load(DINO / "head.npz").classes) == meta["classes"]
     if not (WEIGHTS / "m3.onnx").exists():
         pytest.skip("chưa có m3.onnx (tạo bằng python -m vision.m3.export_onnx)")
     from vision.m3.service import M3Service

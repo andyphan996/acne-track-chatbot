@@ -19,7 +19,7 @@ python -m realset.evaluate score       # mốc mặc định đã trỏ đúng f
 python -m realset.track_visits         # KG10: so các lần chụp của cùng một người
 ```
 
-Cần gói trọng số của Thọ trong `models/` và `m3.onnx` (`python -m vision.m3.export_onnx`). Trên CPU mất khoảng 2 giây mỗi ảnh.
+Cần gói trọng số của Thọ trong `models/`; `vision/m3/weights/m3.onnx` của Khang đã có sẵn trong repo (từ 22/12/2026). Trên CPU mất khoảng 2 giây mỗi ảnh.
 
 - **Đã diễn tập trên 292 ảnh test ACNE04:** QWK 0,863 và độ phủ 0,914 trùng TH10, tức là cùng cách tính.
 - **Dùng mốc [kg8_reference.json](ket-qua/kg8_reference.json), không dùng `m12_test_metrics.json`.** KG8 cộng `counts_by_type`, không gồm đốm thâm,

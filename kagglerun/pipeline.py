@@ -116,8 +116,15 @@ def data() -> None:
 
 def build() -> None:
     # Không có mụn nấm công khai -> gộp vào mụn trứng cá (hội thoại tách lại); "khác" tối đa 1.500 ảnh
-    sh("vision.m3.data.build_dataset", "--face-filter", "--body-filter", "--merge-fungal", "--max-per-class", "1500")
-    sh("vision.m3.data.check_dataset", "--sheets", check=False)
+    args = ["vision.m3.data.build_dataset", "--face-filter", "--body-filter", "--merge-fungal", "--max-per-class", "1500"]
+    review = DATA / "review.csv"  # quyết định duyệt tay từ ảnh ghép (KG1), nếu có
+    if review.exists():
+        args += ["--review", str(review)]
+    else:
+        # chưa duyệt tay: 6 lớp mụn chỉ cần một mô hình đồng ý, để có danh sách ứng viên đầy đủ cho người duyệt
+        args += ["--lenient", "mun_trung_ca,viem_nang_long,rosacea,mun_ke,mun_thit,mun_coc"]
+    sh(*args)
+    sh("vision.m3.data.check_dataset", "--sheets", "--sheets-all", check=False)
 
 
 BACKBONES = ["dinov2-base", "clip-vit-b32"]

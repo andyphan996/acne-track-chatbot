@@ -21,7 +21,7 @@ import numpy as np
 from vision.m3.backbone import Preprocess, preprocess
 from vision.m3.conformal import Conformal
 
-ART = Path(__file__).resolve().parent / "weights"  # head.npz, conformal.json, m3_meta.json (+ m3.onnx sau khi export)
+ART = Path(__file__).resolve().parent / "weights"  # m3.onnx, m3_meta.json, conformal.json (EfficientNet-B3 fine-tune)
 
 
 class M3Service:

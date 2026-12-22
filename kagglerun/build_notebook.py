@@ -18,7 +18,8 @@ import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INCLUDE = ["tracking", "vision", "realset", "kagglerun", "tests", "console_utf8.py", "requirements-khang.txt", "pytest.ini"]
+INCLUDE = ["tracking", "vision", "realset", "kagglerun", "tests", "console_utf8.py", "requirements-khang.txt", "pytest.ini",
+           "data/m3/review.csv"]
 DATASETS = ["shubhamgoel27/dermnet", "mobaswiralfarabi/fitzpatrick17k-original"]
 STEPS = [
     ("env", "Môi trường + mô hình MediaPipe"),
@@ -42,6 +43,8 @@ def pack_code() -> str:
     with tarfile.open(fileobj=buf, mode="w:gz") as tar:
         for name in INCLUDE:
             p = ROOT / name
+            if not p.exists():
+                continue
             files = [p] if p.is_file() else sorted(x for x in p.rglob("*") if x.is_file())
             for f in files:
                 rel = f.relative_to(ROOT)
@@ -57,7 +60,7 @@ def cell(src: str, kind: str = "code") -> dict:
     return c
 
 
-def build_notebook(code_b64: str) -> dict:
+def build_notebook(code_b64: str, steps: list[str] | None = None) -> dict:
     cells = [
         cell("# M3 + module theo dõi (Khang) – chạy trên Kaggle GPU\n\n"
              "Notebook được sinh tự động bởi `kagglerun/build_notebook.py` (nhánh `khang`). "
@@ -72,10 +75,12 @@ def build_notebook(code_b64: str) -> dict:
              "del CODE\n"
              "sys.path.insert(0, DST); os.chdir(DST)\n"
              "print(sorted(os.listdir(DST)))\n"),
-        cell("!pip install -q mediapipe imagehash onnx onnxruntime 2>&1 | tail -2\n"
+        cell("!pip install -q mediapipe imagehash onnx onnxruntime sentencepiece 'albumentations>=2.0' 2>&1 | tail -2\n"
              "import torch, transformers; print(torch.__version__, transformers.__version__, torch.cuda.is_available())\n"),
     ]
     for step, title in STEPS:
+        if steps and step not in steps:
+            continue
         cells.append(cell(f"# {title}\n!cd /kaggle/working/acne && python -m kagglerun.pipeline {step}\n"))
     cells.append(cell("!cat /kaggle/working/acne/artifacts/*/report.md 2>/dev/null | head -150\n"
                       "!cat /kaggle/working/acne/artifacts/kg7/eval_simulated.md 2>/dev/null\n"))
@@ -93,11 +98,12 @@ def main(argv=None) -> int:
     ap.add_argument("--kernel", default="khangdi/notebook8bd7fdb9a2")
     ap.add_argument("--title", default="notebook8bd7fdb9a2")
     ap.add_argument("--out", type=Path, default=ROOT / "kaggle_kernel")
+    ap.add_argument("--steps", help="chỉ chạy các bước này, cách nhau bằng dấu phẩy (vd. env,data,build,pack)")
     args = ap.parse_args(argv)
 
     args.out.mkdir(exist_ok=True)
     code = pack_code()
-    nb = build_notebook(code)
+    nb = build_notebook(code, args.steps.split(",") if args.steps else None)
     (args.out / "notebook.ipynb").write_text(json.dumps(nb, ensure_ascii=False, indent=1), encoding="utf-8")
     meta = {
         "id": args.kernel,

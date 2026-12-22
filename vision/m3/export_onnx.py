@@ -3,8 +3,9 @@
     python -m vision.m3.export_onnx --backbone dinov2-small
     python -m vision.m3.export_onnx --torch-model artifacts/m3_finetune/best.pt   # mô hình fine-tune
 
-Đầu ra: <art>/m3.onnx và <art>/m3_meta.json (lớp, tiền xử lý, conformal); mặc định <art> = vision/m3/weights.
-Tạo lại mô hình dùng thật: python -m vision.m3.export_onnx   (tải DINOv2-base ~350 MB từ Hugging Face)
+Đầu ra: <art>/m3.onnx và <art>/m3_meta.json (lớp, tiền xử lý, conformal); mặc định <art> = vision/m3/weights/dinov2-base.
+Mô hình dùng thật (EfficientNet-B3 fine-tune) đã có sẵn ở vision/m3/weights/m3.onnx, không cần chạy lệnh này.
+Phương án dự phòng DINOv2-base: python -m vision.m3.export_onnx   (tải DINOv2-base ~350 MB từ Hugging Face)
 """
 
 from __future__ import annotations
@@ -20,7 +21,8 @@ from vision.m3.backbone import Preprocess, build_feature_net
 from vision.m3.conformal import Conformal
 from vision.m3.train_head import ART, Head  # noqa: F401
 
-WEIGHTS = Path(__file__).resolve().parent / "weights"  # trọng số đã train trên Kaggle (dinov2-base + MLP)
+WEIGHTS = Path(__file__).resolve().parent / "weights"  # mô hình dùng thật (EfficientNet-B3 fine-tune, đã là ONNX)
+DINO = WEIGHTS / "dinov2-base"  # phương án dự phòng: DINOv2-base đóng băng + Logistic Regression (head.npz)
 
 
 def head_module(head: Head):
@@ -93,7 +95,7 @@ def export(model, cfg: Preprocess, classes: list[str], conformal: Conformal | No
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--backbone", default="dinov2-base")
-    ap.add_argument("--art", type=Path, default=WEIGHTS)
+    ap.add_argument("--art", type=Path, default=DINO)
     ap.add_argument("--torch-model", type=Path, help="checkpoint fine-tune (train_finetune.py) thay cho backbone+head")
     args = ap.parse_args(argv)
 

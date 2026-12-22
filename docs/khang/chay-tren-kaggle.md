@@ -37,7 +37,7 @@ Lệnh trên tạo `kaggle_kernel/notebook.ipynb` (code của repo nhúng dạng
 |---|---|---|
 | env | Kiểm tra GPU, tải mô hình MediaPipe | < 1 phút |
 | data | DermNet (Kaggle input), Fitzpatrick17k (bản có ảnh), SCIN (tải từ GCS, tối đa 800 ảnh "khác") → manifest | 10–20 phút |
-| build | Lọc ảnh mặt (MediaPipe) + lọc vùng cơ thể (CLIP zero-shot), loại trùng bằng pHash, gộp mụn nấm, lớp "khác" ≤ 1.500 ảnh, chia 70/15/15 theo nhóm, tạo ảnh ghép | 5–10 phút |
+| build | Lọc theo tên file, ảnh mặt (MediaPipe), vùng cơ thể (CLIP + SigLIP), áp quyết định duyệt tay `data/m3/review.csv` nếu có; loại trùng bằng pHash; gom ảnh gần trùng vào cùng split; gộp mụn nấm; lớp "khác" ≤ 1.500 ảnh; chia 70/15/15 theo nhóm; tạo ảnh ghép (20 ảnh/lớp và toàn bộ ảnh đánh số) | 10–20 phút |
 | features | Đặc trưng DINOv2-base và CLIP ViT-B/32, có lật ảnh (TTA) | 5–10 phút |
 | heads | LR/MLP chọn bằng CV 5-fold, Conformal trên val, đánh giá test; kèm kiểm tra overfit | < 5 phút |
 | finetune | EfficientNet-B3, focal loss, 25 epoch | 30–60 phút |
@@ -50,7 +50,14 @@ Tổng cộng khoảng 1–2 giờ, nằm trong quota 30 giờ GPU mỗi tuần 
 ## 4. Đọc kết quả
 
 - `artifacts/m3_*/report.md`: macro-F1, F1 từng lớp, ma trận nhầm lẫn, coverage và kích thước tập Conformal, kết quả theo nhóm Fitzpatrick **và theo nguồn ảnh**. Nếu điểm theo nguồn ảnh chênh nhau quá lớn, mô hình có thể đang học dấu hiệu của nguồn thay vì đặc điểm của tổn thương.
-- `body_filter.csv`: xác suất "giữ" (CLIP ViT-L/14) và câu mô tả khớp nhất của từng ảnh. Ngưỡng: 0,6 với ảnh không thấy mặt, 0,3 với ảnh MediaPipe báo có mặt.
+- `body_filter.csv`: xác suất "giữ" của CLIP ViT-L/14 và SigLIP, câu mô tả khớp nhất, quyết định tự động và quyết định tay của từng ảnh. Ngưỡng: 0,6 với ảnh không thấy mặt, 0,3 với ảnh MediaPipe thấy mặt (mặt ≥ 3% diện tích ảnh).
+- `contact_sheets/all/`: toàn bộ ảnh mỗi lớp, đánh số, kèm `index.csv`. Ô có nhãn đỏ "L" là ảnh chỉ một mô hình cho là vùng mặt.
+
+### Duyệt tay (KG1)
+
+Khi chưa có `data/m3/review.csv`, bước build lấy ứng viên rộng (6 lớp mụn chỉ cần một mô hình đồng ý). Chạy riêng các bước dữ liệu
+(`python -m kagglerun.build_notebook --steps env,data,build,pack`), xem `contact_sheets/all/*.jpg`, ghi ảnh cần loại vào
+`data/m3/review.csv` (`path,keep,reason`; đường dẫn lấy từ `index.csv`), rồi chạy lại toàn bộ notebook. File này được nhúng vào notebook.
 - `artifacts/kg7/eval_simulated.md`: độ chính xác trạng thái và độ chính xác ghép cặp.
 
 ## Giới hạn đã biết
