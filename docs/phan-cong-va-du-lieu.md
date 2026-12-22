@@ -289,14 +289,14 @@ Bảng theo dõi: https://claude.ai/artifact/7jUJeenYUK6njtS7nd43fE · Mỗi ng�
 
 **Tự kiểm thử – Khang** (thời gian đã tính trong giờ của từng việc)
 
-- [ ] **KG1:** script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
-- [ ] **KG2:** train thử trên 10 ảnh mỗi lớp, mô hình phải học thuộc được. So sánh với cách đoán theo lớp phổ biến nhất. Xem ma trận nhầm lẫn để tìm cặp lớp hay nhầm.
-- [ ] **KG3:** độ phủ thực tế trên tập test xấp xỉ 90%; tính kích thước tập trung bình theo từng lớp.
-- [ ] **KG4:** unit test `predict()` trả đúng JSON đã chốt; tổng xác suất các lớp bằng 1; bản ONNX khớp bản PyTorch.
+- [ ] **KG1** (còn ảnh không phải mặt và cặp nghi trùng, xem docs/khang/bao-cao-nhap.md mục 1.3): script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
+- [x] **KG2:** train thử trên 10 ảnh mỗi lớp, mô hình phải học thuộc được. So sánh với cách đoán theo lớp phổ biến nhất. Xem ma trận nhầm lẫn để tìm cặp lớp hay nhầm.
+- [x] **KG3:** độ phủ thực tế trên tập test xấp xỉ 90%; tính kích thước tập trung bình theo từng lớp.
+- [x] **KG4:** unit test `predict()` trả đúng JSON đã chốt; tổng xác suất các lớp bằng 1; bản ONNX khớp bản PyTorch.
 - [ ] **KG5:** kiểm tra mỗi ảnh có phiếu đồng ý tương ứng; không còn thông tin cá nhân trong tên file hay metadata EXIF; hai người gán nhãn độc lập 10 ảnh để đo độ đồng thuận.
-- [ ] **KG6:** test với chính một ảnh đã xoay, dịch, phóng to: sau khi căn chỉnh phải trùng gần như ảnh gốc (sai số điểm mốc vài pixel). Vẽ 5 vùng mặt lên ảnh để xem bằng mắt.
-- [ ] **KG7:** tạo ca giả có đáp án biết trước: xóa bớt 30% box → trạng thái phải là "cải thiện"; thêm box và 1 nốt → "xấu đi"; giữ nguyên → "ổn định". Kiểm tra ghép cặp đúng trên các ca này.
-- [ ] **KG8:** đối chiếu số liệu với kết quả TH10 trên tập test chuẩn để chắc cùng cách tính.
+- [x] **KG6:** test với chính một ảnh đã xoay, dịch, phóng to: sau khi căn chỉnh phải trùng gần như ảnh gốc (sai số điểm mốc vài pixel). Vẽ 5 vùng mặt lên ảnh để xem bằng mắt.
+- [x] **KG7:** tạo ca giả có đáp án biết trước: xóa bớt 30% box → trạng thái phải là "cải thiện"; thêm box và 1 nốt → "xấu đi"; giữ nguyên → "ổn định". Kiểm tra ghép cặp đúng trên các ca này.
+- [x] **KG8:** đối chiếu số liệu với kết quả TH10 trên tập test chuẩn để chắc cùng cách tính.
 
 ### Khoa – Hội thoại chủ động, an toàn, RAG, tổng hợp báo cáo
 

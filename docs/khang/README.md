@@ -6,16 +6,16 @@ Báo cáo (KG9): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả train: [ket-q
 
 | Việc | Trạng thái | Ở đâu |
 |---|---|---|
-| KG1 – Dữ liệu 9 loại mụn | Xong (DermNet, Fitzpatrick17k, SCIN; chưa dùng Roboflow vì cần API key) | `vision/m3/data/`, `data/m3/`, [ket-qua/kg1_stats.md](ket-qua/kg1_stats.md) |
+| KG1 – Dữ liệu 9 loại mụn | Có dữ liệu (DermNet, Fitzpatrick17k, SCIN; chưa dùng Roboflow vì cần API key); **còn ảnh không phải mặt và cặp nghi trùng giữa train / test**, cần lọc lại (báo cáo mục 1.3) | `vision/m3/data/`, `data/m3/`, [ket-qua/kg1_stats.md](ket-qua/kg1_stats.md), [ket-qua/kg1_nghi_trung.csv](ket-qua/kg1_nghi_trung.csv) |
 | KG2 – Train M3 (2 cách) | Xong, train trên Kaggle GPU | `vision/m3/`, [ket-qua/](ket-qua/) |
 | KG3 – Conformal | Xong, độ phủ ≈ 90% | `vision/m3/conformal.py` |
 | KG4 – Đóng gói M3 | Xong: ONNX (khớp PyTorch) + `M3Service.predict` trả đúng JSON đã chốt | `vision/m3/weights/`, `vision/m3/service.py` |
 | KG5 – Bộ test ảnh điện thoại | Có công cụ (ẩn danh, kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận); **chưa thu ảnh** | `realset/`, `docs/khang/phieu-dong-y*` |
-| KG6 – Căn chỉnh, chia vùng | Xong | `tracking/`, [ket-qua/kg6_alignment.md](ket-qua/kg6_alignment.md) |
+| KG6 – Căn chỉnh, chia vùng | Xong, đã đo thêm trên 117 ảnh val ACNE04 | `tracking/`, [ket-qua/kg6_alignment.md](ket-qua/kg6_alignment.md), [ket-qua/kg6_acne04_val.md](ket-qua/kg6_acne04_val.md) |
 | KG7 – So sánh diễn tiến | Xong, đánh giá trên box thật ACNE04-v2; đã ghép với M1 thật (TH12 của Thọ) | `tracking/`, [ket-qua/kg7_acne04v2.md](ket-qua/kg7_acne04v2.md) |
 | KG8 – Đánh giá trên ảnh thật | Sẵn sàng: đã ghép M1/M2 của Thọ, diễn tập đủ chuỗi; **chỉ còn chờ ảnh KG5** | `vision/predict_folder.py`, `realset/evaluate.py` |
 | KG9 – Báo cáo | Có số liệu thật cho dữ liệu, M3, module theo dõi | [bao-cao-nhap.md](bao-cao-nhap.md) |
-| KG10 – Kiểm thử luồng theo dõi | Chờ chụp ảnh nhiều ngày trên người thật | – |
+| KG10 – Kiểm thử luồng theo dõi | Có lệnh chạy; **chờ chụp ảnh nhiều ngày trên người thật** | `realset/track_visits.py` |
 
 ## Cài đặt
 
@@ -61,6 +61,19 @@ python -m realset.evaluate score         # so với mốc TH10 (docs/tho/ket-qua
 
 Nhãn, dự đoán và báo cáo theo từng ảnh trong `data/realset/` đều bị `.gitignore` chặn (dữ liệu về da của người tham gia). Chỉ chép số tổng hợp vào báo cáo.
 Khi so MAE số đếm, ghi kèm số tổn thương trung bình mỗi ảnh: ảnh ít mụn hơn ACNE04 sẽ có MAE nhỏ hơn mà không có nghĩa M1 tốt hơn.
+
+## KG10 khi đã có ảnh nhiều lần chụp
+
+1. `python -m realset.anonymize`: ảnh cũ giữ nguyên mã, ảnh mới nhận số tiếp theo. Đừng đổi tên hay dời ảnh cũ trong `raw/`.
+2. Ghi các ảnh **chính diện** vào `data/realset/private/visits.csv` với 3 cột `image_id,date,on_treatment` (tra mã ảnh ở `private/mapping.csv`).
+3. Chạy:
+
+```bash
+python -m vision.predict_folder
+python -m realset.track_visits           # -> data/realset/visits_report.md
+```
+
+Mỗi lần chụp được so với lần đầu của chính người đó. Nên có vài cặp chụp lại **cùng ngày**: da không đổi nên mọi trạng thái khác `on_dinh` là báo nhầm.
 
 ## Train lại (trên Kaggle, không dùng máy cá nhân)
 

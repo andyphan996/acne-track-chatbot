@@ -1,0 +1,57 @@
+phash_distance,label_a,split_a,path_a,label_b,split_b,path_b
+8,khac,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-119.jpg,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-135.jpg
+8,khac,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-85.jpg,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-98.jpg
+8,khac,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-120.jpg,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-136.jpg
+8,khac,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/3935f490fa68fc2038b2a9c9e3f1bb54.jpg,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9a3af1bc39e115bcc6931170cf8a00bb.jpg
+8,rosacea,train,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-18.jpg,rosacea,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-19.jpg
+8,mun_trung_ca,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/5690d4f4d02297432243c1bcc4ded142.jpg,mun_trung_ca,train,data/m3/raw/fitzpatrick17k/77ffd2535a810b43ccc852d9ed31730d.jpg
+8,mun_trung_ca,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/824f54263cae766a9439e4db5f257d05.jpg,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e8f4bd75a9b59b22a469dec07a404d85.jpg
+8,mun_coc,train,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-common-30.jpg,mun_coc,val,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-common-32.jpg
+8,mun_ke,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/01bdae4afd554469a8803cca0722a539.jpg,mun_ke,train,data/m3/raw/fitzpatrick17k/04601797e5ed66f335c11ed3bec4a33f.jpg
+8,mun_ke,train,data/m3/raw/fitzpatrick17k/6b94df92b1599ca1a2be6f6381646c6d.jpg,mun_ke,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/7738e7cc50e86552cdf51418efe7f55d.jpg
+10,khac,train,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-22.jpg,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-4.jpg
+10,khac,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-37.jpg,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-39.jpg
+10,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/223d5a58b12d15db303064a61e928fea.jpg,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/901837baf231c9f21227066c15513974.jpg
+10,khac,train,data/m3/raw/fitzpatrick17k/23b9e5a8b9a7bd69de2e6137929c3656.jpg,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/4b33075f92c8b22f008e55dac5c1b9fe.jpg
+10,khac,test,data/m3/raw/fitzpatrick17k/36fa954b666b5de098d83fe2160b1ab3.jpg,khac,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9ee1b3ba1b2f7e058276d82f90fa3202.jpg
+10,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/5e13613afce5fceb3375e49ef5fd6635.jpg,khac,train,data/m3/raw/fitzpatrick17k/d6b5e4ed6da760c4480c76abbd777af3.jpg
+10,khac,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/97be5a35c119cb69b52042c5937668da.jpg,khac,train,data/m3/raw/fitzpatrick17k/ba1017c187cef8d32d495c6ef0d1d651.jpg
+10,khac,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/d7cb5f1603397b3c7a3d8b381f1f607f.jpg,rosacea,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-108.jpg
+10,rosacea,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-30.jpg,rosacea,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-85.jpg
+10,rosacea,test,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-61.jpg,rosacea,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-54.jpg
+10,rosacea,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/06d0d4dacbde9242cb23d5879414889d.jpg,rosacea,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/63bc8c166036be9b8ca1449d33e75f91.jpg
+10,rosacea,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/90caf77118c75565d03e29ae2cd3a142.jpg,rosacea,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c16cade6010f756ee2da9cf67f3daf76.jpg
+10,mun_trung_ca,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-125.jpg,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-74.jpg
+10,mun_coc,test,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-26.jpg,mun_coc,train,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-30.jpg
+10,mun_thit,test,data/m3/raw/fitzpatrick17k/06e4ac87a74875f48981ee83302f64b5.jpg,mun_thit,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/764e922aa3cd6c871f7949f60d013714.jpg
+12,khac,train,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-26.jpg,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-11.jpg
+12,khac,test,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-9.jpg,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-4.jpg
+12,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07PerioralSteroid1.jpg,khac,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-37.jpg
+12,khac,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-5.jpg,khac,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-51.jpg
+12,khac,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/010c97dc6027e1fe38a776dc62bd1583.jpg,khac,train,data/m3/raw/fitzpatrick17k/25a18b9d614cfd68205c7335fe24235d.jpg
+12,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/095b3ee11a35a133f641cb25fafcefcd.jpg,khac,test,data/m3/raw/fitzpatrick17k/0e02faeb96069dafc40b4d74f14a83ce.jpg
+12,khac,train,data/m3/raw/fitzpatrick17k/2480877cf8cdb39d1349113bee607b39.jpg,khac,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/86f01af3d14630051133e19c0e973848.jpg
+12,khac,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/4e75fb23e3809ecf794a3c972131d926.jpg,mun_trung_ca,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-67.jpg
+12,khac,val,data/m3/raw/fitzpatrick17k/5ffa849efdee3492ee542c6c2750b6f0.jpg,mun_trung_ca,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-40.jpg
+12,khac,train,data/m3/raw/fitzpatrick17k/fea17cde96eafc8a203b008204083ace.jpg,mun_coc,val,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-flat-1.jpg
+12,khac,test,data/m3/raw/scin/-7322467471535042403.png,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/6f544de0bf48df18bb9965cb1db3ee64.jpg
+12,khac,train,data/m3/raw/scin/6102382061581715817.png,mun_trung_ca,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/824f54263cae766a9439e4db5f257d05.jpg
+12,khac,train,data/m3/raw/scin/8752048456455067248.png,mun_trung_ca,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/2ff4f9b17c4daca6bd9b2e5a9597984a.jpg
+12,rosacea,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-30.jpg,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-31.jpg
+12,rosacea,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-38.jpg,rosacea,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-39.jpg
+12,rosacea,val,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-38.jpg,rosacea,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/1c4fb5a09cbadb0f9a4d25858cc83528.jpg
+12,rosacea,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-21.jpg,rosacea,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-22.jpg
+12,rosacea,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-11.jpg,rosacea,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-12.jpg
+12,rosacea,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-steroid-7.jpg,mun_trung_ca,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/224d9e45d9c4e7578261df6fd5d5651e.jpg
+12,rosacea,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/41430e48da89e84262c966712a38fe0f.jpg,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/dfc820030e2dfc883d54772696a35107.jpg
+12,mun_trung_ca,train,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-11.jpg,mun_trung_ca,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-23.jpg
+12,mun_trung_ca,val,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-24.jpg,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-74.jpg
+12,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-2.jpg,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/dc5783ebf370ccb672625f16d07e1512.jpg
+12,mun_trung_ca,test,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-31.jpg,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/967ce4cb72af61b2e576c5ca2459ead7.jpg
+12,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/0b53f0be6e1d471687226ed4890a5108.jpg,mun_trung_ca,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e1432f0b65c1489701929f89a01f192e.jpg
+12,mun_trung_ca,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/d60829871867e0baa0ad1cd112e6e26f.jpg,mun_thit,test,data/m3/raw/fitzpatrick17k/06e4ac87a74875f48981ee83302f64b5.jpg
+12,mun_coc,val,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-common-88.jpg,mun_coc,train,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-49.jpg
+12,mun_coc,test,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-42.jpg,viem_nang_long,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/84958eb36201c8a71633caff1817e36d.jpg
+12,mun_coc,train,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-52.jpg,mun_coc,test,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-53.jpg
+12,viem_nang_long,val,/kaggle/input/fitzpatrick17k-original/finalfitz17k/516d795df41d4e2e44e9b99e3e6da070.jpg,viem_nang_long,train,/kaggle/input/fitzpatrick17k-original/finalfitz17k/b3b61643e0adb72202dad15648bf0d97.jpg
+12,mun_thit,train,data/m3/raw/fitzpatrick17k/d0209679a11e528d9144c27be925d9ea.jpg,mun_thit,test,/kaggle/input/fitzpatrick17k-original/finalfitz17k/d179c40d22cd63882c50c3631093bc5c.jpg

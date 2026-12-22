@@ -7,23 +7,22 @@ nhãn đầy đủ và hợp lệ.
 from __future__ import annotations
 
 import argparse
-import csv
 import re
 import sys
 from pathlib import Path
 
 from realset.anonymize import DATA, has_metadata
 from realset.labels import read_labels
+from realset.tables import read_table
 
 NAME_OK = re.compile(r"^RS\d{3}_\d+\.jpg$")
 
 
 def check(images: Path, consent_csv: Path, mapping_csv: Path, labels_csv: Path | None) -> list[str]:
     errors = []
-    with consent_csv.open(encoding="utf-8") as f:
-        consented = {int(r["participant_id"]) for r in csv.DictReader(f) if r.get("signed_date", "").strip()}
-    with mapping_csv.open(encoding="utf-8") as f:
-        mapping = {r["image_id"]: int(r["participant_id"]) for r in csv.DictReader(f)}
+    consent = read_table(consent_csv, ["participant_id", "signed_date"])
+    consented = {int(r["participant_id"]) for _, r in consent if r["signed_date"]}
+    mapping = {r["image_id"]: int(r["participant_id"]) for _, r in read_table(mapping_csv, ["image_id", "participant_id"])}
 
     for p in sorted(images.glob("*")):
         if not NAME_OK.match(p.name):

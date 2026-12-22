@@ -20,6 +20,7 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
+from realset.tables import read_table
 from vision.m3.classes import ALL_CLASSES
 
 SEVERITIES = ["nhe", "trung_binh", "nang", "rat_nang"]
@@ -35,23 +36,22 @@ def _int(v):
 
 def read_labels(path: Path) -> tuple[list[dict], list[str]]:
     errors, rows = [], []
-    with Path(path).open(encoding="utf-8-sig") as f:
-        for i, r in enumerate(csv.DictReader(f), start=2):
-            where = f"{Path(path).name}:{i}"
-            if r.get("acne_type", "").strip() not in ALL_CLASSES:
-                errors.append(f"{where}: acne_type không hợp lệ: {r.get('acne_type')!r}")
-            sev = r.get("severity", "").strip()
-            if sev and sev not in SEVERITIES:
-                errors.append(f"{where}: severity không hợp lệ: {sev!r}")
-            for c in COUNT_TYPES + REGIONS:
-                try:
-                    v = _int(r.get(c))
-                except ValueError:
-                    errors.append(f"{where}: {c} không phải số")
-                    continue
-                if v is not None and v < 0:
-                    errors.append(f"{where}: {c} âm")
-            rows.append(r)
+    for i, r in read_table(path, ["image_id", "acne_type", "severity"]):
+        where = f"{Path(path).name}:{i}"
+        if r.get("acne_type", "").strip() not in ALL_CLASSES:
+            errors.append(f"{where}: acne_type không hợp lệ: {r.get('acne_type')!r}")
+        sev = r.get("severity", "").strip()
+        if sev and sev not in SEVERITIES:
+            errors.append(f"{where}: severity không hợp lệ: {sev!r}")
+        for c in COUNT_TYPES + REGIONS:
+            try:
+                v = _int(r.get(c))
+            except ValueError:
+                errors.append(f"{where}: {c} không phải số")
+                continue
+            if v is not None and v < 0:
+                errors.append(f"{where}: {c} âm")
+        rows.append(r)
     return rows, errors
 
 

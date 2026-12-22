@@ -37,7 +37,10 @@ python -m realset.check         # kiểm tra phiếu đồng ý + metadata
 - **Camera sau** thì tốt hơn (nhờ người khác chụp); tự chụp bằng camera trước cũng được.
 - Gửi **ảnh gốc** (Zalo: chọn "Gửi ảnh gốc / HD"; Messenger nén ảnh nên hạn chế dùng).
 
-Theo dõi nhiều ngày (KG10): chụp **cùng chỗ, cùng giờ, cùng ánh sáng** mỗi lần, mỗi tuần 1 lần.
+Theo dõi nhiều ngày (KG10), chỉ với người đã đánh dấu ô "theo dõi diễn tiến" trong phiếu:
+- Chụp vào **2–4 ngày khác nhau**, cách nhau ít nhất 1 tuần, **cùng chỗ, cùng giờ, cùng ánh sáng**. Muốn thử trạng thái "không đáp ứng" thì lần cuối phải cách lần đầu đủ 8 tuần.
+- Ở lần đầu, chụp thêm **1 ảnh chính diện nữa sau vài phút** để đo tỉ lệ báo nhầm.
+- Sau mỗi buổi: `realset.anonymize`, ghi ngày vào `private/visits.csv`, rồi chạy theo mục KG10 trong [README](README.md).
 
 ## 4. Bảng theo dõi tiến độ
 

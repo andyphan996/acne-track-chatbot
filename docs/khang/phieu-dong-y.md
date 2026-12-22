@@ -14,7 +14,7 @@ Nhóm cần một bộ ảnh khuôn mặt **thật**, chụp bằng điện tho�
 ## 2. Bạn sẽ làm gì
 
 - Cho nhóm chụp (hoặc tự chụp rồi gửi) **1–3 ảnh** khuôn mặt bằng điện thoại: chính diện, nghiêng trái, nghiêng phải.
-- Nếu đồng ý tham gia phần **theo dõi diễn tiến**: chụp thêm vào **2–4 ngày khác nhau** trong khoảng 2–8 tuần.
+- Nếu đồng ý tham gia phần **theo dõi diễn tiến**: chụp thêm vào **2–4 ngày khác nhau** trong khoảng 2–8 tuần, và **1 ảnh chính diện chụp lại sau vài phút** ở lần đầu.
 - Trả lời vài câu ngắn (không bắt buộc): da có ngứa không, có đang dùng kem / thuốc bôi không.
 
 Thời gian: khoảng 5–10 phút mỗi lần chụp. Không có rủi ro về sức khoẻ. Không có thù lao.
@@ -23,7 +23,7 @@ Thời gian: khoảng 5–10 phút mỗi lần chụp. Không có rủi ro về 
 
 | Việc | Cam kết của nhóm |
 |---|---|
-| Ẩn danh | Ảnh được đổi tên thành mã (ví dụ `RS012_1.jpg`), **xoá toàn bộ thông tin đi kèm** (vị trí GPS, tên điện thoại, thời gian chụp). Tên của bạn chỉ có trong phiếu này. |
+| Ẩn danh | Ảnh được đổi tên thành mã (ví dụ `RS012_1.jpg`), **xoá toàn bộ thông tin đi kèm** (vị trí GPS, tên điện thoại, thời gian chụp). Tên của bạn chỉ có trong phiếu này và bảng đối chiếu của nhóm. Nếu bạn tham gia theo dõi diễn tiến, nhóm ghi riêng **ngày chụp** và việc **có đang điều trị mụn hay không** theo mã của bạn, lưu cùng nơi với bảng đối chiếu và xoá cùng lúc với ảnh. |
 | Nơi lưu | Ổ lưu trữ riêng của nhóm, **không** đưa lên GitHub hay mạng công khai. Phiếu này và bảng đối chiếu tên ↔ mã được lưu tách riêng. |
 | Ai được xem | Chỉ 4 thành viên nhóm và giảng viên hướng dẫn. |
 | Trong báo cáo | Chỉ đăng **số liệu tổng hợp**. Không đăng ảnh của bạn, trừ khi bạn đánh dấu đồng ý ở mục 5 — khi đó mắt sẽ được che. |

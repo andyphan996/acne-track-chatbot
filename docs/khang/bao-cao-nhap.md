@@ -46,7 +46,10 @@ Theo nguồn: Fitzpatrick17k 1.294, DermNet 627, SCIN 119.
 
 **Cần nhóm quyết định:** mụn kê còn 49 ảnh, sát ngưỡng 50. Viêm nang lông (55) và mụn thịt (54) cũng sát ngưỡng. Hiện vẫn giữ riêng vì F1 trên test của 3 lớp này vẫn ≥ 0,71 (mục 2.4). Nếu muốn gộp, đề xuất gộp mụn kê và mụn thịt thành "sẩn nhỏ không viêm".
 
-**Tự kiểm thử KG1** (`check_dataset`): 0 lỗi, không có ảnh trùng giữa train / val / test, không có ảnh trùng khác nhãn. Ảnh ghép 20 ảnh ngẫu nhiên mỗi lớp ở [ket-qua/contact_sheets/](ket-qua/contact_sheets/). Sau khi lọc, các lớp đều là ảnh mặt; viêm nang lông chủ yếu ở vùng râu, cằm, gáy.
+**Tự kiểm thử KG1: chưa đạt hoàn toàn** (rà lại ngày 22/12/2026).
+- `check_dataset` báo 0 lỗi với ngưỡng perceptual hash ≤ 6, nhưng ngưỡng này còn sót. Với ngưỡng ≤ 12 có 56 cặp nghi trùng nằm ở hai tập khác nhau, 25 cặp dính tới tập test ([kg1_nghi_trung.csv](ket-qua/kg1_nghi_trung.csv)). Đây là danh sách cần xem bằng mắt, không phải cặp nào cũng trùng thật (15 cặp khác nhãn). Đã xác nhận bằng mắt ít nhất 1 cặp là cùng một ảnh, ở train và test của lớp mụn thịt.
+- Ảnh ghép 20 ảnh ngẫu nhiên mỗi lớp cho thấy vẫn còn ảnh không phải mặt: lớp mụn thịt 4 / 20 ảnh là vùng sinh dục ngoài; lớp mụn cóc có ảnh ngón tay; viêm nang lông có ảnh vai và da đầu; mụn trứng cá có ảnh gáy.
+- Hệ quả: F1 của các lớp nhỏ (mụn thịt, mụn kê chỉ có 7–8 ảnh test) có thể cao hơn thực tế. Muốn sửa phải lọc lại dữ liệu và train lại M3.
 
 ## 2. M3 – phân loại loại mụn (KG2–KG4)
 
@@ -83,7 +86,7 @@ Theo nguồn: Fitzpatrick17k 1.294, DermNet 627, SCIN 119.
 | EfficientNet-B3 fine-tune | 0,802 | 0,787 | 0,835 | 0,904 ± 0,025 | 1,25 |
 
 - **Chọn mô hình:** theo macro-F1 trên **val**, không nhìn test. DINOv2-base và EfficientNet-B3 chênh nhau không đáng kể trên test.
-- **Tự kiểm thử KG2:** train trên 10 ảnh mỗi lớp thì mô hình học thuộc được (độ chính xác 1,000). Mọi cách đều vượt xa cách đoán theo lớp phổ biến nhất.
+- **Tự kiểm thử KG2:** train trên 10 ảnh mỗi lớp thì mô hình học thuộc được (độ chính xác 1,000, số từ log Kaggle, chưa lưu thành file kết quả). Mọi cách đều vượt xa cách đoán theo lớp phổ biến nhất.
 
 F1 từng lớp của mô hình được chọn:
 
@@ -119,7 +122,7 @@ F1 từng lớp của mô hình được chọn:
 
 ### 2.5. Đóng gói (KG4)
 
-- `export_onnx` xuất ảnh → xác suất thành một file ONNX. Sai lệch lớn nhất so với PyTorch là 5×10⁻⁷.
+- `export_onnx` xuất ảnh → xác suất thành một file ONNX. Sai lệch lớn nhất so với PyTorch là khoảng 4×10⁻⁶ (`onnx_max_abs_diff` trong `m3_meta.json`).
 - `M3Service.predict(image)` trả `{"acne_type_probs", "acne_type_set"}` đúng JSON đã chốt; tổng xác suất bằng 1 (có test tự động).
 - Trọng số ở `vision/m3/weights/`. File ONNX của DINOv2-base nặng ~350 MB, vượt giới hạn file của GitHub, nên được tạo lại bằng `python -m vision.m3.export_onnx`.
 
@@ -130,6 +133,7 @@ F1 từng lớp của mô hình được chọn:
 - MediaPipe Face Landmarker cho 478 điểm mốc trên mỗi ảnh.
 - Phép biến đổi **đồng dạng** (xoay, dịch, phóng to đều) từ ảnh mới về ảnh mốc được ước lượng bằng RANSAC trên toàn bộ điểm mốc.
 - Trên ảnh khuôn mặt thật đã xoay ±10–15°, phóng 0,8–1,25 lần, dịch tới 40 px: cả chuỗi phát hiện điểm mốc + căn chỉnh cho sai số 0,13–1,04 px, tức **0,2–0,6% khoảng cách hai mắt** ([ket-qua/kg6_alignment.md](ket-qua/kg6_alignment.md)).
+- Trên 117 ảnh val ACNE04 (nhiều ảnh cận mặt, chụp nghiêng) sai số lớn hơn: trung vị 1,6% khoảng cách hai mắt, phân vị 95% là 6,1%; 30 / 588 ca (5%) lệch quá ngưỡng ghép cặp và 16 ảnh không thấy khuôn mặt ([ket-qua/kg6_acne04_val.md](ket-qua/kg6_acne04_val.md)). Vì vậy cần nhắc người dùng chụp đủ khuôn mặt.
 
 Năm vùng (trán, má trái, má phải, mũi, cằm) được xác định trong hệ toạ độ gắn với khuôn mặt:
 - Gốc ở giữa hai khoé mắt ngoài, đơn vị là khoảng cách hai mắt.
@@ -158,7 +162,7 @@ Năm vùng (trán, má trái, má phải, mũi, cằm) được xác định tro
 | Không đáp ứng | Không thuộc hai trường hợp trên, người dùng đang điều trị và đã ≥ 8 tuần |
 | Ổn định | Các trường hợp còn lại |
 
-- Ngưỡng 8 tuần dựa trên thực hành chung: đánh giá đáp ứng điều trị mụn sau 6–8 tuần [cần trích nguồn].
+- Ngưỡng 8 tuần: theo Viện Da liễu Hoa Kỳ (AAD, [Acne: Diagnosis and treatment](https://www.aad.org/public/diseases/acne/derm-treat/treat), truy cập 22/12/2026), cần ít nhất 6–8 tuần điều trị mới bắt đầu thấy ít mụn hơn. Từ đó nhóm chọn không kết luận "không đáp ứng" trước 8 tuần. Nguồn không nêu 8 tuần là mốc điều trị thất bại, và lựa chọn này chưa được kiểm chứng lâm sàng.
 - Ngưỡng tối thiểu 2 điểm tránh việc 2 → 1 nốt bị tính là "giảm 50%".
 
 ### 3.5. Đánh giá trên box thật ACNE04-v2 (KG7)
@@ -184,25 +188,27 @@ Ghép cặp và căn chỉnh hoạt động đúng. Sai số chủ yếu đến 
 
 ### 3.6. Ghép với M1 thật (TH12 của Thọ)
 
-Thọ đã chạy `/tracking/compare` với `lesions` do M1 sinh ra trên 292 ảnh test ACNE04, mỗi ảnh "chụp lại" hai kiểu: sáng hơn 10% và nhỏ hơn 10%. Da không đổi nên mọi kết luận "xấu đi" đều là báo nhầm ([revisit_eval.json](../tho/ket-qua/revisit_eval.json)):
+Thọ đã chạy `/tracking/compare` với `lesions` do M1 sinh ra trên 292 ảnh test ACNE04, mỗi ảnh "chụp lại" hai kiểu: sáng hơn 10% và nhỏ hơn 10%. Da không đổi nên mọi kết luận "xấu đi" đều là báo nhầm. Số đo với bản đã sửa ([revisit_after_fix.json](../tho/ket-qua/revisit_after_fix.json)):
 
 | Lần chụp hai | Căn chỉnh được | Báo nhầm "xấu đi" | Tổn thương còn giữ |
 |---|---|---|---|
 | Sáng hơn 10% | 247 / 292 | 20 (6,8%) | 5.162 / 5.555 |
-| Nhỏ hơn 10% | 247 / 292 | 45 (15,4%) | 3.823 / 5.555 |
+| Nhỏ hơn 10% | 247 / 292 | 39 (13,4%) | 4.541 / 5.555 |
+
+Trước khi sửa, nhóm "nhỏ hơn 10%" có 45 lượt báo nhầm (15,4%) và giữ được 3.823 / 5.555 tổn thương.
 
 - Khi không thấy khuôn mặt, bản cũ so thẳng toạ độ pixel nên ảnh khác kích thước gần như không ghép được. Đã sửa: quy đổi box về cỡ ảnh mốc. Trên 17 ảnh val không căn chỉnh được, số tổn thương giữ được tăng từ 80 lên 309 / 369 (số đo của Thọ).
 - Luật "1 nốt / nang mới là xấu đi" rất nhạy với lỗi phân loại nốt của M1. Phía Thọ đã đặt ngưỡng xác suất nốt 0,7. Các phương án như đòi ≥ 2 nốt mới hoặc ngưỡng cao hơn cần cả nhóm chốt, vì nới luật cũng có thể bỏ sót ca nặng.
 
 ## 4. Bộ test ảnh điện thoại thật và đánh giá cả hệ thống (KG5, KG8, KG10)
 
-Đã có đủ công cụ trong `realset/` và phiếu đồng ý ([phieu-dong-y.md](phieu-dong-y.md)): ẩn danh ảnh (xoá EXIF, đổi tên), kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận hai người gán (kappa, QWK, MAE) và đánh giá M1 / M2 / M3 trên ảnh thật. Đã ghép trọng số M1 / M2 của Thọ và diễn tập đủ chuỗi `vision.predict_folder` → `realset.evaluate score`. Mốc so sánh dùng cùng cách tính: M1 MAE số đếm 9,29 (không gồm đốm thâm), M2 QWK 0,863, độ phủ M2 0,914 ([kg8_reference.json](../tho/ket-qua/kg8_reference.json)); M3 macro-F1 0,795, độ phủ 0,905. **Chưa thu ảnh** vì cần người tham gia thật.
+Đã có đủ công cụ trong `realset/` và phiếu đồng ý ([phieu-dong-y.md](phieu-dong-y.md)): ẩn danh ảnh (xoá EXIF, đổi tên), kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận hai người gán (kappa, QWK, MAE) và đánh giá M1 / M2 / M3 trên ảnh thật. Đã ghép trọng số M1 / M2 của Thọ và diễn tập đủ chuỗi `vision.predict_folder` → `realset.evaluate score`. Mốc so sánh dùng cùng cách tính: M1 MAE số đếm 9,29 (không gồm đốm thâm), M2 QWK 0,863, độ phủ M2 0,914 ([kg8_reference.json](../tho/ket-qua/kg8_reference.json)); M3 macro-F1 0,795, độ phủ 0,905. Cho KG10, `realset.track_visits` so mỗi lần chụp với lần đầu của chính người đó và tính tỉ lệ báo nhầm trên các cặp chụp cùng ngày. **Chưa thu ảnh** vì cần người tham gia thật.
 
 ## 5. Giới hạn
 
 - Không có ảnh công khai cho mụn nấm và mụn do corticoid; 3 lớp mụn kê, mụn thịt, viêm nang lông chỉ còn ~50 ảnh sau khi lọc vùng mặt.
 - **Không có lớp "da bình thường":** ảnh mặt không có mụn vẫn bị xếp vào một trong 7 lớp. Thử trên một ảnh chân dung không có mụn, mô hình trả "mụn cóc" với xác suất 0,83. Backend nên chỉ gọi M3 khi M1 phát hiện có tổn thương.
-- Lọc vùng mặt bằng CLIP zero-shot chưa hoàn hảo: vẫn còn vài ảnh vai / ngón tay. Bảng quyết định từng ảnh ở `data/m3/body_filter.csv` để nhóm rà lại.
+- Lọc vùng mặt bằng CLIP zero-shot chưa hoàn hảo: vẫn còn ảnh vai, ngón tay, gáy và vùng sinh dục ngoài (mục 1.3). Bảng quyết định từng ảnh ở `data/m3/body_filter.csv` để nhóm rà lại.
 - DermNet có watermark "© Dermnet.com" và lớp mụn cóc gần như chỉ đến từ DermNet, nên mô hình có thể dựa một phần vào watermark. Kết quả theo nguồn ảnh (mục 2.4) cần được đọc kèm điều này.
 - Ảnh điện thoại (SCIN) cho kết quả thấp hơn nhiều so với ảnh lâm sàng; người Việt chủ yếu tông da III–IV nhưng dữ liệu thiên về I–II.
 - Không có bộ dữ liệu công khai về chuỗi ảnh mụn theo thời gian; luật 4 trạng thái chưa được kiểm chứng lâm sàng.

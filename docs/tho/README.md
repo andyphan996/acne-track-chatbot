@@ -55,5 +55,5 @@ Ví dụ minh họa với đủ trọng số, tọa độ tính theo pixel.
 `counts_by_type` và `counts_by_region` chỉ đếm `lesions`, không gồm `dark_spots` (đốm thâm sau mụn). Ảnh hỏng hoặc cạnh ngắn dưới 64 px
 thì `predict` ném `ValueError`: backend nên trả HTTP 400 kèm nội dung lỗi.
 
-**Cho Khang (KG8):** `python -m realset.evaluate score --reference-m12 docs/tho/ket-qua/m12_test_metrics.json`. Lưu ý `count_mae` ở đó tính trên
-mọi tổn thương M1 (gồm đốm thâm), còn `counts_by_type` của `predict` đã bỏ đốm thâm.
+**Cho Khang (KG8):** `python -m realset.evaluate score --reference-m12 docs/tho/ket-qua/kg8_reference.json` (đã là mặc định).
+Không dùng `m12_test_metrics.json`: `count_mae` ở đó gồm cả đốm thâm, còn KG8 cộng `counts_by_type` nên không gồm.

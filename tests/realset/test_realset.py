@@ -3,6 +3,7 @@
 import csv
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from realset.agreement import agreement
@@ -95,3 +96,42 @@ def test_score_and_drop_table():
     assert res["m2"]["set_coverage"] == 1.0
     table = drop_table(res, {"macro_f1": 0.8, "accuracy": 0.85, "conformal": {"coverage": 0.9}}, {"count_mae": 2.0, "qwk": 0.8})
     assert "M3 macro-F1" in table and "M1 MAE" in table
+
+
+def _consent(path, rows, head="participant_id,full_name,signed_date,raw_prefix\n"):
+    path.write_text(head + rows, encoding="utf-8")
+    return path
+
+
+def test_rerun_keeps_old_ids_when_new_photos_sort_first(tmp_path):
+    raw, out, mapping = tmp_path / "raw", tmp_path / "images", tmp_path / "private" / "mapping.csv"
+    raw.mkdir()
+    consent = _consent(tmp_path / "consent.csv", "12,A,2026-12-28,P012\n")
+    for name in ("P012_2.jpg", "P012_3.jpg"):
+        _photo_with_exif(raw / name)
+    first = {x["raw_name"]: x["image_id"] for x in run(raw, consent, out, mapping)[0]}
+    # buổi sau: P012_10 xếp trước P012_2; thư mục theo ngày có file trùng tên
+    (raw / "04-01").mkdir()
+    for p in (raw / "P012_10.jpg", raw / "04-01" / "P012_2.jpg"):
+        _photo_with_exif(p)
+    second = {x["raw_name"]: x["image_id"] for x in run(raw, consent, out, mapping)[0]}
+    assert first == {"P012_2.jpg": "RS012_1", "P012_3.jpg": "RS012_2"}
+    assert first.items() <= second.items()
+    assert sorted(second.values()) == ["RS012_1", "RS012_2", "RS012_3", "RS012_4"]
+    assert check(out, consent, mapping, None) == []
+
+
+def test_unsigned_photos_never_attach_to_someone_else(tmp_path):
+    raw, out, mapping = tmp_path / "raw", tmp_path / "images", tmp_path / "mapping.csv"
+    raw.mkdir()
+    for name in ("IMG_203.jpg", "IMG_2031.jpg"):
+        _photo_with_exif(raw / name)
+    # đã ký nhưng quên ghi raw_prefix: phải dừng, không được nhận mọi ảnh
+    with pytest.raises(ValueError, match="dòng 2"):
+        run(raw, _consent(tmp_path / "a.csv", "1,A,2026-12-28,\n2,B,2026-12-28,IMG_2031\n"), out, mapping)
+    assert not out.exists()
+    # tiền tố lồng nhau: lấy tiền tố dài nhất, không phụ thuộc thứ tự dòng (file Excel: BOM và ';')
+    consent = _consent(tmp_path / "b.csv", "1;A;2026-12-28;IMG_203\n2;B;2026-12-28;IMG_2031\n",
+                       "\ufeffparticipant_id;full_name;signed_date;raw_prefix\n")
+    m, orphans = run(raw, consent, out, mapping)
+    assert {x["raw_name"]: x["participant_id"] for x in m} == {"IMG_203.jpg": 1, "IMG_2031.jpg": 2} and not orphans

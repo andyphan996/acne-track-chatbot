@@ -1,6 +1,6 @@
 # Ghi chú tích hợp (TH12)
 
-Kết quả ghép `VisionService` (M1, M2), `M3Service` và `/tracking/compare` bằng code thật, ngày 21/12/2026.
+Kết quả ghép `VisionService` (M1, M2), `M3Service` và `/tracking/compare` bằng code thật, ngày 21/12/2026, đo lại 22/12/2026.
 Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa/dialogue` (`f2dabf0`, PR 1, chưa merge). Backend chưa có code nên chưa thử.
 
 ## Đã chạy được
@@ -15,8 +15,8 @@ Test: `tests/test_vision_integration.py`. Hội thoại thử trên nhánh `khoa
 
 ```bash
 python -m vision.predict_folder        # data/realset/images -> data/realset/predictions.jsonl
-python -m realset.evaluate score --reference-m3 docs/khang/ket-qua/metrics_dinov2-base.json \
-    --reference-m12 docs/tho/ket-qua/kg8_reference.json
+python -m realset.evaluate score       # mốc mặc định đã trỏ đúng file
+python -m realset.track_visits         # KG10: so các lần chụp của cùng một người
 ```
 
 Cần gói trọng số của Thọ trong `models/` và `m3.onnx` (`python -m vision.m3.export_onnx`). Trên CPU mất khoảng 2 giây mỗi ảnh.
@@ -26,34 +26,19 @@ Cần gói trọng số của Thọ trong `models/` và `m3.onnx` (`python -m vi
   nên MAE mốc là **9,29**. Số 8,05 của TH10 có gồm đốm thâm; so với số đó thì M1 sẽ bị tính là kém đi dù không phải.
 - MAE còn phụ thuộc số mụn mỗi ảnh. Ảnh điện thoại ít mụn hơn sẽ có MAE nhỏ hơn mà không có nghĩa là M1 tốt hơn; nên ghi kèm số tổn thương trung bình.
 - **M3 trên ACNE04:** 222/292 ảnh (76%) có lớp cao nhất là mụn trứng cá, 62 ảnh ra "khác"; tập conformal chứa mụn trứng cá ở 91,4% ảnh.
-- `.gitignore` chưa chặn `data/realset/predictions.jsonl` và `data/realset/labels*.csv`. Đây là dữ liệu về da của người tham gia, nên thêm vào
-  trước khi thu ảnh.
 
-## Cho Khang: `tracking/compare.py` khi không thấy khuôn mặt
+## Module theo dõi sau khi Khang sửa
 
-Khi MediaPipe không thấy mặt, nhánh "giả định hai ảnh chụp cùng góc" so thẳng toạ độ pixel. Nếu hai ảnh khác kích thước thì gần như không
-ghép được. Thử trên 117 ảnh val, lần chụp hai là chính ảnh đó thu nhỏ còn 90%
-([tracking_scale_check.json](ket-qua/tracking_scale_check.json)):
+Khi MediaPipe không thấy mặt, bản cũ so thẳng toạ độ pixel nên ảnh khác kích thước gần như không ghép được. Khang đã sửa ở `e18e4e3`.
+Đo lại bằng hai lần chụp giả lập của cùng một khuôn mặt, 292 ảnh test ([revisit_after_fix.json](ket-qua/revisit_after_fix.json)):
 
-| 17 ảnh không căn chỉnh được | Tổn thương còn giữ |
-|---|---|
-| Hiện tại | 80 / 369 |
-| Nếu quy đổi hộp về kích thước ảnh mốc | 309 / 369 |
+| Ảnh lần hai nhỏ hơn 10% | Trước | Sau |
+|---|---|---|
+| Tổn thương còn giữ | 3.823 / 5.555 | 4.541 / 5.555 |
+| Báo nhầm "xấu đi" | 45 / 292 | 39 / 292 |
 
-Đề xuất ở nhánh `else` (khi có cả hai ảnh), thay cho `new_b_aligned = new_b`:
-
-```python
-sx = base_image.shape[1] / new_image.shape[1]
-sy = base_image.shape[0] / new_image.shape[0]
-new_b_aligned = new_b * np.array([sx, sy, sx, sy])
-```
-
-Hai điểm nên xem thêm:
-
-- 5 trên 100 ảnh căn chỉnh được vẫn giữ dưới một nửa số tổn thương, có thể do điểm mốc sai trên ảnh cận mặt.
-- Luật "1 nốt/nang mới là xấu đi" rất nhạy với lỗi phân loại. Phía Thọ đã đặt ngưỡng 0,7, nhưng chạy qua `/tracking/compare` thật,
-  65/584 lượt (11,1%) trên test vẫn báo "xấu đi" sai: 20/292 khi ảnh sáng hơn 10%, 45/292 khi ảnh nhỏ hơn 10%
-  ([revisit_eval.json](ket-qua/revisit_eval.json)). Sửa phần quy đổi cỡ ảnh ở trên sẽ giúp nhóm ảnh không thấy mặt. Có thể đòi `type_score` cao hơn hoặc ít nhất 2 nốt mới; cần cả nhóm chốt.
+Còn lại, cần cả nhóm chốt: luật "1 nốt/nang mới là xấu đi" rất nhạy với lỗi phân loại. Tính cả nhóm ảnh sáng hơn 10%, vẫn có 59/584 lượt (10,1%)
+báo nhầm. Có thể đòi `type_score` cao hơn hoặc ít nhất 2 nốt mới, nhưng nới luật cũng có thể bỏ sót ca nặng.
 
 ## Cho Phúc
 

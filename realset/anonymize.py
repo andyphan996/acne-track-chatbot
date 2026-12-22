@@ -11,6 +11,8 @@
     data/realset/images/RS001_1.jpg ...      ảnh sạch, đã xoay đúng chiều, không còn EXIF
     data/realset/private/mapping.csv         tên gốc -> mã ảnh (KHÔNG commit)
 Ảnh không khớp người nào có phiếu đồng ý sẽ bị BỎ QUA và liệt kê ra.
+Chạy lại sau mỗi buổi chụp: ảnh đã có trong mapping.csv giữ nguyên mã, ảnh mới nhận số tiếp theo, nên
+labels.csv và visits.csv đã điền không bị trỏ nhầm sang ảnh khác. Đừng đổi tên hay dời ảnh cũ trong raw/.
 """
 
 from __future__ import annotations
@@ -21,6 +23,8 @@ import sys
 from pathlib import Path
 
 from PIL import Image, ImageOps
+
+from realset.tables import read_table
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "realset"
@@ -43,23 +47,44 @@ def has_metadata(path: Path) -> bool:
         return bool(im.getexif()) or any(k in im.info for k in ("exif", "xmp", "XML:com.adobe.xmp"))
 
 
+def _people(consent_csv: Path) -> list[tuple[str, int]]:
+    """[(raw_prefix, participant_id)] của người đã ký, tiền tố dài đứng trước (IMG_2031 trước IMG_203)."""
+    signed = [(n, r) for n, r in read_table(consent_csv, ["participant_id", "signed_date", "raw_prefix"]) if r["signed_date"]]
+    empty = [str(n) for n, r in signed if not r["raw_prefix"]]
+    if empty:  # chuỗi rỗng khớp mọi tên file, kể cả ảnh của người chưa ký
+        raise ValueError(f"{consent_csv.name} dòng {', '.join(empty)}: đã ký nhưng chưa ghi raw_prefix")
+    owners: dict[str, int] = {}
+    for n, r in signed:
+        pid = int(r["participant_id"])
+        if owners.setdefault(r["raw_prefix"], pid) != pid:
+            raise ValueError(f"{consent_csv.name} dòng {n}: raw_prefix {r['raw_prefix']!r} đã thuộc về người khác")
+    return sorted(owners.items(), key=lambda x: -len(x[0]))
+
+
 def run(raw: Path, consent_csv: Path, out_dir: Path, mapping_csv: Path) -> tuple[list[dict], list[str]]:
-    with consent_csv.open(encoding="utf-8") as f:
-        people = [r for r in csv.DictReader(f) if r.get("signed_date", "").strip()]
-    files = sorted(p for p in raw.rglob("*") if p.suffix.lower() in EXTS)
-    mapping, orphans = [], []
-    counters: dict[int, int] = {}
-    for p in files:
-        owner = next((r for r in people if p.stem.startswith(r["raw_prefix"].strip())), None)
-        if owner is None:
-            orphans.append(p.name)
+    people = _people(consent_csv)
+    mapping: list[dict] = []
+    if mapping_csv.exists():
+        mapping = [{**r, "participant_id": int(r["participant_id"])}
+                   for _, r in read_table(mapping_csv, ["image_id", "participant_id", "raw_name"])]
+    known = {(m["participant_id"], m["raw_name"]): m["image_id"] for m in mapping}
+    last: dict[int, int] = {}
+    for m in mapping:
+        last[m["participant_id"]] = max(last.get(m["participant_id"], 0), int(m["image_id"].rsplit("_", 1)[1]))
+
+    orphans = []
+    for p in sorted(p for p in raw.rglob("*") if p.suffix.lower() in EXTS):
+        name = p.relative_to(raw).as_posix()  # kèm thư mục con: hai buổi có thể trùng tên file
+        pid = next((pid for prefix, pid in people if p.stem.startswith(prefix)), None)
+        if pid is None:
+            orphans.append(name)
             continue
-        pid = int(owner["participant_id"])
-        counters[pid] = counters.get(pid, 0) + 1
-        image_id = f"RS{pid:03d}_{counters[pid]}"
-        dst = out_dir / f"{image_id}.jpg"
-        clean_copy(p, dst)
-        mapping.append({"image_id": image_id, "participant_id": pid, "raw_name": p.name})
+        image_id = known.get((pid, name))
+        if image_id is None:
+            last[pid] = last.get(pid, 0) + 1
+            image_id = f"RS{pid:03d}_{last[pid]}"
+            mapping.append({"image_id": image_id, "participant_id": pid, "raw_name": name})
+        clean_copy(p, out_dir / f"{image_id}.jpg")
     mapping_csv.parent.mkdir(parents=True, exist_ok=True)
     with mapping_csv.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, ["image_id", "participant_id", "raw_name"])
@@ -75,7 +100,10 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=DATA / "images")
     ap.add_argument("--mapping", type=Path, default=DATA / "private" / "mapping.csv")
     args = ap.parse_args(argv)
-    mapping, orphans = run(args.raw, args.consent, args.out, args.mapping)
+    try:
+        mapping, orphans = run(args.raw, args.consent, args.out, args.mapping)
+    except ValueError as e:
+        raise SystemExit(f"LỖI: {e}") from None
     print(f"Đã ẩn danh {len(mapping)} ảnh -> {args.out}")
     if orphans:
         print(f"BỎ QUA {len(orphans)} ảnh không có phiếu đồng ý: {orphans[:10]}")

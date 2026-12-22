@@ -1,0 +1,97 @@
+{
+  "note": "Thử ngưỡng RANSAC của tracking.alignment trên ACNE04 VAL. alignment: 484 ca biến đổi đã biết, sai số theo khoảng cách hai mắt (IOD). tracking_compare: 200 lượt chụp lại căn chỉnh được, da không đổi. Kết luận: giữ 3 px.",
+  "results": {
+    "3px (đang dùng)": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0178,
+        "p95": 0.0689,
+        "over_0.06": 34
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 29,
+        "base": 3952,
+        "persisted": 3171
+      }
+    },
+    "0.01 IOD": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0176,
+        "p95": 0.065,
+        "over_0.06": 32
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 29,
+        "base": 3952,
+        "persisted": 3171
+      }
+    },
+    "0.02 IOD": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0159,
+        "p95": 0.0669,
+        "over_0.06": 32
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 28,
+        "base": 3952,
+        "persisted": 3163
+      }
+    },
+    "0.03 IOD": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0155,
+        "p95": 0.0599,
+        "over_0.06": 24
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 28,
+        "base": 3952,
+        "persisted": 3178
+      }
+    },
+    "0.05 IOD": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0155,
+        "p95": 0.0602,
+        "over_0.06": 25
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 28,
+        "base": 3952,
+        "persisted": 3200
+      }
+    },
+    "0.08 IOD": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.016,
+        "p95": 0.0606,
+        "over_0.06": 25
+      },
+      "tracking_compare": {
+        "revisits": 200,
+        "false_worse": 28,
+        "base": 3952,
+        "persisted": 3191
+      }
+    },
+    "LMEDS": {
+      "alignment": {
+        "cases": 484,
+        "median": 0.0156,
+        "p95": 0.0631,
+        "over_0.06": 27
+      }
+    }
+  }
+}
