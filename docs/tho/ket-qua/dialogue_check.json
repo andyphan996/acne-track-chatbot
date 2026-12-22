@@ -1,0 +1,19 @@
+{
+  "note": "117 ảnh val ACNE04 qua VisionService + M3Service rồi /dialogue/step, nhánh khoa/dialogue f2dabf0, câu trả lời giả lập cố định",
+  "reached_final_answer": 117,
+  "red_flag_in_run": 0,
+  "images_with_predicted_nodule": {
+    "nhe": "8/41",
+    "trung_binh": "17/51",
+    "nang": "5/15",
+    "rat_nang": "9/10"
+  },
+  "hf_labelled_images": {
+    "images": 63,
+    "with_true_nodule": 5,
+    "missed": 1,
+    "without_true_nodule": 58,
+    "false_nodule": 17
+  },
+  "rule_check": "counts nodule>=1 và facts dau=co -> red_flag not_sung_dau, done=true"
+}

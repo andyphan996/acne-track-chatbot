@@ -1,0 +1,497 @@
+cluster,path,label,conflict
+1524,/kaggle/input/dermnet/test/Acne and Rosacea Photos/07PerioralDermEye.jpg,khac,0
+1524,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07PerioralDermEye.jpg,khac,0
+1524,/kaggle/input/fitzpatrick17k-original/finalfitz17k/8342432d90da1c3012d4797c6f6280d5.jpg,khac,0
+225,/kaggle/input/dermnet/test/Acne and Rosacea Photos/07Rhinophyma1.jpg,rosacea,0
+225,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07Rhinophyma1.jpg,rosacea,0
+229,/kaggle/input/dermnet/test/Acne and Rosacea Photos/07RosaceaFulFAce.jpg,rosacea,0
+229,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07RosaceaFulFAce.jpg,rosacea,0
+234,/kaggle/input/dermnet/test/Acne and Rosacea Photos/07RosaceaMilia0120.jpg,rosacea,0
+234,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07RosaceaMilia0120.jpg,rosacea,0
+236,/kaggle/input/dermnet/test/Acne and Rosacea Photos/07SteroidPerioral.jpg,khac,0
+236,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07SteroidPerioral.jpg,khac,0
+955,/kaggle/input/dermnet/test/Acne and Rosacea Photos/08PerioralDerm1.jpg,khac,0
+955,/kaggle/input/dermnet/train/Acne and Rosacea Photos/08PerioralDerm1.jpg,khac,0
+955,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-43.jpg,khac,0
+955,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-47.jpg,khac,0
+955,/kaggle/input/fitzpatrick17k-original/finalfitz17k/1a6ba4fa993a51643d50d156940b4f9a.jpg,khac,0
+399,/kaggle/input/dermnet/test/Acne and Rosacea Photos/ComedonesEars-1.jpg,mun_trung_ca,0
+399,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-7.jpg,mun_trung_ca,0
+399,/kaggle/input/dermnet/train/Acne and Rosacea Photos/ComedonesEars-1.jpg,mun_trung_ca,0
+399,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-7.jpg,mun_trung_ca,0
+348,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-003.jpg,mun_trung_ca,0
+348,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-14.jpg,mun_trung_ca,0
+348,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-003.jpg,mun_trung_ca,0
+348,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-14.jpg,mun_trung_ca,0
+1590,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-1.jpg,mun_trung_ca,0
+1590,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-1.jpg,mun_trung_ca,0
+1590,/kaggle/input/fitzpatrick17k-original/finalfitz17k/8cc4868913a30a4143c7b7836e0aa7da.jpg,mun_trung_ca,0
+889,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-13.jpg,mun_trung_ca,0
+889,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-13.jpg,mun_trung_ca,0
+889,/kaggle/input/fitzpatrick17k-original/finalfitz17k/0d1eb56fcd67699b9d277c7c0b3f8a1d.jpg,mun_trung_ca,0
+1547,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-15.jpg,mun_trung_ca,0
+1547,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-15.jpg,mun_trung_ca,0
+1547,/kaggle/input/fitzpatrick17k-original/finalfitz17k/862d0d4096cacb124d4e0df53c32b0e0.jpg,mun_trung_ca,0
+254,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-16.jpg,mun_trung_ca,0
+254,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-16.jpg,mun_trung_ca,0
+258,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-2.jpg,mun_trung_ca,0
+258,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-2.jpg,mun_trung_ca,0
+260,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-22.jpg,mun_trung_ca,0
+260,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-22.jpg,mun_trung_ca,0
+262,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-24.jpg,mun_trung_ca,0
+262,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-24.jpg,mun_trung_ca,0
+263,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-25.jpg,mun_trung_ca,0
+263,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-25.jpg,mun_trung_ca,0
+264,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-26.jpg,mun_trung_ca,0
+264,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-26.jpg,mun_trung_ca,0
+265,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-28.jpg,mun_trung_ca,0
+265,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-28.jpg,mun_trung_ca,0
+266,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-29.jpg,mun_trung_ca,0
+266,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-29.jpg,mun_trung_ca,0
+267,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-3.jpg,mun_trung_ca,0
+267,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-3.jpg,mun_trung_ca,0
+268,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-31.jpg,mun_trung_ca,0
+268,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-31.jpg,mun_trung_ca,0
+272,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-closed-comedo-36.jpg,mun_trung_ca,0
+272,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-36.jpg,mun_trung_ca,0
+286,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-126.jpg,mun_trung_ca,0
+286,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-126.jpg,mun_trung_ca,0
+287,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-128.jpg,mun_trung_ca,0
+287,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-128.jpg,mun_trung_ca,0
+292,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-141.jpg,mun_trung_ca,0
+292,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-141.jpg,mun_trung_ca,0
+296,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-19.jpg,mun_trung_ca,0
+296,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-19.jpg,mun_trung_ca,0
+303,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-3.jpg,mun_trung_ca,0
+303,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-3.jpg,mun_trung_ca,0
+304,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-30.jpg,mun_trung_ca,0
+304,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-30.jpg,mun_trung_ca,0
+311,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-44.jpg,mun_trung_ca,0
+311,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-44.jpg,mun_trung_ca,0
+312,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-45.jpg,mun_trung_ca,0
+312,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-45.jpg,mun_trung_ca,0
+316,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-cystic-92.jpg,mun_trung_ca,0
+316,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-92.jpg,mun_trung_ca,0
+321,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-excoriated-12.jpg,mun_trung_ca,0
+321,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-12.jpg,mun_trung_ca,0
+323,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-excoriated-14.jpg,mun_trung_ca,0
+323,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-14.jpg,mun_trung_ca,0
+326,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-excoriated-2.jpg,mun_trung_ca,0
+326,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-1.jpg,mun_trung_ca,0
+326,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-2.jpg,mun_trung_ca,0
+339,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-excoriated-8.jpg,mun_trung_ca,0
+339,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-excoriated-8.jpg,mun_trung_ca,0
+341,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-histology-4.jpg,mun_trung_ca,0
+341,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-histology-4.jpg,mun_trung_ca,0
+346,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-1.jpg,mun_trung_ca,0
+346,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-1.jpg,mun_trung_ca,0
+347,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-10.jpg,mun_trung_ca,0
+347,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-10.jpg,mun_trung_ca,0
+349,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-15.jpg,mun_trung_ca,0
+349,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-15.jpg,mun_trung_ca,0
+350,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-17.jpg,mun_trung_ca,0
+350,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-17.jpg,mun_trung_ca,0
+351,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-18.jpg,mun_trung_ca,0
+351,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-18.jpg,mun_trung_ca,0
+358,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-24.jpg,mun_trung_ca,0
+358,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-24.jpg,mun_trung_ca,0
+360,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-26.jpg,mun_trung_ca,0
+360,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-26.jpg,mun_trung_ca,0
+394,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-27.jpg,mun_trung_ca,0
+394,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-65.jpg,mun_trung_ca,0
+364,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-31.jpg,mun_trung_ca,0
+364,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-31.jpg,mun_trung_ca,0
+366,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-33.jpg,mun_trung_ca,0
+366,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-33.jpg,mun_trung_ca,0
+369,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-37.jpg,mun_trung_ca,0
+369,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-37.jpg,mun_trung_ca,0
+378,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-48.jpg,mun_trung_ca,0
+378,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-48.jpg,mun_trung_ca,0
+386,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-57.jpg,mun_trung_ca,0
+386,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-57.jpg,mun_trung_ca,0
+390,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-61.jpg,mun_trung_ca,0
+390,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-61.jpg,mun_trung_ca,0
+391,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-62.jpg,mun_trung_ca,0
+391,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-62.jpg,mun_trung_ca,0
+392,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-63.jpg,mun_trung_ca,0
+392,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-63.jpg,mun_trung_ca,0
+396,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-67.jpg,mun_trung_ca,0
+396,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-67.jpg,mun_trung_ca,0
+398,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-69.jpg,mun_trung_ca,0
+398,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-69.jpg,mun_trung_ca,0
+402,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-open-comedo-72.jpg,mun_trung_ca,0
+402,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-72.jpg,mun_trung_ca,0
+408,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-15.jpg,mun_trung_ca,0
+408,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-15.jpg,mun_trung_ca,0
+410,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-17.jpg,mun_trung_ca,0
+410,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-17.jpg,mun_trung_ca,0
+412,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-21.jpg,mun_trung_ca,0
+412,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-21.jpg,mun_trung_ca,0
+416,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-26.jpg,mun_trung_ca,0
+416,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-26.jpg,mun_trung_ca,0
+425,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-34.jpg,mun_trung_ca,0
+425,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-34.jpg,mun_trung_ca,0
+427,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-37.jpg,mun_trung_ca,0
+427,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-37.jpg,mun_trung_ca,0
+428,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-38.jpg,mun_trung_ca,0
+428,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-38.jpg,mun_trung_ca,0
+431,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-41.jpg,mun_trung_ca,0
+431,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-41.jpg,mun_trung_ca,0
+441,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-51.jpg,mun_trung_ca,0
+441,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-51.jpg,mun_trung_ca,0
+445,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-59.jpg,mun_trung_ca,0
+445,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-59.jpg,mun_trung_ca,0
+449,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-66.jpg,mun_trung_ca,0
+449,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-66.jpg,mun_trung_ca,0
+450,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-67.jpg,mun_trung_ca,0
+450,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-67.jpg,mun_trung_ca,0
+452,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-7.jpg,mun_trung_ca,0
+452,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-20.jpg,mun_trung_ca,0
+452,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-7.jpg,mun_trung_ca,0
+457,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-pustular-8.jpg,mun_trung_ca,0
+457,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-8.jpg,mun_trung_ca,0
+1069,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-scar-2.jpg,mun_trung_ca,0
+1069,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-2.jpg,mun_trung_ca,0
+1069,/kaggle/input/fitzpatrick17k-original/finalfitz17k/307feb1c532df42d49fedfc2cebc16fb.jpg,mun_trung_ca,0
+899,/kaggle/input/dermnet/test/Acne and Rosacea Photos/acne-scar-5.jpg,mun_trung_ca,0
+899,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-5.jpg,mun_trung_ca,0
+899,/kaggle/input/fitzpatrick17k-original/finalfitz17k/0f366811cb4f2ed3630448c26d6d4fe5.jpg,mun_trung_ca,0
+468,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-1.jpg,khac,0
+468,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-1.jpg,khac,0
+469,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-10.jpg,khac,0
+469,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-10.jpg,khac,0
+470,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-100.jpg,khac,0
+470,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-100.jpg,khac,0
+471,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-101.jpg,khac,0
+471,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-101.jpg,khac,0
+472,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-102.jpg,khac,0
+472,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-102.jpg,khac,0
+476,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-106.jpg,khac,0
+476,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-106.jpg,khac,0
+479,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-109.jpg,khac,0
+479,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-109.jpg,khac,0
+483,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-114.jpg,khac,0
+483,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-114.jpg,khac,0
+484,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-115.jpg,khac,0
+484,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-115.jpg,khac,0
+486,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-119.jpg,khac,0
+486,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-119.jpg,khac,0
+489,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-121.jpg,khac,0
+489,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-121.jpg,khac,0
+491,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-125.jpg,khac,0
+491,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-125.jpg,khac,0
+494,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-129.jpg,khac,0
+494,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-129.jpg,khac,0
+496,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-130.jpg,khac,0
+496,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-130.jpg,khac,0
+497,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-131.jpg,khac,0
+497,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-131.jpg,khac,0
+500,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-134.jpg,khac,0
+500,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-118.jpg,khac,0
+500,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-134.jpg,khac,0
+506,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-141.jpg,khac,0
+506,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-141.jpg,khac,0
+508,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-16.jpg,khac,0
+508,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-16.jpg,khac,0
+511,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-2.jpg,khac,0
+511,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-2.jpg,khac,0
+514,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-22.jpg,khac,0
+514,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-22.jpg,khac,0
+515,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-23.jpg,khac,0
+515,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-23.jpg,khac,0
+516,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-24.jpg,khac,0
+516,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-24.jpg,khac,0
+518,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-26.jpg,khac,0
+518,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-26.jpg,khac,0
+519,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-27.jpg,khac,0
+519,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-27.jpg,khac,0
+520,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-28.jpg,khac,0
+520,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-28.jpg,khac,0
+523,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-29.jpg,khac,0
+523,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-29.jpg,khac,0
+523,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-30.jpg,khac,0
+525,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-32.jpg,khac,0
+525,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07PerioralDermq.jpg,khac,0
+525,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-32.jpg,khac,0
+527,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-33.jpg,khac,0
+527,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-33.jpg,khac,0
+527,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-34.jpg,khac,0
+991,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-35.jpg,khac,0
+991,/kaggle/input/dermnet/train/Acne and Rosacea Photos/08PerioralDerm0203.jpg,khac,0
+991,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-35.jpg,khac,0
+991,/kaggle/input/fitzpatrick17k-original/finalfitz17k/20ef96d5a646c7a9ac221f2e378978fa.jpg,khac,0
+529,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-36.jpg,khac,0
+529,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-36.jpg,khac,0
+531,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-38.jpg,khac,0
+531,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-38.jpg,khac,0
+537,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-45.jpg,khac,0
+537,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-45.jpg,khac,0
+543,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-50.jpg,khac,0
+543,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-50.jpg,khac,0
+551,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-59.jpg,khac,0
+551,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-59.jpg,khac,0
+553,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-83.jpg,khac,0
+553,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-83.jpg,khac,0
+555,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-85.jpg,khac,0
+555,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-85.jpg,khac,0
+557,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-87.jpg,khac,0
+557,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-87.jpg,khac,0
+558,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-88.jpg,khac,0
+558,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-88.jpg,khac,0
+560,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-9.jpg,khac,0
+560,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-9.jpg,khac,0
+562,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-92.jpg,khac,0
+562,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-92.jpg,khac,0
+569,/kaggle/input/dermnet/test/Acne and Rosacea Photos/perioral-dermatitis-99.jpg,khac,0
+569,/kaggle/input/dermnet/train/Acne and Rosacea Photos/perioral-dermatitis-99.jpg,khac,0
+573,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rhinophyma-4.jpg,rosacea,0
+573,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rhinophyma-4.jpg,rosacea,0
+698,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-103.jpg,rosacea,0
+698,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-103.jpg,rosacea,0
+698,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-59.jpg,rosacea,0
+587,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-104.jpg,rosacea,0
+587,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-117.jpg,rosacea,0
+587,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-117.jpg,rosacea,0
+583,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-111.jpg,rosacea,0
+583,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-111.jpg,rosacea,0
+586,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-116.jpg,rosacea,0
+586,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-116.jpg,rosacea,0
+695,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-118.jpg,rosacea,0
+695,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-118.jpg,rosacea,0
+695,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-56.jpg,rosacea,0
+591,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-14.jpg,rosacea,0
+591,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-14.jpg,rosacea,0
+592,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-15.jpg,rosacea,0
+592,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-15.jpg,rosacea,0
+600,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-27.jpg,rosacea,0
+600,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-27.jpg,rosacea,0
+601,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-29.jpg,rosacea,0
+601,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-29.jpg,rosacea,0
+602,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-3.jpg,rosacea,0
+602,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-3.jpg,rosacea,0
+603,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-30.jpg,rosacea,0
+603,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-30.jpg,rosacea,0
+604,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-31.jpg,rosacea,0
+604,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-31.jpg,rosacea,0
+605,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-32.jpg,rosacea,0
+605,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-32.jpg,rosacea,0
+607,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-34.jpg,rosacea,0
+607,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-34.jpg,rosacea,0
+609,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-36.jpg,rosacea,0
+609,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-36.jpg,rosacea,0
+610,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-4.jpg,rosacea,0
+610,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-4.jpg,rosacea,0
+611,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-41.jpg,rosacea,0
+611,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-41.jpg,rosacea,0
+617,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-50.jpg,rosacea,0
+617,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-50.jpg,rosacea,0
+618,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-53.jpg,rosacea,0
+618,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-53.jpg,rosacea,0
+624,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-67.jpg,rosacea,0
+624,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-67.jpg,rosacea,0
+625,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-68.jpg,rosacea,0
+625,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-68.jpg,rosacea,0
+630,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-74.jpg,rosacea,0
+630,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-74.jpg,rosacea,0
+632,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-79.jpg,rosacea,0
+632,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-79.jpg,rosacea,0
+641,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-9.jpg,rosacea,0
+641,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-9.jpg,rosacea,0
+646,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-99.jpg,rosacea,0
+646,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-99.jpg,rosacea,0
+650,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-10.jpg,rosacea,0
+650,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-10.jpg,rosacea,0
+656,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-16.jpg,rosacea,0
+656,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-16.jpg,rosacea,0
+658,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-18.jpg,rosacea,0
+658,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-18.jpg,rosacea,0
+660,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-2.jpg,rosacea,0
+660,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-2.jpg,rosacea,0
+664,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-24.jpg,rosacea,0
+664,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-24.jpg,rosacea,0
+668,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-29.jpg,rosacea,0
+668,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-29.jpg,rosacea,0
+670,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-30.jpg,rosacea,0
+670,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-30.jpg,rosacea,0
+673,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-33.jpg,rosacea,0
+673,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-33.jpg,rosacea,0
+674,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-34.jpg,rosacea,0
+674,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-34.jpg,rosacea,0
+677,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-37.jpg,rosacea,0
+677,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-37.jpg,rosacea,0
+678,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-38.jpg,rosacea,0
+678,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-38.jpg,rosacea,0
+683,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-44.jpg,rosacea,0
+683,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-44.jpg,rosacea,0
+686,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-48.jpg,rosacea,0
+686,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-48.jpg,rosacea,0
+687,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-49.jpg,rosacea,0
+687,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-49.jpg,rosacea,0
+688,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-5.jpg,rosacea,0
+688,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-5.jpg,rosacea,0
+692,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-53.jpg,rosacea,0
+692,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-53.jpg,rosacea,0
+699,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-6.jpg,rosacea,0
+699,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-6.jpg,rosacea,0
+701,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-61.jpg,rosacea,0
+701,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-61.jpg,rosacea,0
+705,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-65.jpg,rosacea,0
+705,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-65.jpg,rosacea,0
+706,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-nose-7.jpg,rosacea,0
+706,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-7.jpg,rosacea,0
+709,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-steroid-1.jpg,rosacea,0
+709,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-steroid-1.jpg,rosacea,0
+713,/kaggle/input/dermnet/test/Acne and Rosacea Photos/rosacea-steroid-8.jpg,rosacea,0
+713,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07SteroidRosacea43.jpg,rosacea,0
+713,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-steroid-8.jpg,rosacea,0
+209,/kaggle/input/dermnet/test/Warts Molluscum and other Viral Infections/warts-digitate-37.jpg,mun_coc,0
+209,/kaggle/input/dermnet/test/Warts Molluscum and other Viral Infections/warts-digitate-65.jpg,mun_coc,0
+1385,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07PerioralSteroid1.jpg,khac,0
+1385,/kaggle/input/fitzpatrick17k-original/finalfitz17k/6862ef7fde6759aa9344e6e49cf90cf0.jpg,khac,0
+2146,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07RosaceaK02163.jpg,rosacea,0
+2146,/kaggle/input/fitzpatrick17k-original/finalfitz17k/f8d6d3c1161a8991db0cbc8dcf94e281.jpg,rosacea,0
+1863,/kaggle/input/dermnet/train/Acne and Rosacea Photos/07rosacea010206OK.jpg,rosacea,0
+1863,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c260174b38cb992756610edb4afd1367.jpg,rosacea,0
+405,/kaggle/input/dermnet/train/Acne and Rosacea Photos/Comedones-Ears.jpg,mun_trung_ca,0
+405,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-open-comedo-9.jpg,mun_trung_ca,0
+1628,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-Closed-Comedo.jpg,mun_trung_ca,0
+1628,/kaggle/input/fitzpatrick17k-original/finalfitz17k/92d3eaf91e30a606a937f45392cf26e8.jpg,mun_trung_ca,0
+1497,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-12.jpg,mun_trung_ca,0
+1497,/kaggle/input/fitzpatrick17k-original/finalfitz17k/7d0afc8f76c352f1d55559c7f80b24f6.jpg,mun_trung_ca,0
+1867,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-14.jpg,mun_trung_ca,0
+1867,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c2c7aed88ac1e56883b47538586e23e9.jpg,mun_trung_ca,0
+1329,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-closed-comedo-32.jpg,mun_trung_ca,1
+1329,/kaggle/input/fitzpatrick17k-original/finalfitz17k/6060ba22ae7d36d6822ee308648e0e59.jpg,mun_ke,1
+1759,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-106.jpg,mun_trung_ca,0
+1759,/kaggle/input/fitzpatrick17k-original/finalfitz17k/aabd3637bc4f2b810e51aa99e4ea4eb7.jpg,mun_trung_ca,0
+411,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-11.jpg,mun_trung_ca,0
+411,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-18.jpg,mun_trung_ca,0
+291,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-111.jpg,mun_trung_ca,0
+291,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-140.jpg,mun_trung_ca,0
+420,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-cystic-13.jpg,mun_trung_ca,0
+420,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-3.jpg,mun_trung_ca,0
+444,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-31.jpg,mun_trung_ca,0
+444,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-pustular-57.jpg,mun_trung_ca,0
+1668,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-3.jpg,mun_trung_ca,0
+1668,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9a5e60563e3d9b3e82e2d1adae72c5b8.jpg,mun_trung_ca,0
+931,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-4.jpg,mun_trung_ca,0
+931,/kaggle/input/fitzpatrick17k-original/finalfitz17k/161b47d35bcc8a3a6e5f57a88f2a233c.jpg,mun_trung_ca,0
+1675,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-6.jpg,mun_trung_ca,0
+1675,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9b1e230d19a9d1401d955579bda80ed9.jpg,mun_trung_ca,0
+1130,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-7.jpg,mun_trung_ca,0
+1130,/kaggle/input/fitzpatrick17k-original/finalfitz17k/3b44fd82ec761f58af40bb81c73b3b6f.jpg,mun_trung_ca,0
+998,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-8.jpg,mun_trung_ca,0
+998,/kaggle/input/fitzpatrick17k-original/finalfitz17k/221cdcf36bafd8203b9a9c0751e08154.jpg,mun_trung_ca,0
+1702,/kaggle/input/dermnet/train/Acne and Rosacea Photos/acne-scar-9.jpg,mun_trung_ca,0
+1702,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9ed9d719c89699b8d51635b187bfbe8b.jpg,mun_trung_ca,0
+700,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-102.jpg,rosacea,0
+700,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-60.jpg,rosacea,0
+697,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-55.jpg,rosacea,0
+697,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-nose-58.jpg,rosacea,0
+1025,/kaggle/input/dermnet/train/Acne and Rosacea Photos/rosacea-steroid-7.jpg,rosacea,0
+1025,/kaggle/input/fitzpatrick17k-original/finalfitz17k/2897cc77a0b5d3fdd0efa73e97c91707.jpg,rosacea,0
+749,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-common-30.jpg,mun_coc,0
+749,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-12.jpg,mun_coc,0
+750,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-common-32.jpg,mun_coc,0
+750,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-13.jpg,mun_coc,0
+809,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-digitate-21.jpg,mun_coc,0
+809,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-oral-8.jpg,mun_coc,0
+810,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-immunocompromised-11.jpg,mun_coc,0
+810,/kaggle/input/dermnet/train/Warts Molluscum and other Viral Infections/warts-oral-9.jpg,mun_coc,0
+1152,data/m3/raw/fitzpatrick17k/002f4ec0b620339d58ccfa26c4268584.jpg,mun_thit,0
+1152,/kaggle/input/fitzpatrick17k-original/finalfitz17k/3eb9f0847fd33bfac31423d413d0a21e.jpg,mun_thit,0
+1258,data/m3/raw/fitzpatrick17k/01900ccf16f610998790c7f8c6d9cbec.jpg,khac,0
+1258,/kaggle/input/fitzpatrick17k-original/finalfitz17k/51cf65eef5b3076c4365f5924fc06324.jpg,khac,0
+2175,data/m3/raw/fitzpatrick17k/07e200e3436ae82f7d1403d1a1e53857.jpg,khac,0
+2175,/kaggle/input/fitzpatrick17k-original/finalfitz17k/fef793fb8381b6f9b37dd869dc5f3452.jpg,khac,0
+961,data/m3/raw/fitzpatrick17k/0a38a43963c4cceca1dfb8c998d83a71.jpg,viem_nang_long,0
+961,/kaggle/input/fitzpatrick17k-original/finalfitz17k/1b87645638b0efce28daab9e992a527c.jpg,viem_nang_long,0
+1915,data/m3/raw/fitzpatrick17k/0bf6cc45eab476c2cd8e89f246ecb9da.jpg,mun_thit,0
+1915,/kaggle/input/fitzpatrick17k-original/finalfitz17k/cdd644fb1e72f6e461e0415525386ec3.jpg,mun_thit,0
+1608,data/m3/raw/fitzpatrick17k/131dfbb2a0ad9657a9f8d3ee023e6806.jpg,khac,0
+1608,/kaggle/input/fitzpatrick17k-original/finalfitz17k/90066d69c01bdfbe9cf2af1dc3234fc9.jpg,khac,0
+2100,/kaggle/input/fitzpatrick17k-original/finalfitz17k/14cb4dd8985954bfb63e7edc2a488d2f.jpg,mun_thit,0
+2100,data/m3/raw/fitzpatrick17k/f1135101625abee46f1260f3e11bc6c1.jpg,mun_thit,0
+1623,/kaggle/input/fitzpatrick17k-original/finalfitz17k/167605a3a9a064718e72a42530cee8ca.jpg,khac,0
+1623,data/m3/raw/fitzpatrick17k/92549c774f00f71247d8278b8d406909.jpg,khac,0
+1876,/kaggle/input/fitzpatrick17k-original/finalfitz17k/1ac5d3755f3e4e77ee6d100dfc333d6d.jpg,viem_nang_long,0
+1876,data/m3/raw/fitzpatrick17k/59290b4f2af07e1ca832072f6ff7d9d5.jpg,viem_nang_long,0
+1876,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c43a3ac7afc015a3e043517aaf5a6dfb.jpg,viem_nang_long,0
+1901,data/m3/raw/fitzpatrick17k/1dadc6ac2b9b2dcb6a99a50c0bacdd63.jpg,mun_ke,0
+1901,/kaggle/input/fitzpatrick17k-original/finalfitz17k/ca1b3673a70b4178ebfb3dbe13b0b5f7.jpg,mun_ke,0
+1301,data/m3/raw/fitzpatrick17k/1ea3a50525669e266c9f09165c2807f4.jpg,mun_thit,0
+1301,/kaggle/input/fitzpatrick17k-original/finalfitz17k/59f5b0200f06bf4409e1991e2f206e1a.jpg,mun_thit,0
+1530,/kaggle/input/fitzpatrick17k-original/finalfitz17k/2008a85a2121df3abe29b29bb94ba470.jpg,khac,0
+1530,data/m3/raw/fitzpatrick17k/84849da0a2698f554aae6695998728c0.jpg,khac,0
+1365,data/m3/raw/fitzpatrick17k/22ecdf81668c637355d9020d35e2ae0b.jpg,mun_trung_ca,0
+1365,/kaggle/input/fitzpatrick17k-original/finalfitz17k/64637b40830089f8776bbf5cc2ac2251.jpg,mun_trung_ca,0
+1920,/kaggle/input/fitzpatrick17k-original/finalfitz17k/23bf572f1aef711fe363ec15d0149afa.jpg,khac,0
+1920,data/m3/raw/fitzpatrick17k/cefbc2da2fb3d0e31676a1ceb3262ba1.jpg,khac,0
+1803,/kaggle/input/fitzpatrick17k-original/finalfitz17k/2fae9141bf799c9db1fc642d89fb5a25.jpg,khac,0
+1803,/kaggle/input/fitzpatrick17k-original/finalfitz17k/b2b566ffa2ed2b1ab15f1411dabc8a5e.jpg,khac,0
+1613,/kaggle/input/fitzpatrick17k-original/finalfitz17k/30f8d696eeac050fe9a8dcaa097cbf60.jpg,khac,0
+1613,/kaggle/input/fitzpatrick17k-original/finalfitz17k/90660a55baeaf11660bfb0ff2e4505ed.jpg,khac,0
+1909,data/m3/raw/fitzpatrick17k/37804e80bc8a269bd456fa8f67b3a839.jpg,mun_ke,0
+1909,/kaggle/input/fitzpatrick17k-original/finalfitz17k/cc807605c17f141b50ed2c7286381a82.jpg,mun_ke,0
+1592,/kaggle/input/fitzpatrick17k-original/finalfitz17k/386019298bab4cfa170e3df6b06e4b16.jpg,khac,0
+1592,data/m3/raw/fitzpatrick17k/8d545bbdd07d181041f081f2ee2c8746.jpg,khac,0
+2085,data/m3/raw/fitzpatrick17k/388679b45f17268e894a1e092a69904a.jpg,mun_trung_ca,0
+2085,/kaggle/input/fitzpatrick17k-original/finalfitz17k/ee3bd45a4cd01884aa1576f96148333f.jpg,mun_trung_ca,0
+2043,data/m3/raw/fitzpatrick17k/3cad5987e866f996065cce3887d5f309.jpg,mun_thit,0
+2043,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e81aef708edd09ef8c7801f7316931af.jpg,mun_thit,0
+1940,/kaggle/input/fitzpatrick17k-original/finalfitz17k/45a7b77523fed65af3668cc072364407.jpg,viem_nang_long,0
+1940,/kaggle/input/fitzpatrick17k-original/finalfitz17k/d3a460bfa3c7b968e0a9c73bdeb4d479.jpg,viem_nang_long,0
+1252,data/m3/raw/fitzpatrick17k/45d246bbee1268188e942606673d81b2.jpg,viem_nang_long,0
+1252,/kaggle/input/fitzpatrick17k-original/finalfitz17k/513f39489e5c4ff137116a7f063607d4.jpg,viem_nang_long,0
+1841,/kaggle/input/fitzpatrick17k-original/finalfitz17k/45fb53802977dd429a7566956b508c54.jpg,khac,0
+1841,data/m3/raw/fitzpatrick17k/bc9923b6fd5cfffb0612956e5a3c085c.jpg,khac,0
+2075,data/m3/raw/fitzpatrick17k/46245bf9601f5b8bbb24c4262f3c11d6.jpg,viem_nang_long,0
+2075,/kaggle/input/fitzpatrick17k-original/finalfitz17k/ecdaa2ad476d01ee55b256ca37141f4f.jpg,viem_nang_long,0
+2002,/kaggle/input/fitzpatrick17k-original/finalfitz17k/4735dff622753bd02c22a764a9281846.jpg,mun_trung_ca,0
+2002,/kaggle/input/fitzpatrick17k-original/finalfitz17k/dff2e479a12d4120f1779b08f241744b.jpg,mun_trung_ca,0
+1277,/kaggle/input/fitzpatrick17k-original/finalfitz17k/47e5ba3f79a843355e461cfcb563d8bb.jpg,mun_thit,0
+1277,data/m3/raw/fitzpatrick17k/5685fad9bba488a5dc410038a15a4972.jpg,mun_thit,0
+1404,/kaggle/input/fitzpatrick17k-original/finalfitz17k/489d3e393e11adb2ee67a6dc4d8ac011.jpg,mun_thit,0
+1404,data/m3/raw/fitzpatrick17k/6b42d830bd4d056066a4dd86bd0f9ea5.jpg,mun_thit,0
+1806,/kaggle/input/fitzpatrick17k-original/finalfitz17k/4c13340c2a4e28252816d39fa018bbc8.jpg,viem_nang_long,0
+1806,/kaggle/input/fitzpatrick17k-original/finalfitz17k/63703ccafaf2a91491eeccb8630569db.jpg,viem_nang_long,0
+1806,/kaggle/input/fitzpatrick17k-original/finalfitz17k/b34aa486a55a0deddf573794a6a9726c.jpg,viem_nang_long,0
+1409,/kaggle/input/fitzpatrick17k-original/finalfitz17k/4e473215a227b46cd34ba4d289dcd70d.jpg,viem_nang_long,0
+1409,/kaggle/input/fitzpatrick17k-original/finalfitz17k/6c6d072123d56ce0ff132f48b5a17309.jpg,viem_nang_long,0
+2029,/kaggle/input/fitzpatrick17k-original/finalfitz17k/5825a16c89d838dce26ac4d95b4788eb.jpg,mun_trung_ca,0
+2029,data/m3/raw/fitzpatrick17k/e438ac94425903ae88ef3de457debcfc.jpg,mun_trung_ca,0
+1738,data/m3/raw/fitzpatrick17k/64629893345cd194e52b2322f8401094.jpg,mun_trung_ca,0
+1738,/kaggle/input/fitzpatrick17k-original/finalfitz17k/a548e1a6559c73db79530d4df6ac368f.jpg,mun_trung_ca,0
+2008,data/m3/raw/fitzpatrick17k/662f1ece36c9fdba47c94ff10cc91dd6.jpg,khac,0
+2008,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e0921015d5773cc8aef923da9e8b584f.jpg,khac,0
+1688,data/m3/raw/fitzpatrick17k/6dad65663b55304857ab5a0c078e7925.jpg,mun_ke,0
+1688,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9cb97ab4c66752d1b71dc3768051ae91.jpg,mun_ke,0
+1522,data/m3/raw/fitzpatrick17k/73805175a14b46a6d5e645294186402d.jpg,mun_thit,0
+1522,/kaggle/input/fitzpatrick17k-original/finalfitz17k/833004afeee24bd84646510919a8d500.jpg,mun_thit,0
+1922,/kaggle/input/fitzpatrick17k-original/finalfitz17k/7751b18795ce240aee28c0cf90e810fc.jpg,mun_trung_ca,0
+1922,data/m3/raw/fitzpatrick17k/cff57f580c3e942c1d4fe32771503888.jpg,mun_trung_ca,0
+1864,data/m3/raw/fitzpatrick17k/7acc9f417f48b3e9d7407bb5257a350f.jpg,mun_ke,0
+1864,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c266c328e3f707dca7cad2ae8d3f943c.jpg,mun_ke,0
+2049,data/m3/raw/fitzpatrick17k/7b368ac2a6689e254c02884b9d589a7c.jpg,mun_trung_ca,0
+2049,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e8bc51aee6f9544ea0309ef7bad52800.jpg,mun_trung_ca,0
+2144,/kaggle/input/fitzpatrick17k-original/finalfitz17k/7ce754f03f84fd070e60a316ef4a9b5e.jpg,viem_nang_long,0
+2144,/kaggle/input/fitzpatrick17k-original/finalfitz17k/f86cb4a75683abae76cefa622123f5f1.jpg,viem_nang_long,0
+1600,data/m3/raw/fitzpatrick17k/7d94c27d3a8228408dbe8d845fd627b5.jpg,khac,0
+1600,/kaggle/input/fitzpatrick17k-original/finalfitz17k/8e0dbc65555eca9b01e3e3782569b71c.jpg,khac,0
+2109,/kaggle/input/fitzpatrick17k-original/finalfitz17k/9be0f8e4bc18ba9b92b75413c642513c.jpg,mun_thit,0
+2109,data/m3/raw/fitzpatrick17k/f23969dd796272131ecc65dd5d8cd499.jpg,mun_thit,0
+2127,/kaggle/input/fitzpatrick17k-original/finalfitz17k/b9afa929d75b82cbd320d2fb73d7b059.jpg,viem_nang_long,0
+2127,/kaggle/input/fitzpatrick17k-original/finalfitz17k/f5a3403a75fc51191d6d1c72bd5605f5.jpg,viem_nang_long,0
+1860,data/m3/raw/fitzpatrick17k/baedc531fe85571096a215e3f052d7c7.jpg,mun_trung_ca,0
+1860,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c0d8acd9fcfc2d99c4c2c58ea1372328.jpg,mun_trung_ca,0
+2134,/kaggle/input/fitzpatrick17k-original/finalfitz17k/c627087a2f9b4211edb9cc5910547662.jpg,khac,0
+2134,/kaggle/input/fitzpatrick17k-original/finalfitz17k/f68e79c47a6d0cee1f7e3e00768bf6d0.jpg,khac,0
+2151,/kaggle/input/fitzpatrick17k-original/finalfitz17k/dc5783ebf370ccb672625f16d07e1512.jpg,mun_trung_ca,0
+2151,/kaggle/input/fitzpatrick17k-original/finalfitz17k/fa423b899f18b0249d34a9f3ad5ea1ab.jpg,mun_trung_ca,0
+2143,/kaggle/input/fitzpatrick17k-original/finalfitz17k/e0596e8822027374d0a1582ce7461eff.jpg,mun_trung_ca,0
+2143,/kaggle/input/fitzpatrick17k-original/finalfitz17k/f86b01eff7cbd7a68926ba62beebd11b.jpg,mun_trung_ca,0
+2194,data/m3/raw/scin/-9111307368692396870.png,mun_trung_ca,0
+2194,data/m3/raw/scin/-9111307368692396870.png,mun_trung_ca,0
+2194,data/m3/raw/scin/-9111307368692396870.png,mun_trung_ca,0
+2301,data/m3/raw/scin/265617434552206306.png,khac,0
+2301,data/m3/raw/scin/265617434552206306.png,khac,0

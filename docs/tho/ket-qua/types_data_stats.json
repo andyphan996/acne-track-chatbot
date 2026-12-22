@@ -1,0 +1,69 @@
+{
+  "images": {
+    "det6/train": 990,
+    "hf/test": 150,
+    "hf/train": 704,
+    "hf/val": 63,
+    "scu/test": 30,
+    "scu/train": 205,
+    "scu/val": 40
+  },
+  "boxes": {
+    "det6/train": {
+      "comedone": 2048,
+      "dark_spot": 1698,
+      "nodule": 5372,
+      "papule": 1217,
+      "pustule": 3348
+    },
+    "hf/test": {
+      "comedone": 209,
+      "dark_spot": 432,
+      "nodule": 30,
+      "papule": 187,
+      "pustule": 110
+    },
+    "hf/train": {
+      "comedone": 1461,
+      "dark_spot": 1838,
+      "nodule": 190,
+      "papule": 1300,
+      "pustule": 857
+    },
+    "hf/val": {
+      "comedone": 73,
+      "dark_spot": 171,
+      "nodule": 6,
+      "papule": 81,
+      "pustule": 54
+    },
+    "scu/test": {
+      "comedone": 1358,
+      "dark_spot": 0,
+      "nodule": 22,
+      "papule": 715,
+      "pustule": 181
+    },
+    "scu/train": {
+      "comedone": 6428,
+      "dark_spot": 0,
+      "nodule": 156,
+      "papule": 4149,
+      "pustule": 941
+    },
+    "scu/val": {
+      "comedone": 1381,
+      "dark_spot": 0,
+      "nodule": 31,
+      "papule": 675,
+      "pustule": 145
+    }
+  },
+  "skipped": {
+    "hf: giống ảnh val/test": 5,
+    "hf: ảnh lặp trong nguồn": 4,
+    "hf: không có hộp": 3,
+    "det6: là ảnh val/test ACNE04": 335,
+    "det6: giống ảnh val/test": 7
+  }
+}

@@ -1,0 +1,13 @@
+# Chỉ chứa cấu hình ruff. Thư viện: requirements.txt; pytest: pytest.ini.
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Chỉ áp cho phần của Thọ (data/, vision/ trừ m3, tests của Thọ); code của thành viên khác
+# giữ style riêng của họ.
+extend-exclude = [
+    "vision/m3", "tracking", "realset", "kagglerun", "console_utf8.py",
+    "tests/m3", "tests/tracking", "tests/realset", "kaggle_kernel", "docs",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]

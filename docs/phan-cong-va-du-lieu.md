@@ -240,14 +240,14 @@ Bảng theo dõi: https://claude.ai/artifact/7jUJeenYUK6njtS7nd43fE · Mỗi ng�
 
 **Tự kiểm thử – Thọ** (thời gian đã tính trong giờ của từng việc)
 
-- [ ] **TH1:** clone repo sang một thư mục mới, cài `requirements.txt` trong môi trường sạch, chạy script train mẫu 1 epoch không lỗi. Nhờ Khang cài thử trên máy Khang.
-- [ ] **TH2:** viết script kiểm tra dữ liệu: mọi ảnh đều có file nhãn và ngược lại; tọa độ box nằm trong [0, 1]; không có ảnh trùng giữa train / val / test (so hash). Vẽ box lên 20 ảnh ngẫu nhiên và xem bằng mắt.
-- [ ] **TH3:** chạy augmentation trên 10 ảnh, lưu ảnh kết quả và xem bằng mắt; kiểm tra box vẫn khớp tổn thương sau khi xoay hoặc nghiêng.
-- [ ] **TH4, TH5:** train thử trên 50 ảnh, mô hình phải học thuộc được (loss giảm gần 0) trước khi train cả bộ. Kiểm tra ghép ô: một ảnh lớn cắt ô rồi ghép lại, không bị trùng box ở vùng chồng lấn.
-- [ ] **TH6, TH7:** kiểm tra không rò dữ liệu: Logistic Regression chỉ fit trên tập validation, không dùng tập test. So sánh với cách đơn giản nhất (luôn đoán mức phổ biến nhất); mô hình phải tốt hơn rõ.
-- [ ] **TH8:** đo độ phủ thực tế trên tập test; phải xấp xỉ 90% (khoảng 87–93%). Kiểm tra mọi tập kết quả đều liền nhau.
-- [ ] **TH9:** viết unit test: gọi `predict()` với ảnh mẫu, kiểm tra JSON đúng định dạng đã chốt (đủ trường, đúng kiểu dữ liệu); kết quả bản ONNX khớp bản PyTorch (sai lệch xác suất < 0,01); thử ảnh không có mặt, ảnh rất nhỏ, ảnh xoay ngang không bị lỗi. Đo thời gian chạy một ảnh.
-- [ ] **TH10:** chạy lại đánh giá 2 lần với cùng seed, kết quả phải giống nhau.
+- [ ] **TH1:** clone repo sang một thư mục mới, cài `requirements.txt` trong môi trường sạch, chạy script train mẫu 1 epoch không lỗi. Nhờ Khang cài thử trên máy Khang. *(Đã thử clone sạch trên máy Thọ; còn chờ Khang cài thử.)*
+- [x] **TH2:** viết script kiểm tra dữ liệu: mọi ảnh đều có file nhãn và ngược lại; tọa độ box nằm trong [0, 1]; không có ảnh trùng giữa train / val / test (so hash). Vẽ box lên 20 ảnh ngẫu nhiên và xem bằng mắt.
+- [x] **TH3:** chạy augmentation trên 10 ảnh, lưu ảnh kết quả và xem bằng mắt; kiểm tra box vẫn khớp tổn thương sau khi xoay hoặc nghiêng.
+- [x] **TH4, TH5:** train thử trên 50 ảnh, mô hình phải học thuộc được (loss giảm gần 0) trước khi train cả bộ. Kiểm tra ghép ô: một ảnh lớn cắt ô rồi ghép lại, không bị trùng box ở vùng chồng lấn. *(Đã thử học thuộc trên 53 ô của 7 ảnh, làm sau lần train chính.)*
+- [x] **TH6, TH7:** kiểm tra không rò dữ liệu: Logistic Regression chỉ fit trên tập validation, không dùng tập test. So sánh với cách đơn giản nhất (luôn đoán mức phổ biến nhất); mô hình phải tốt hơn rõ.
+- [x] **TH8:** đo độ phủ thực tế trên tập test; phải xấp xỉ 90% (khoảng 87–93%). Kiểm tra mọi tập kết quả đều liền nhau.
+- [x] **TH9:** viết unit test: gọi `predict()` với ảnh mẫu, kiểm tra JSON đúng định dạng đã chốt (đủ trường, đúng kiểu dữ liệu); kết quả bản ONNX khớp bản PyTorch (sai lệch xác suất < 0,01); thử ảnh không có mặt, ảnh rất nhỏ, ảnh xoay ngang không bị lỗi. Đo thời gian chạy một ảnh.
+- [x] **TH10:** chạy lại đánh giá 2 lần với cùng seed, kết quả phải giống nhau.
 
 ### Khang – Dữ liệu 9 loại mụn, M3 (trên máy Khang), bộ test thực tế, module theo dõi
 
@@ -289,14 +289,14 @@ Bảng theo dõi: https://claude.ai/artifact/7jUJeenYUK6njtS7nd43fE · Mỗi ng�
 
 **Tự kiểm thử – Khang** (thời gian đã tính trong giờ của từng việc)
 
-- [ ] **KG1:** script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
-- [ ] **KG2:** train thử trên 10 ảnh mỗi lớp, mô hình phải học thuộc được. So sánh với cách đoán theo lớp phổ biến nhất. Xem ma trận nhầm lẫn để tìm cặp lớp hay nhầm.
-- [ ] **KG3:** độ phủ thực tế trên tập test xấp xỉ 90%; tính kích thước tập trung bình theo từng lớp.
-- [ ] **KG4:** unit test `predict()` trả đúng JSON đã chốt; tổng xác suất các lớp bằng 1; bản ONNX khớp bản PyTorch.
+- [ ] **KG1** (còn ảnh không phải mặt và cặp nghi trùng, xem docs/khang/bao-cao-nhap.md mục 1.3): script kiểm tra: không có ảnh trùng giữa các lớp và giữa train / val / test (so hash hoặc perceptual hash); mỗi lớp xem ngẫu nhiên 20 ảnh để chắc đúng là ảnh mặt và đúng lớp. Xuất bảng số ảnh mỗi lớp.
+- [x] **KG2:** train thử trên 10 ảnh mỗi lớp, mô hình phải học thuộc được. So sánh với cách đoán theo lớp phổ biến nhất. Xem ma trận nhầm lẫn để tìm cặp lớp hay nhầm.
+- [x] **KG3:** độ phủ thực tế trên tập test xấp xỉ 90%; tính kích thước tập trung bình theo từng lớp.
+- [x] **KG4:** unit test `predict()` trả đúng JSON đã chốt; tổng xác suất các lớp bằng 1; bản ONNX khớp bản PyTorch.
 - [ ] **KG5:** kiểm tra mỗi ảnh có phiếu đồng ý tương ứng; không còn thông tin cá nhân trong tên file hay metadata EXIF; hai người gán nhãn độc lập 10 ảnh để đo độ đồng thuận.
-- [ ] **KG6:** test với chính một ảnh đã xoay, dịch, phóng to: sau khi căn chỉnh phải trùng gần như ảnh gốc (sai số điểm mốc vài pixel). Vẽ 5 vùng mặt lên ảnh để xem bằng mắt.
-- [ ] **KG7:** tạo ca giả có đáp án biết trước: xóa bớt 30% box → trạng thái phải là "cải thiện"; thêm box và 1 nốt → "xấu đi"; giữ nguyên → "ổn định". Kiểm tra ghép cặp đúng trên các ca này.
-- [ ] **KG8:** đối chiếu số liệu với kết quả TH10 trên tập test chuẩn để chắc cùng cách tính.
+- [x] **KG6:** test với chính một ảnh đã xoay, dịch, phóng to: sau khi căn chỉnh phải trùng gần như ảnh gốc (sai số điểm mốc vài pixel). Vẽ 5 vùng mặt lên ảnh để xem bằng mắt.
+- [x] **KG7:** tạo ca giả có đáp án biết trước: xóa bớt 30% box → trạng thái phải là "cải thiện"; thêm box và 1 nốt → "xấu đi"; giữ nguyên → "ổn định". Kiểm tra ghép cặp đúng trên các ca này.
+- [x] **KG8:** đối chiếu số liệu với kết quả TH10 trên tập test chuẩn để chắc cùng cách tính.
 
 ### Khoa – Hội thoại chủ động, an toàn, RAG, tổng hợp báo cáo
 

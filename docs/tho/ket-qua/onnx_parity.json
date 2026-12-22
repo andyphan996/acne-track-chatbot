@@ -1,0 +1,13 @@
+{
+  "m1": {
+    "conf": 0.15,
+    "iou_merge": 0.3,
+    "n_images": 10,
+    "n_boxes": 138,
+    "count_abs_diff_max": 0,
+    "box_abs_diff_max_px": 0.0986328125
+  },
+  "m2_prob_max_abs_diff": 4.76837158203125e-07,
+  "types_prob_max_abs_diff": 1.5497207641601562e-06,
+  "ok": true
+}

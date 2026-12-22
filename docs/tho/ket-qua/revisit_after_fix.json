@@ -1,0 +1,89 @@
+{
+  "note": "Báo nhầm 'xấu đi' qua tracking.compare khi da không đổi. before: revisit_eval.json; after: commit e18e4e3 (Khang quy đổi hộp về cỡ ảnh mốc khi không căn chỉnh được).",
+  "val": {
+    "before": {
+      "sang_hon": {
+        "revisits": 117,
+        "aligned": 100,
+        "false_worse": 14,
+        "false_worse_aligned": 9,
+        "base": 2410,
+        "persisted": 2155
+      },
+      "nho_hon": {
+        "revisits": 117,
+        "aligned": 100,
+        "false_worse": 28,
+        "false_worse_aligned": 20,
+        "base": 2410,
+        "persisted": 1565
+      }
+    },
+    "after": {
+      "nho_hon": {
+        "revisits": 117,
+        "aligned": 100,
+        "false_worse": 26,
+        "false_worse_aligned": 20,
+        "base": 2410,
+        "persisted": 1794
+      },
+      "sang_hon": {
+        "revisits": 117,
+        "aligned": 100,
+        "false_worse": 14,
+        "false_worse_aligned": 9,
+        "base": 2410,
+        "persisted": 2155
+      }
+    },
+    "false_worse_total": {
+      "before": 42,
+      "after": 40,
+      "of": 234
+    }
+  },
+  "test": {
+    "before": {
+      "sang_hon": {
+        "revisits": 292,
+        "aligned": 247,
+        "false_worse": 20,
+        "false_worse_aligned": 13,
+        "base": 5555,
+        "persisted": 5162
+      },
+      "nho_hon": {
+        "revisits": 292,
+        "aligned": 247,
+        "false_worse": 45,
+        "false_worse_aligned": 29,
+        "base": 5555,
+        "persisted": 3823
+      }
+    },
+    "after": {
+      "nho_hon": {
+        "revisits": 292,
+        "aligned": 247,
+        "false_worse": 39,
+        "false_worse_aligned": 29,
+        "base": 5555,
+        "persisted": 4541
+      },
+      "sang_hon": {
+        "revisits": 292,
+        "aligned": 247,
+        "false_worse": 20,
+        "false_worse_aligned": 13,
+        "base": 5555,
+        "persisted": 5162
+      }
+    },
+    "false_worse_total": {
+      "before": 65,
+      "after": 59,
+      "of": 584
+    }
+  }
+}

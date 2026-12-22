@@ -41,6 +41,17 @@ frontend/    # giao diện web
 docs/        # tài liệu, sơ đồ
 ```
 
+## Cài đặt môi trường
+
+Cần Python 3.12 và GPU NVIDIA (driver ≥ 570).
+
+```powershell
+uv venv --python 3.12
+uv pip install -r requirements.txt --index-strategy unsafe-best-match
+```
+
+Có thể dùng `pip install -r requirements.txt` thay cho uv. Cách tải dữ liệu, train và đánh giá M1, M2 xem trong [vision/README.md](vision/README.md).
+
 ## Nhóm
 
 Thọ · Khang · Khoa · Phúc

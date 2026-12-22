@@ -1,0 +1,55 @@
+"""KG4 – model service M3: predict(image) -> {"acne_type_probs", "acne_type_set"}.
+
+Chỉ cần onnxruntime + Pillow + numpy (không cần PyTorch) khi chạy trong backend.
+
+    from vision.m3.service import M3Service
+    svc = M3Service()                      # đọc vision/m3/weights/m3.onnx + m3_meta.json
+    svc.predict("anh.jpg")
+    # {"acne_type_probs": {"mun_trung_ca": 0.46, ...}, "acne_type_set": ["mun_trung_ca", "mun_nam"]}
+
+Lưu ý cho Khoa / Phúc: `acne_type_probs` chỉ chứa các lớp CÓ TRAIN. Lớp bị gộp ở tầng ảnh
+(mặc định `mun_corticoid` gộp vào `mun_trung_ca`) không xuất hiện; hội thoại tách lại.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from vision.m3.backbone import Preprocess, preprocess
+from vision.m3.conformal import Conformal
+
+ART = Path(__file__).resolve().parent / "weights"  # head.npz, conformal.json, m3_meta.json (+ m3.onnx sau khi export)
+
+
+class M3Service:
+    def __init__(self, onnx_path: Path | None = None, meta_path: Path | None = None):
+        import onnxruntime as ort
+
+        onnx_path = Path(onnx_path or ART / "m3.onnx")
+        meta_path = Path(meta_path or onnx_path.with_name("m3_meta.json"))
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        self.classes: list[str] = meta["classes"]
+        self.cfg = Preprocess.from_dict(meta["preprocess"])
+        c = meta.get("conformal")
+        self.conformal = Conformal(c["method"], c["alpha"], c["qhat"]) if c else None
+        self.sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+
+    def probs(self, images) -> np.ndarray:
+        x = np.stack([preprocess(im, self.cfg) for im in images])
+        return self.sess.run(None, {"pixel_values": x})[0].astype(np.float64)
+
+    def predict(self, image) -> dict:
+        p = self.probs([image])[0]
+        p = p / p.sum()
+        if self.conformal is not None:
+            mask = self.conformal.predict_sets(p[None])[0]
+        else:
+            mask = p == p.max()
+        order = np.argsort(-p)
+        return {
+            "acne_type_probs": {self.classes[i]: float(p[i]) for i in order},
+            "acne_type_set": [self.classes[i] for i in order if mask[i]],
+        }

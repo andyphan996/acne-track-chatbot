@@ -1,0 +1,32 @@
+{
+  "classes": [
+    "khac",
+    "mun_coc",
+    "mun_ke",
+    "mun_thit",
+    "mun_trung_ca",
+    "rosacea",
+    "viem_nang_long"
+  ],
+  "backbone": "dinov2-base",
+  "preprocess": {
+    "size": 224,
+    "resize": 256,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "conformal": {
+    "method": "aps",
+    "alpha": 0.1,
+    "qhat": 0.8387124100950509
+  },
+  "onnx_max_abs_diff": 3.7550926208496094e-06
+}
