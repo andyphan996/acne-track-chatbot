@@ -12,3 +12,16 @@ backend/data/
 **/__pycache__
 .git
 .venv
+# Thêm 22/12/2026 (Thọ): ảnh ACNE04 đã xử lý (4,4 GB), trọng số và file cá nhân trên máy
+# trước đây lọt vào image qua `COPY . .`. ACNE04 chỉ dùng cho học thuật, không được đóng vào image.
+data/processed/
+**/*.onnx
+**/*.pt
+**/*.pth
+**/*.gguf
+**/*.pdf
+AGENTS.md
+.claude/
+.github/
+.pytest_cache/
+.ruff_cache/

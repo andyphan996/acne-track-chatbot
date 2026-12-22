@@ -50,7 +50,16 @@ class Run:
         return self.c.post(path, files=files, headers=headers, data=form)
 
     def acne04(self, per_level: int = 2):
-        meta = pd.read_csv(ROOT / "data/processed/acne04/metadata.csv")
+        csv = ROOT / "data/processed/acne04/metadata.csv"
+        if not csv.exists():
+            # Máy partner chưa tải ACNE04 (không đóng vào gói trọng số vì giấy phép học thuật).
+            print(
+                "BỎ QUA ảnh ACNE04: chưa có data/processed/acne04 "
+                "(python -m data.download_acne04 rồi data.prepare_acne04)"
+            )
+            self.res["acne04_skipped"] = True
+            return
+        meta = pd.read_csv(csv)
         test = meta[meta.fold_split == "test"]
         picks = pd.concat([g.head(per_level) for _, g in test.groupby("level")])
         rows = []

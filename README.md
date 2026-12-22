@@ -52,6 +52,30 @@ uv pip install -r requirements.txt --index-strategy unsafe-best-match
 
 Có thể dùng `pip install -r requirements.txt` thay cho uv. Cách tải dữ liệu, train và đánh giá M1, M2 xem trong [vision/README.md](vision/README.md).
 
+## Chạy test trên máy khác
+
+Code ở GitHub. Trọng số **không** ở GitHub: file nặng, và ACNE04 chỉ dùng cho học thuật. Nhóm để trọng số ở 2 dataset Kaggle
+**riêng tư**; chủ dataset thêm tài khoản Kaggle của thành viên vào mục Sharing.
+
+1. Cài môi trường như mục trên. Máy không có GPU: bỏ dòng `--extra-index-url ...cu128` trong `requirements.txt` trước khi cài.
+2. Tạo token ở kaggle.com → Settings → API Tokens → Generate New Token, lưu token vào `%USERPROFILE%\.kaggle\access_token`.
+3. Tải trọng số, rồi kiểm tra SHA-256:
+
+```powershell
+kaggle datasets download tranminhtho/acne-track-models -p models --unzip          # M1, M2, loại tổn thương, M3, MediaPipe
+kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b -p models/qwen3-4b-v2 --unzip   # model đọc chữ (Khoa)
+python -m vision.install_models --from-dir models
+```
+
+4. Chạy test: `pytest -q -rs` và `pytest -q dialogue/tests`. Thiếu trọng số thì test vẫn qua, chỉ bỏ qua các test cần
+   trọng số; `python -m vision.install_models` cho biết test nào sẽ bị bỏ qua.
+5. Chạy cả sản phẩm: `docker compose -f docker-compose.yml -f docs/tho/compose.uidfix.yml up -d --build` (bản vá tạm,
+   xem [docs/tho/ghi-chu-tich-hop.md](docs/tho/ghi-chu-tich-hop.md)), rồi `python -m vision.e2e_backend --url http://127.0.0.1:8000`.
+   Chưa có ACNE04 trong `data/processed/` thì phần ảnh ACNE04 tự bỏ qua.
+
+GitHub Actions ([.github/workflows/tests.yml](.github/workflows/tests.yml)) chạy lint và test trên máy sạch, không có
+trọng số, mỗi lần push.
+
 ## Nhóm
 
 Thọ · Khang · Khoa · Phúc

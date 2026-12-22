@@ -92,3 +92,26 @@ báo nhầm. Có thể đòi `type_score` cao hơn hoặc ít nhất 2 nốt m�
   `tests/test_kiemthu.py`). Khi có biến này: 133 qua, 1 lỗi là `test_answerable_questions_pass_the_gate` ("bị rosacea cần tránh gì"). Máy thử
   không có model e5 nên có thể do chỉ chạy BM25; nhờ Khoa xem lại.
 - `acne_type_probs` có thể thiếu lớp bị gộp khi train (`mun_corticoid`). Hội thoại đã tự tách lại, không cần sửa.
+
+## Chạy bằng docker compose (22/12/2026)
+
+Build `app` từ `main` `897b6da`, mount `./models` chứa đủ trọng số. Chạy `python -m vision.e2e_backend` vào cổng 8000.
+
+- **Cấu hình gốc hỏng ở ảnh mụn nặng.** 5 ảnh ACNE04 đầu trả 200, ảnh mức nặng trả 500 và server ngắt kết nối. Nhiều hộp ứng viên làm
+  ultralytics `import torchvision`, torch gọi `getpass.getuser()`, nhưng container chạy `user: "${UID:-1000}:${GID:-1000}"`
+  (`docker-compose.yml`) mà image `python:3.12-slim` không có uid 1000: `KeyError: 'getpwuid(): uid not found: 1000'`. Chạy trên Windows không
+  gặp vì có sẵn `USERNAME`.
+- **Có bản vá tạm thì 22/22 đạt** ([th12_e2e_docker.json](ket-qua/th12_e2e_docker.json)): thêm
+  `-f docs/tho/compose.uidfix.yml`, đặt `USER=app`, `TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor`, `MPLCONFIGDIR=/tmp/mpl`. Kết quả 8 ảnh
+  ACNE04 giống bản chạy trực tiếp (mức đúng nằm trong tập 8/8, đúng hẳn 7/8). Ảnh chậm nhất 7,85 s (trực tiếp 3,15 s); ảnh mặt 99 KB khoảng 0,33 s.
+- **Image sạch.** Sau khi thêm vào `.dockerignore` (`data/processed/`, `**/*.onnx`, `**/*.pt`, `**/*.pth`, `**/*.gguf`, `**/*.pdf`), image còn
+  825 MB nội dung; không còn ảnh ACNE04, trọng số hay PDF trong `/app`. Trước đó image 13,8 GB vì `COPY . .` chép cả 4,5 GB ảnh ACNE04.
+- **e5 bị che.** `backend/Dockerfile` `ADD` e5 vào `/models/e5`, nhưng compose mount `./models:/models:ro` đè lên, nên `dialogue/rag.py`
+  không thấy `model.onnx` và chỉ dùng BM25, không báo gì trong log. Sửa: `ADD` vào `/opt/e5` kèm `ENV E5_DIR=/opt/e5`.
+- `/api/health` mất khoảng 8 s khi không bật `reader`, vì `dialogue/llm.py` chờ `http://reader:8080/health`.
+
+### Cho Phúc
+
+- Thêm vào `backend/Dockerfile`: `ENV USER=app TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor MPLCONFIGDIR=/tmp/mpl` (hoặc tạo user uid 1000).
+  Sửa xong thì bỏ `docs/tho/compose.uidfix.yml`.
+- Chuyển e5 ra ngoài `/models` như trên.

@@ -1,0 +1,10 @@
+# Bản vá tạm cho docker compose (Thọ, 22/12/2026), chờ Phúc sửa backend/Dockerfile.
+# Container chạy uid 1000 nhưng image python:3.12-slim không có user này: ảnh mụn nặng làm ultralytics
+# import torchvision -> getpass.getuser() -> KeyError 'getpwuid(): uid not found: 1000' -> /vision/predict trả 500.
+# Chạy: docker compose -f docker-compose.yml -f docs/tho/compose.uidfix.yml up -d --build
+services:
+  app:
+    environment:
+      USER: app
+      TORCHINDUCTOR_CACHE_DIR: /tmp/torchinductor
+      MPLCONFIGDIR: /tmp/mpl
