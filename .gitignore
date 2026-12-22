@@ -40,3 +40,5 @@ kaggle_output*/
 runs/
 *.parquet
 .ruff_cache/
+# Dữ liệu người dùng của sản phẩm (ảnh khuôn mặt, kết quả): không commit
+backend/data/
