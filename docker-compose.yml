@@ -2,10 +2,10 @@
 #   docker compose up -d --build          -> http://localhost:8000
 #   BIND=0.0.0.0 docker compose up -d     -> điện thoại cùng wifi mở http://<IP máy>:8000
 # Cần trong models/: trọng số của Thọ (tho-models.zip), m3.onnx (chép từ vision/m3/weights/m3.onnx),
-# và model đọc chữ READER_MODEL. Thiếu trọng số nào thì module đó tự dùng bản giả.
+# và model đọc chữ READER_MODEL. Chỉ chế độ auto cho phép thay bằng dự đoán minh họa.
 services:
   reader:  # model đọc câu trả lời tự do (Qwen3-4B fine-tune, 4-bit), chạy CPU
-    image: ghcr.io/ggml-org/llama.cpp:server
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170
     command: ["-m", "/model.gguf", "-c", "2048", "-np", "2", "-t", "${THREADS:-4}", "--host", "0.0.0.0", "--port", "8080"]
     volumes: ["./${READER_MODEL:-models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf}:/model.gguf:ro,z"]
     restart: unless-stopped
@@ -13,6 +13,10 @@ services:
     build: {context: ., dockerfile: backend/Dockerfile}
     image: acne-app
     environment:
+      ACNE_MODE: ${ACNE_MODE:-auto}
+      ACNE_COOKIE_SECURE: "${ACNE_COOKIE_SECURE:-0}"
+      ACNE_LEGACY_MIGRATION: "${ACNE_LEGACY_MIGRATION:-1}"
+      ACNE_ENABLE_EVALUATION: "${ACNE_ENABLE_EVALUATION:-0}"
       READER_URL: http://reader:8080
       MODELS_DIR: /models
       M3_ONNX: /models/m3.onnx

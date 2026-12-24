@@ -13,8 +13,10 @@ from tracking import config
 
 
 def a_star(image_bgr: np.ndarray) -> np.ndarray:
-    lab = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
-    return lab[:, :, 1] - 128.0  # OpenCV 8-bit lưu a* + 128
+    lab = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB)
+    a = lab[:, :, 1].astype(np.float32)
+    a -= 128.0  # OpenCV 8-bit lưu a* + 128
+    return a
 
 
 def lesion_redness(a_map: np.ndarray, box, all_boxes=None, ring_scale: float = config.RING_SCALE) -> float | None:
@@ -52,3 +54,21 @@ def mean_redness(image_bgr: np.ndarray, boxes: np.ndarray) -> float | None:
     vals = [lesion_redness(a_map, b, boxes) for b in boxes]
     vals = [v for v in vals if v is not None]
     return float(np.mean(vals)) if vals else None
+
+
+def paired_redness_change(base_image, new_image, base_boxes, new_boxes, pairs) -> float | None:
+    """Chỉ so sánh những cặp có vùng da đối chứng hợp lệ ở cả hai ảnh."""
+    if not pairs:
+        return None
+
+    def measures(image, boxes, indices):
+        channel = a_star(image)
+        return [lesion_redness(channel, boxes[i], boxes) for i in indices]
+
+    base = measures(base_image, base_boxes, (i for i, _ in pairs))
+    new = measures(new_image, new_boxes, (j for _, j in pairs))
+    matched = [(a, b) for a, b in zip(base, new) if a is not None and b is not None]
+    if not matched:
+        return None
+    rb, rn = np.mean(matched, axis=0)
+    return float((rn - rb) / max(abs(rb), config.REDNESS_EPS))

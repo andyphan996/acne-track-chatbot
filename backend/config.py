@@ -12,5 +12,14 @@ M3_ONNX = Path(os.environ.get("M3_ONNX") or (MODELS_DIR / "m3.onnx" if (MODELS_D
 M3_META = M3_WEIGHTS / "m3_meta.json"
 # MOCK=1: luôn dùng bản giả cho thị giác (PH3). Không đặt: dùng module thật, thiếu trọng số thì tự về bản giả.
 MOCK = os.environ.get("MOCK", "") == "1"
-MAX_IMAGE_BYTES = 15 * 1024 * 1024
+MODE = os.getenv("ACNE_MODE", "auto").lower()
+if MODE not in ("auto", "real", "demo"):
+    raise ValueError("ACNE_MODE phải là auto, real hoặc demo.")
+MAX_IMAGE_BYTES = 10 * 1024 * 1024
 STORE_MAX_SIDE = 2048  # bằng resize_long_side của M1, nên hộp tổn thương khớp ảnh lưu. Ảnh lưu thu về cạnh dài 2048 px và bỏ EXIF (vị trí GPS, máy chụp)
+
+COOKIE_SECURE = os.getenv("ACNE_COOKIE_SECURE", "0") == "1"
+SESSION_SECONDS = 90 * 86400
+RETENTION_SECONDS = 90 * 86400
+ALLOW_LEGACY = os.getenv("ACNE_LEGACY_MIGRATION", "1") == "1"
+ENABLE_EVALUATION = os.getenv("ACNE_ENABLE_EVALUATION", "0") == "1"

@@ -1,0 +1,42 @@
+const LIMIT = 10 * 1024 ** 2
+const HEIC =
+  'Ảnh HEIC hoặc HEIF chưa được hỗ trợ. Trên iPhone, vào Cài đặt → Camera → Định dạng → Tương thích nhất để chụp ảnh JPEG, hoặc xuất ảnh hiện tại dưới dạng JPEG.'
+
+export function fit(width, height) {
+  const scale = Math.min(1, 2048 / Math.max(width, height))
+  return [width, height].map((n) => Math.max(1, Math.round(n * scale)))
+}
+
+export async function prepareImage(file, signal) {
+  if (/heic|heif/i.test(file.type) || /[.]hei[cf]$/i.test(file.name)) throw Error(HEIC)
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
+    throw Error('Hãy chọn ảnh JPG, PNG hoặc WebP.')
+  if (file.size > 50 * 1024 ** 2)
+    throw Error('Hãy chọn ảnh nhỏ hơn 50 MB để trình duyệt có thể thu gọn ảnh.')
+  const image = new Image()
+  image.src = URL.createObjectURL(file)
+  try {
+    await image.decode().catch(() => {
+      throw Error('Không đọc được ảnh. Hãy chọn ảnh tĩnh JPG, PNG hoặc WebP khác.')
+    })
+    signal.throwIfAborted()
+    const [width, height] = fit(image.naturalWidth, image.naturalHeight)
+    if (width === image.naturalWidth && height === image.naturalHeight && file.size <= LIMIT)
+      return file
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw Error('Không thu gọn được ảnh. Hãy chọn ảnh có kích thước nhỏ hơn.')
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, width, height)
+    ctx.drawImage(image, 0, 0, width, height)
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95))
+    if (!blob || blob.size > LIMIT)
+      throw Error('Không thể thu gọn ảnh xuống 10 MB. Hãy chọn ảnh nhỏ hơn.')
+    signal.throwIfAborted()
+    return new File([blob], 'anh.jpg', { type: blob.type })
+  } finally {
+    URL.revokeObjectURL(image.src)
+  }
+}

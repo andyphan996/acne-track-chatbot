@@ -41,7 +41,25 @@ frontend/    # giao diện web
 docs/        # tài liệu, sơ đồ
 ```
 
-## Cài đặt môi trường
+## Chạy bản web trên máy cá nhân
+
+Dùng Python 3.12, Node.js 22.12 trở lên và uv. Từ thư mục dự án trên Windows, chạy lần lượt các lệnh sau để thử với ảnh minh họa.
+
+```powershell
+uv venv --python 3.12 --allow-existing
+uv pip install -r backend/requirements-demo.txt
+.venv/Scripts/python.exe -m tracking.download_models
+npm.cmd ci --prefix frontend
+npm.cmd run build --prefix frontend
+$env:ACNE_MODE = "demo"
+.venv/Scripts/python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Mở [AcneTrack](http://127.0.0.1:8000). Ở chế độ demo, cổng kiểm tra ảnh chạy thật và dữ liệu phân tích là minh họa. Dùng nút **Dùng ảnh mẫu** để thử. Chỉ lưu khi người dùng xác nhận.
+
+Xem [cấu hình mô hình, Docker và API](backend/README.md), [hướng dẫn React](frontend/README.md), [bảng tích hợp và kiểm thử](docs/SWARM.md), [hồ sơ tổng hợp](docs/bao-cao-tong-hop.md) và [việc bàn giao mô hình](docs/ban-giao-mo-hinh.md).
+
+## Cài đặt môi trường huấn luyện
 
 Cần Python 3.12 và GPU NVIDIA (driver ≥ 570).
 
@@ -69,8 +87,7 @@ python -m vision.install_models --from-dir models
 
 4. Chạy test: `pytest -q -rs` và `pytest -q dialogue/tests`. Thiếu trọng số thì test vẫn qua, chỉ bỏ qua các test cần
    trọng số; `python -m vision.install_models` cho biết test nào sẽ bị bỏ qua.
-5. Chạy cả sản phẩm: `docker compose -f docker-compose.yml -f docs/tho/compose.uidfix.yml up -d --build` (bản vá tạm,
-   xem [docs/tho/ghi-chu-tich-hop.md](docs/tho/ghi-chu-tich-hop.md)), rồi `python -m vision.e2e_backend --url http://127.0.0.1:8000`.
+5. Chạy cả sản phẩm: `docker compose up -d --build` với `ACNE_MODE=real` và `ACNE_ENABLE_EVALUATION=1` trên máy thử riêng, rồi `python -m vision.e2e_backend --url http://127.0.0.1:8000`.
    Chưa có ACNE04 trong `data/processed/` thì phần ảnh ACNE04 tự bỏ qua.
 
 GitHub Actions ([.github/workflows/tests.yml](.github/workflows/tests.yml)) chạy lint và test trên máy sạch, không có

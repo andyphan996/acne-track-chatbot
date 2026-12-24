@@ -86,9 +86,11 @@ def test_without_alignment_the_matching_fails_which_is_why_we_align(pose):
 
 
 def test_no_response_after_8_weeks_on_treatment():
-    x = StatusInput(base_score=20, new_score=19, new_severe=0, days_between=60, on_treatment=True)
+    x = StatusInput(base_score=20, new_score=19, new_severe=0, days_between=60, on_treatment=True, treatment_days=56)
     assert decide_status(x).status == "khong_dap_ung"
-    x.days_between = 20
+    x.treatment_days = 20
+    assert decide_status(x).status == "on_dinh"
+    x.treatment_days = None
     assert decide_status(x).status == "on_dinh"
 
 
@@ -114,12 +116,13 @@ def test_redness_decreases_when_spots_fade():
     assert out["status"] == "on_dinh"
 
 
-def test_more_spots_and_redder_is_worse():
+@pytest.mark.parametrize("n, expected", [(16, "on_dinh"), (17, "xau_di")])
+def test_redness_requires_minimum_absolute_change(n, expected):
     allp = lesions_grid(20)
-    base, new = allp[:15], allp[:16]  # thêm 1 nốt (chưa đủ 20%)
+    base, new = allp[:15], allp[:n]
     out = compare(_skin_with_spots(base, 200), _skin_with_spots(new, 250), base, new)
     assert out["redness_change"] >= 0.25
-    assert out["status"] == "xau_di"
+    assert out["status"] == expected
 
 
 def test_no_face_but_resized_second_photo_still_matches():
@@ -132,3 +135,40 @@ def test_no_face_but_resized_second_photo_still_matches():
     assert not out["aligned"]
     assert out["persisted"] == 20 and out["new"] == 0 and out["healed"] == 0
     assert out["status"] == "on_dinh"
+    assert out["area_change"] == 0
+
+
+def test_rotation_does_not_inflate_area(landmarks):
+    m = similarity(15, 1.25, 0, 0)
+    base = [{"box": [295, 340, 305, 350]}]
+    new = [{"box": [293.75, 338.75, 306.25, 351.25]}]
+    out = compare(None, None, base, new, base_landmarks=landmarks,
+                  new_landmarks=apply_points(m, landmarks))
+    assert out["persisted"] == 1 and out["area_change"] == pytest.approx(0)
+
+
+def test_redness_only_on_matched_inflammatory_lesions(landmarks):
+    base = lesions_grid(3, ["comedone", "papule", "pustule"])
+    new = base[:2]
+    a = _skin_with_spots(base, red=245)
+    b = _skin_with_spots(new[1:], red=245)
+    out = compare(a, b, base, new, base_landmarks=landmarks, new_landmarks=landmarks)
+    assert out["redness_change"] == pytest.approx(0)
+    out = compare(a, b, base[:1], new, base_landmarks=landmarks, new_landmarks=landmarks)
+    assert out["redness_change"] is None
+
+
+@pytest.mark.parametrize("failure", ["estimate_transform", "detect_landmarks"])
+def test_alignment_fallback_keeps_internal_errors_private(monkeypatch, landmarks, failure):
+    from importlib import import_module
+
+    def unavailable(*_):
+        raise RuntimeError("private-path")
+
+    module = import_module("tracking.compare")
+    monkeypatch.setattr(module, "detect_landmarks", lambda _: landmarks)
+    monkeypatch.setattr(module, failure, unavailable)
+    img = np.zeros((80, 80, 3), np.uint8)
+    out = compare(img, img, [], [])
+    assert not out["aligned"] and out["warnings"]
+    assert "private-path" not in str(out)

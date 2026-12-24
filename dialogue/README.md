@@ -30,6 +30,12 @@ Trang thử nghiệm và cách tổ chức buổi thử: [kiemthu/HUONG_DAN.md](
 - `rag.py`: BM25 + multilingual-e5-small (ONNX, chạy CPU). Thiếu model thì tự chuyển sang chỉ BM25.
 - `safety.py`: chặn tên thuốc, liều dùng, lời khẳng định chẩn đoán; luôn gắn câu tham khảo.
 - Gửi `question` trong `StepIn` để trả lời câu hỏi thêm sau khi `done`.
+- Khi phát hiện từ khóa về dấu hiệu mới trong câu hỏi thêm, `/dialogue/step`
+  có thể trả `done=false`, `question_id="xac_nhan"` và các ô gợi ý trong `checked`.
+  Hiển thị `options` cho người dùng sửa rồi gửi lại cùng `question` và
+  `question_screening` chứa các mã đã xác nhận. Chỉ gửi `[]` nếu người dùng
+  xác nhận không có dấu hiệu nào. Gộp các mã đã chọn vào `reported` cho những
+  lượt tiếp theo. Dừng hội thoại nếu có `red_flag`.
 
 ## Fine-tune model đọc câu trả lời (Giai đoạn 3)
 - `reader.py`: tạo prompt và lọc JSON model trả về. Mã lạ bị bỏ, model không tự quyết định gì.

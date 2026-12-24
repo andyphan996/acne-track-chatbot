@@ -3,15 +3,20 @@
 Phần này ghép 3 module thành sản phẩm: ảnh → cổng chất lượng → M1/M2 (Thọ) + M3 (Khang) → hội thoại (Khoa) → theo dõi (Khang).
 Frontend nằm ở [frontend/](../frontend/README.md); backend phục vụ luôn frontend.
 
-## Chạy
+## Chạy ứng dụng
 
-Chạy từ thư mục gốc repo:
+Bản React dùng Vite. Xem [cách chạy demo trên máy](../README.md#chạy-bản-web-trên-máy-cá-nhân) hoặc [hướng dẫn frontend](../frontend/README.md) để dựng lại giao diện. FastAPI dùng một worker. Ở chế độ phát triển, Vite chuyển tiếp các yêu cầu API đến cổng 8000.
 
-```bash
-docker compose up -d --build                 # http://localhost:8000  (API: /docs)
-BIND=0.0.0.0 docker compose up -d            # điện thoại cùng wifi: http://<IP máy>:8000
-docker compose down                          # tắt
+Docker tự dựng giao diện và đóng gói backend. Trên Linux, tạo trước thư mục `backend/data` và cấp quyền ghi cho UID/GID chạy container (mặc định 1000:1000). Khi chạy đầy đủ với trọng số bên dưới, đặt `ACNE_MODE=real` rồi chạy `docker compose up -d --build`. Để chạy demo trên PowerShell mà không khởi động dịch vụ đọc tin nhắn, dùng các lệnh sau.
+
+```powershell
+$env:ACNE_MODE = "demo"
+docker compose up -d --build --no-deps app
 ```
+
+Dùng `docker compose down` khi muốn tắt. Trang web mặc định mở ở [localhost:8000](http://localhost:8000). Tài liệu API tại [/docs](http://localhost:8000/docs). Camera trực tiếp cần localhost hoặc HTTPS. Khi dùng điện thoại cùng mạng qua HTTP, chọn ảnh có sẵn.
+
+## Trọng số
 
 `models/` cần có các file sau:
 
@@ -27,10 +32,17 @@ Tải model đọc chữ (cần Kaggle CLI và quyền xem dataset):
 kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b-model -p models/qwen3-4b-v2 --unzip
 ```
 
-**Thiếu trọng số:**
-- Thiếu file nào thì module đó tự dùng **bản giả** (PH3), và trang web hiện dòng "Đang dùng dữ liệu giả".
-- Thiếu model đọc chữ thì người dùng trả lời bằng nút bấm.
-- `MOCK=1` ép cả thị giác dùng bản giả.
+### Chế độ phân tích
+
+| Biến môi trường | Hành vi |
+|---|---|
+| `ACNE_MODE=auto` | Mặc định. Nạp M1/M2 và M3 độc lập. Nếu thiếu một module, đánh dấu cả lần chụp là demo. |
+| `ACNE_MODE=real` | Yêu cầu đủ các module thị giác, trọng số phân loại tổn thương, hiệu chỉnh và tệp điểm mốc. Khi chưa nạp đủ, health trả `ok=false` và dự đoán trả 503. |
+| `ACNE_MODE=demo` | Số liệu minh họa cố định. Biến cũ `MOCK=1` cũng ép chế độ này. |
+| `READER_URL` | Địa chỉ dịch vụ đọc tin nhắn nội bộ. Nếu vắng, vẫn có lựa chọn trên giao diện. |
+| `DATA_DIR` | Thư mục SQLite và ảnh. Mặc định là `backend/data`, trong Docker là `/data`. |
+
+Lỗi trong lúc suy luận không được thay bằng kết quả mẫu. Chỉ dùng chế độ thật để đánh giá KG8. Công cụ đánh giá từ chối các bản ghi `demo` hoặc `mock`.
 
 **Máy chạy:**
 - Chỉ cần CPU. Cả hệ thống dùng khoảng 4,6 GB RAM: app khoảng 1 GB, model đọc chữ 3,6 GB.
@@ -42,38 +54,54 @@ kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b-model -p models/q
 
 ## API (PH1)
 
-Người dùng ẩn danh:
-- `POST /api/users` trả về `{id}`. Trình duyệt giữ mã này và gửi lại trong header `X-User`.
-- Không có tên hay email.
+`GET /api/health` chỉ đọc tình trạng dịch vụ. `POST /api/session` tạo phiên nếu chưa có cookie hợp lệ. Cookie có HttpOnly, SameSite Strict và Secure khi chạy HTTPS. Phiên hết hạn sau 90 ngày và SQLite chỉ lưu dấu băm.
+
+Ứng dụng cũ tại cùng địa chỉ có thể gửi `X-User` đúng một lần tới `POST /api/session` để chuyển lịch sử sang cookie. Hãy đặt `ACNE_LEGACY_MIGRATION=0` sau thời gian chuyển đổi. Dữ liệu thử tại `.web-data/visits.sqlite3` dùng cấu trúc riêng và được giữ tại chỗ.
+
+Dùng mục **Trợ giúp** để tạo mã khôi phục có hiệu lực 90 ngày. Giữ kín mã. Mỗi mã dùng được một lần trên trình duyệt có lịch sử trống. Khôi phục thành công sẽ thu hồi phiên cũ. Ảnh và hội thoại của các lần lưu mới được dọn sau 90 ngày tính từ lúc lưu. Tác vụ chạy lúc khởi động và mỗi giờ khi máy chủ hoạt động. Hồ sơ tạo trước khi có thông báo lưu 90 ngày được giữ cho tới khi người dùng xóa.
+
+Dùng `ACNE_COOKIE_SECURE=1` khi triển khai HTTPS và giới hạn proxy tin cậy cho Uvicorn bằng `--forwarded-allow-ips`. Quota của ứng dụng nằm trong từng tiến trình. Triển khai ngoài máy cục bộ cần giới hạn bổ sung ở proxy. Các API đánh giá được khóa mặc định. Chỉ bật `ACNE_ENABLE_EVALUATION=1` trên máy chủ thử nghiệm riêng. Công cụ kiểm thử sẽ tự mở phiên.
 
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
 | GET | `/api/health` | Module nào đang chạy thật / giả, model đọc chữ có bật không |
-| POST | `/api/users` | Tạo mã người dùng ẩn danh |
+| POST | `/api/session` | Mở phiên trình duyệt |
+| POST | `/api/recovery`, `/api/recover` | Tạo mã dùng một lần, hoặc gửi JSON `{"code":"…"}` trên một phiên trống để khôi phục |
 | DELETE | `/api/users/me` | Xóa toàn bộ ảnh và kết quả của người dùng |
 | POST | `/api/quality` | PH2: kiểm tra chất lượng ảnh (`image`), không lưu |
 | POST | `/vision/predict` | Hợp đồng mục 3.1: M1 + M2 + M3, không lưu |
-| POST | `/api/scans` | `image`, `on_treatment`: cổng chất lượng, rồi thị giác, rồi lưu. Ảnh không đạt thì trả 422 với `detail.issues` |
+| POST | `/api/scans` | `image`, `consent=true`, `on_treatment` và `treatment_start_date` tùy chọn, cổng chất lượng, rồi thị giác, rồi lưu. Ảnh không đạt thì trả 422 với `detail.issues` |
 | GET | `/api/scans`, `/api/scans/{id}` | Danh sách / chi tiết lần chụp |
 | GET | `/api/scans/{id}/image` | Ảnh đã lưu (đã bỏ EXIF) |
 | DELETE | `/api/scans/{id}` | Xóa một lần chụp |
-| PUT | `/api/scans/{id}/dialogue` | Lưu kết quả hội thoại của lần chụp |
+| POST | `/api/scans/{id}/chat` | Gửi một lượt với `revision` hiện tại, nhận tin nhắn và trạng thái mới. Lượt trùng trả 409. |
+| POST | `/api/compare` | Nhận `base_id` và `new_id`. Hai lần chụp phải cùng chế độ và đúng thứ tự. Xem so sánh không làm đổi thông tin điều trị. |
+| PUT | `/api/scans/{id}/treatment` | Lưu `on_treatment` và `treatment_start_date` (YYYY-MM-DD, không sau ngày chụp) |
+| PUT | `/api/scans/{id}/dialogue` | Tương thích công cụ cũ, chỉ ghi khi chưa có lượt chat |
 | POST | `/dialogue/read`, `/dialogue/step` | Module của Khoa, giữ nguyên hợp đồng (xem [dialogue/README.md](../dialogue/README.md)) |
 | POST | `/tracking/compare` | Module của Khang, giữ nguyên hợp đồng |
-| GET | `/api/progress` | Mỗi lần chụp so với lần đầu (gọi `tracking.compare`, lưu kết quả để không tính lại) |
-| GET | `/api/report` | Báo cáo theo dõi dạng HTML để in hoặc lưu PDF |
+| GET | `/api/progress?demo=true` | Mỗi lần chụp so với lần đầu (gọi `tracking.compare`, lưu kết quả để không tính lại) |
+| GET | `/api/report?demo=true` | Báo cáo theo dõi dạng HTML để in hoặc lưu PDF |
 
-**Nối hội thoại với ảnh:**
-- Gửi `acne_type_probs` (M3) và `counts_by_type` (M1) của lần chụp vào `/dialogue/step`.
-- Nếu ảnh đếm được nốt/nang, câu sàng lọc trả về `checked: ["not_sung_dau"]`. Frontend tick sẵn ô này; người dùng phải xác nhận thì hội thoại mới dừng.
-- Ảnh không có tổn thương thì không gọi M3, vì M3 không có lớp "da bình thường"; hội thoại khi đó dùng phân bố đều.
+### Nối hội thoại với ảnh
+
+Mỗi lần chụp có `output`, `messages` và `revision`. Đọc chi tiết qua `GET /api/scans/{id}`. Gửi câu trả lời đến `POST /api/scans/{id}/chat` với phiên bản tương ứng.
+
+- Lượt sàng lọc cần danh sách `choices`. Danh sách rỗng thể hiện người dùng chủ động xác nhận không có dấu hiệu. Các ô trong `checked` chỉ là gợi ý.
+- Sau khi gọi `/dialogue/read`, cho người dùng xác nhận trước khi gửi `facts`, `reported` và `message`.
+- Khi hội thoại kết thúc, có thể gửi `question` nếu không bị dừng bởi cảnh báo. Dấu hiệu mới có thể mở bước xác nhận bổ sung.
+- Khi không phát hiện tổn thương, backend bỏ qua M3 và không dùng phân bố giả để phân loại.
+- `demo=true` hoặc `demo=false` chọn lịch sử cho báo cáo và tiến độ. Mặc định dùng chế độ hiện tại.
 
 ## CSDL (SQLite, `backend/db.py`)
 
 ```
 users(id PK, created)
+sessions(token_hash PK, user_id FK -> users ON DELETE CASCADE, expires)
+recovery(user_id PK, code_hash, expires)
 scans(id PK, user_id FK -> users ON DELETE CASCADE, created, image, width, height, on_treatment,
-      quality JSON, vision JSON, dialogue JSON, comparison JSON)
+      quality JSON, vision JSON, dialogue JSON, comparison JSON, revision, demo,
+      treatment_start_date, purge_after)
 ```
 
 - Ảnh lưu ở `DATA_DIR/images/<id>.jpg`. Ảnh được thu về cạnh dài 2048 px, bằng `resize_long_side` của M1, nên hộp tổn thương khớp với ảnh lưu. Ảnh được mã hóa lại nên mất EXIF (vị trí GPS, tên máy).
@@ -81,11 +109,11 @@ scans(id PK, user_id FK -> users ON DELETE CASCADE, created, image, width, heigh
 
 ## Cổng chất lượng ảnh (PH2, `backend/quality.py`)
 
-Cổng kiểm tra lần lượt:
-1. ảnh quá nhỏ;
-2. không thấy mặt (MediaPipe);
-3. mặt quá gần hoặc quá xa, mặt quay nghiêng;
-4. ảnh tối hoặc cháy sáng (kênh V trong vùng mặt);
+Chấp nhận JPG, PNG và WebP tĩnh tối đa 10 MiB và 16 triệu điểm ảnh. Kết quả gồm `ok`, `issues`, `checks`, `metrics` và `detector`. Khi thiếu MediaPipe, bộ dò Haar chỉ kiểm tra mặt và khoảng cách. Khi thiếu cả hai bộ dò, ứng dụng yêu cầu thử lại. Các bước kiểm tra gồm
+1. cạnh ngắn dưới 480 px,
+2. không thấy mặt (MediaPipe),
+3. mặt quá gần hoặc quá xa, mặt quay hoặc nghiêng đầu,
+4. ảnh tối hoặc cháy sáng (kênh V trong vùng mặt),
 5. ảnh mờ (phương sai Laplacian trong vùng mặt).
 
 Mỗi lỗi có một câu hướng dẫn tiếng Việt.
@@ -96,24 +124,16 @@ Mỗi lỗi có một câu hướng dẫn tiếng Việt.
 python -m backend.quality data/realset/images    # in số đo từng ảnh, rồi chỉnh THRESHOLDS trong quality.py
 ```
 
-## Test
+## Kiểm thử
 
-```bash
-docker run --rm -v "$PWD":/app -w /app acne-app python -m pytest -q tests/backend dialogue/tests
+Chạy sau khi đã dựng giao diện. Lệnh Playwright tự mở máy chủ demo ở cổng trống, dùng thư mục tạm và camera mô phỏng.
+
+```powershell
+uv pip install playwright
+.venv/Scripts/python.exe -m playwright install chromium
+$env:BROWSER_CHANNEL = ""
+.venv/Scripts/python.exe -m tests.web_demo
+.venv/Scripts/python.exe -m pytest tests/backend tests/test_web_quality.py tests/test_chat_integration.py tests/tracking dialogue/tests -ra --basetemp=".pytest_cache/web-$([guid]::NewGuid())"
 ```
 
-Test gồm:
-- 7 loại ảnh cho cổng chất lượng: tốt, mờ, tối, cháy sáng, không mặt, quá xa, quá nhỏ;
-- mặt quay nghiêng;
-- luồng đầy đủ: chụp, hội thoại, lần chụp thứ hai, theo dõi, báo cáo, xóa;
-- người khác không xem được dữ liệu;
-- đầu vào sai;
-- module thật khi có trọng số.
-
-Toàn bộ test của nhóm (`tests/`, `dialogue/tests`) cũng chạy được trong image này. Riêng test của Thọ và Khang cần thêm các gói dùng cho train (`pip install onnx onnxscript imagehash pandas pyarrow timm albumentations`).
-
-## Còn lại
-
-- **PH10:** quay video demo; thử trên ít nhất 2 điện thoại (Android, iPhone) và 2 trình duyệt.
-- **Camera trực tiếp** chỉ chạy trên `localhost` hoặc HTTPS. Điện thoại vào bằng `http://<IP>` thì nút "Mở camera" dùng camera của hệ điều hành; cách này vẫn chụp được.
-- **Link công khai** cần một server có HTTPS. Nhóm đã chốt chạy trên máy cá nhân qua wifi.
+Bộ kiểm thử đầy đủ yêu cầu thư viện trong `requirements.txt` ở gốc dự án. Dùng `python -m vision.e2e_backend` để kiểm tra với máy chủ có trọng số thật.

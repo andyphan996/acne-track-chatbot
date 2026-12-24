@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from dialogue.bank import UNKNOWN, load
+from dialogue.bank import load
 from dialogue.finetune.make_data import build, plain
 from dialogue.reader import VALUES, parse, prompt, split, target
 from dialogue.redflags import SCREENING

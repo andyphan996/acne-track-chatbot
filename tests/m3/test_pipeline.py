@@ -285,18 +285,18 @@ def test_committed_weights_consistent():
     import pytest
 
     from vision.m3.conformal import Conformal
-    from vision.m3.export_onnx import WEIGHTS
+    from vision.m3.service import ART as WEIGHTS
 
     meta = json.loads((WEIGHTS / "m3_meta.json").read_text(encoding="utf-8"))
     cp = Conformal.load(WEIGHTS / "conformal.json")
     assert abs(cp.qhat - meta["conformal"]["qhat"]) < 1e-9
-    from vision.m3.export_onnx import DINO
-    from vision.m3.train_head import Head
-
-    if (DINO / "head.npz").exists():  # phương án dự phòng: cùng bộ lớp
-        assert list(Head.load(DINO / "head.npz").classes) == meta["classes"]
+    head = WEIGHTS / "dinov2-base" / "head.npz"
+    if head.exists():
+        with np.load(head, allow_pickle=False) as weights:
+            assert list(weights["classes"]) == meta["classes"]
     if not (WEIGHTS / "m3.onnx").exists():
         pytest.skip("chưa có m3.onnx (tạo bằng python -m vision.m3.export_onnx)")
+    pytest.importorskip("onnxruntime")
     from vision.m3.service import M3Service
 
     out = M3Service().predict(Path(__file__).resolve().parents[1] / "data" / "face.jpg")
@@ -313,10 +313,11 @@ def test_service_rejects_onnx_meta_mismatch(tmp_path):
 
     import pytest
 
-    from vision.m3.export_onnx import WEIGHTS
+    from vision.m3.service import ART as WEIGHTS
 
     if not (WEIGHTS / "m3.onnx").exists():
         pytest.skip("chưa có m3.onnx")
+    pytest.importorskip("onnxruntime")
     from vision.m3.service import M3Service
 
     meta = json.loads((WEIGHTS / "m3_meta.json").read_text(encoding="utf-8"))

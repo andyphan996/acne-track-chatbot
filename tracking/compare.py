@@ -4,13 +4,14 @@ from __future__ import annotations
 
 from typing import Iterable
 
+import cv2
 import numpy as np
 
 from tracking import config
 from tracking.alignment import apply_boxes, estimate_transform
 from tracking.landmarks import LandmarkModelMissing, detect_landmarks
 from tracking.matching import centers, match_lesions
-from tracking.redness import mean_redness
+from tracking.redness import paired_redness_change
 from tracking.regions import FaceFrame, region_without_landmarks
 from tracking.schemas import CompareResponse, Lesion
 from tracking.status import StatusInput, decide_status, relative_change
@@ -41,8 +42,10 @@ def _try_landmarks(image, given, label: str, warnings: list[str]):
         return None
     try:
         lm = detect_landmarks(image)
-    except LandmarkModelMissing as e:
-        warnings.append(str(e))
+    except (LandmarkModelMissing, ImportError, RuntimeError, cv2.error):
+        message = "Chưa thể xác định điểm mốc khuôn mặt."
+        if message not in warnings:
+            warnings.append(message)
         return None
     if lm is None:
         warnings.append(f"Không thấy khuôn mặt trong {label}")
@@ -58,6 +61,8 @@ def compare(
     on_treatment: bool = False,
     base_landmarks: np.ndarray | None = None,
     new_landmarks: np.ndarray | None = None,
+    *,
+    treatment_days: int | None = None,
 ) -> dict:
     """So sánh ảnh mốc với ảnh mới.
 
@@ -65,6 +70,10 @@ def compare(
     hoặc bỏ trống ảnh (None) khi chỉ có danh sách tổn thương – khi đó không tính mức đỏ.
     """
     warnings: list[str] = []
+    if days_between is not None and days_between < 3:
+        warnings.append("Hai ảnh cách nhau dưới 3 ngày. Chưa đủ thời gian để đánh giá chắc chắn.")
+    if on_treatment and treatment_days is None:
+        warnings.append("Chưa có ngày bắt đầu điều trị nên chưa thể đánh giá thời gian điều trị.")
     base_l, new_l = _as_lesions(base_lesions), _as_lesions(new_lesions)
     base_b, new_b = _boxes(base_l), _boxes(new_l)
 
@@ -74,13 +83,19 @@ def compare(
     # 1. Căn chỉnh: đưa box của ảnh mới về hệ toạ độ ảnh mốc.
     aligned = False
     frame = None
+    area_scale = 1.0
     if lm_b is not None and lm_n is not None:
-        m = estimate_transform(lm_n, lm_b)
-        new_b_aligned = apply_boxes(m, new_b)
-        frame = FaceFrame(lm_b)
-        max_dist = config.MATCH_MAX_DIST_IOD * frame.iod
-        aligned = True
-    else:
+        try:
+            m = estimate_transform(lm_n, lm_b)
+            new_b_aligned = apply_boxes(m, new_b)
+            frame = FaceFrame(lm_b)
+            max_dist = config.MATCH_MAX_DIST_IOD * frame.iod
+            # Box bao dùng cho ghép tâm. Diện tích thật chỉ đổi theo |det(M)|.
+            area_scale = abs(float(np.linalg.det(m[:, :2])))
+            aligned = True
+        except (RuntimeError, ValueError, cv2.error):
+            frame = None
+    if not aligned:
         new_b_aligned = new_b
         if base_image is not None and new_image is not None and base_image.shape[:2] != new_image.shape[:2]:
             # Hai ảnh khác kích thước (ảnh gửi lại bị thu nhỏ, chụp máy khác…): quy đổi box về cỡ ảnh mốc.
@@ -88,6 +103,7 @@ def compare(
             sx = base_image.shape[1] / new_image.shape[1]
             sy = base_image.shape[0] / new_image.shape[0]
             new_b_aligned = new_b * np.array([sx, sy, sx, sy])
+            area_scale = sx * sy
         warnings.append("Không căn chỉnh được hai ảnh; giả định hai ảnh chụp cùng góc")
         if base_image is not None:
             h, w = base_image.shape[:2]
@@ -121,9 +137,10 @@ def compare(
     # 5. Mức đỏ.
     redness_change = None
     if base_image is not None and new_image is not None:
-        rb, rn = mean_redness(base_image, base_b), mean_redness(new_image, new_b)
-        if rb is not None and rn is not None:
-            redness_change = (rn - rb) / max(abs(rb), config.REDNESS_EPS)
+        inflammatory = config.SEVERE_TYPES | {"papule", "pustule"}
+        pairs = [(i, j) for i, j in mr.pairs
+                 if base_l[i].type in inflammatory and new_l[j].type in inflammatory]
+        redness_change = paired_redness_change(base_image, new_image, base_b, new_b, pairs)
     else:
         warnings.append("Thiếu ảnh nên không tính mức đỏ")
 
@@ -135,6 +152,7 @@ def compare(
             redness_change=redness_change,
             days_between=days_between,
             on_treatment=on_treatment,
+            treatment_days=treatment_days,
         )
     )
 
@@ -152,6 +170,7 @@ def compare(
 
     resp = CompareResponse(
         status=st.status,
+        inconclusive=days_between == 0,
         delta_total=round(st.delta_total, 4),
         new=len(mr.new),
         healed=len(mr.healed),
@@ -160,7 +179,7 @@ def compare(
         persisted=len(mr.pairs),
         base_count=len(base_l),
         new_count=len(new_l),
-        area_change=round(relative_change(_area(base_b), _area(new_b_aligned), floor=1.0), 4),
+        area_change=round(relative_change(_area(base_b), _area(new_b) * area_scale, floor=1.0), 4),
         aligned=aligned,
         reasons=st.reasons,
         warnings=warnings,

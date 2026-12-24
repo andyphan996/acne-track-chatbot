@@ -7,6 +7,7 @@ import unicodedata
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 KB = json.loads((Path(__file__).parent / "data" / "knowledge.json").read_text(encoding="utf-8"))
 MODEL_DIR = Path(os.environ.get("E5_DIR", "/models/e5"))
@@ -39,7 +40,9 @@ def doc_text(d):
     return f"{NAME[d['loai']]}. {SECTION[d['muc']]}. {d['text']}"
 
 
-DOCS = [Counter(tokens(doc_text(d))) for d in KB]
+# Tiêu đề nhóm như "phòng bệnh, nên tránh" có thể khớp dù đoạn văn không
+# nói tới từ khóa. BM25 chỉ dùng tên loại và nội dung, E5 vẫn có tiêu đề.
+DOCS = [Counter(tokens(f"{NAME[d['loai']]}. {d['text']}")) for d in KB]
 DF = Counter(t for d in DOCS for t in d)
 AVG = sum(sum(d.values()) for d in DOCS) / len(DOCS)
 
@@ -54,8 +57,19 @@ def bm25(query, k1=1.5, b=0.75):
     return out
 
 
-@lru_cache(1)
+# lru_cache có thể gọi hàm nhiều lần nếu hai luồng cùng gặp cache rỗng.
+# Khóa riêng cho từng cache vì _doc_vectors cũng gọi _model thông qua embed.
+_model_lock = Lock()
+_vectors_lock = Lock()
+
+
 def _model():
+    with _model_lock:
+        return _cached_model()
+
+
+@lru_cache(1)
+def _cached_model():
     if not (MODEL_DIR / "model.onnx").exists():
         return None
     import onnxruntime
@@ -78,8 +92,13 @@ def embed(texts):
     return np.stack(out)
 
 
-@lru_cache(1)
 def _doc_vectors():
+    with _vectors_lock:
+        return _cached_vectors()
+
+
+@lru_cache(1)
+def _cached_vectors():
     return embed(["passage: " + doc_text(d) for d in KB])
 
 
@@ -104,7 +123,7 @@ def has_lexical_match(query, docs):
     names = {t for n in NAME.values() for t in tokens(n)}
     words = {t for t in q if "_" not in t} - names
     for d in docs:
-        hit = q & set(tokens(f"{SECTION[d['muc']]}. {d['text']}"))  # tên mục ("nên tránh") cũng là nội dung đoạn
+        hit = q & set(tokens(d["text"]))
         if any("_" in t and not set(t.split("_")) & STOP for t in hit) or (words and len(hit & words) * 2 >= len(words)):
             return True
     return False

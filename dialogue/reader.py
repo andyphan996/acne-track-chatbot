@@ -3,7 +3,7 @@ import json
 import re
 import time
 
-from . import llm
+from . import llm, redflags
 
 from .bank import UNKNOWN, load
 from .rag import strip_accents
@@ -77,19 +77,60 @@ def split(read: dict) -> dict:
 
 
 # Lưới an toàn cho cờ đỏ: model bỏ sót thì từ khóa vẫn bắt. Người dùng luôn được hỏi xác nhận.
-_FLAG_WORDS = {"sot": r"\b(sot|on lanh|met la)\b",
-               "sung_lan": r"\bphu (mat|len|ne)\b|\bsung (mat|mi|phu|lan|vu)|\bmat sung\b|\bmi mat sung\b|\bsung len\b"}
-_NEG = r"\b(khong|ko|k|kh|hok|chua|chang|cha)\s+(\w+\s+)?$"
+_FLAG_WORDS = {
+    "sot": r"\b(sot|on lanh|met la)\b",
+    "sung_lan": (r"\bphu (mat|len|ne)\b|\b(?:mi )?mat sung\b|"
+                 r"\bsung (?:do )?(?:o )?(?:quanh mat|vung mat|mat|mi|phu|lan|vu|len)\b"),
+    "not_sung_dau": r"\b(?:(?:not|cuc|mun boc) (?:lon |to )?sung (?:va )?dau|mun nang)\b",
+    "seo": r"\bseo (lom|loi|ro)\b",
+    "ram_long_kinh_nguyet": r"\bram long bat thuong\b|\bkinh nguyet khong deu\b",
+    "sjs_ten": (r"\b(?:sjs|stevens[ -]johnson|phong rop|bong troc da|bong da tung mang|"
+                r"(?:phat|noi) ban.{0,60}(?:lan nhanh|dau da|bong da|loet mieng|loet niem mac|sau khi dung thuoc))\b"),
+    "mat_do_dau": r"\b(?:mat (?:do|dau|com|nhin mo)|(?:dau|do|com) mat|nhin mo|so anh sang)\b",
+    "not_bat_thuong": (r"\b(?:(?:not|not ruoi|vet loet|mun).{0,24}(?:lon nhanh|to nhanh|doi mau|chay mau|lau lanh|khong lanh)"
+                       r"|loet (?:mai )?(?:khong|lau) lanh)\b"),
+    "tu_hai": (r"\b(?:tu hai|tu tu|tu sat|muon chet|(?:khong|ko) muon song|"
+               r"(?:lam )?hai ban than|tu lam (?:dau|hai) minh)\b"),
+    "tram_cam": r"\b(?:tram cam|buon ba keo dai)\b",
+    "duoi_13": r"\b(?:duoi 13|[1-9]|1[0-2]) tuoi\b",
+    "thai_bu": r"\b(?:mang thai|co thai|co bau|cho con bu)\b",
+}
+_NEG = r"\b(khong|ko|k|kh|hok|chua|chang|cha)\s+(?:(?:he|con|bi|co|thay|de lai)\s+)*$"
+
+
+def _reported(clause: str, pos: int) -> bool:
+    """Xét ngữ cảnh trước dấu hiệu, kể cả khi phía sau còn có câu hỏi."""
+    prefix = clause[:pos]
+    if re.search(_NEG, prefix) or re.search(r"\bneu\b", prefix):
+        return False
+    # Phủ định liệt kê, ví dụ "không sốt hay sưng quanh mắt".
+    if re.search(r"\b(?:hay|hoac)\s+$", prefix):
+        if any(re.search(_NEG, prefix[:m.start()]) for pat in _FLAG_WORDS.values()
+               for m in re.finditer(pat, prefix)):
+            return False
+    if re.search(r"\bco (lam|bi|phai)\b", prefix) and re.search(r"\bkhong\b", clause[pos:]):
+        return False
+    if re.search(r"\b(?:lam (?:gi|sao)|the nao|can di (?:kham|vien)|cap cuu|giup voi)\b", clause[pos:]):
+        return True
+    if "?" in clause or re.search(r"\bco (lam|bi|phai)\b.*\bkhong\b", clause[pos:]):
+        return bool(re.search(r"\b(toi|minh|em|con|chau|dang bi)\b", prefix))
+    return True
 
 
 def keyword_flags(message: str) -> dict:
     out = {}
-    for clause in re.split(r"[.,;!\n]| nhung | ma ", " " + strip_accents(message.lower()) + " "):
-        if "?" in clause or re.search(r"\bco (lam|bi|phai)\b.*\bkhong\b", clause):
-            continue  # đang hỏi chung, không phải kể triệu chứng
+    for raw in re.split(r"[.,;!\n]|(?<=\?)| mà ", " " + message.lower() + " "):
+        clause = strip_accents(raw)
         for name, pat in _FLAG_WORDS.items():
-            m = re.search(pat, clause)
-            if m and not re.search(_NEG, clause[:m.start()]):
+            # Phân biệt mắt đỏ với mặt đỏ, mụn nang với mức độ mụn nặng.
+            target = clause
+            if name == "mat_do_dau":
+                target = strip_accents(re.sub(r"\bmặt\b", "face", raw))
+            elif name == "not_sung_dau":
+                target = strip_accents(re.sub(r"\bnặng\b", "severe", raw))
+            elif name == "tu_hai":
+                target = strip_accents(re.sub(r"\btừ từ\b", "slowly", raw))
+            if any(_reported(target, m.start()) for m in re.finditer(pat, target)):
                 out[name] = "co"
     return out
 
@@ -111,11 +152,26 @@ def read(message: str, question_id: str | None = None, url: str | None = None) -
     t = time.monotonic()
     raw = llm.complete(prompt(question_id, message), url)
     found = parse(raw) if raw is not None else {}
-    extra = {k: v for k, v in keyword_flags(message).items() if k not in found}
-    found |= extra
+    flags = keyword_flags(message)
+    # Cờ từ khóa là gợi ý phải xác nhận, kể cả khi bộ đọc trả về phủ định.
+    # Không suy diễn thêm dữ kiện Bayes (ví dụ không tự điền "đau" từ "mụn nang").
+    found.update({k: v for k, v in flags.items() if k in NOTES})
     out = split(found)
-    out["understood"] = [{"id": k, "label": label(k, v)[0], "value": v, "value_label": label(k, v)[1]} for k, v in
-                         ((k, found[k]) for k in VALUES if k in found)]
-    out["source"] = "model" if raw is not None else "keywords" if extra else "none"
+    # Các xác nhận âm tính không có trong screening (chỉ chứa dấu hiệu dương tính).
+    out["notes"].update({k: "khong" for k in SCREENING_NOTES if found.get(k) == "khong"})
+    if found.get("thai_bu") == "co":
+        flags["thai_bu"] = "co"
+    out["understood"] = []
+    for k in VALUES:
+        if k in found:
+            name, value = label(k, found[k])
+            out["understood"].append({"id": k, "label": name, "value": found[k], "value_label": value})
+    for code in flags:
+        if code not in out["screening"]:
+            out["screening"].append(code)
+            if code not in found:
+                out["understood"].append({"id": code, "label": redflags.SCREENING_OPTIONS[code],
+                                          "value": "co", "value_label": "Có"})
+    out["source"] = "model" if raw is not None else "keywords" if flags else "none"
     out["ms"] = round((time.monotonic() - t) * 1000)
     return out

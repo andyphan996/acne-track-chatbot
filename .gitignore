@@ -46,3 +46,8 @@ runs/
 .ruff_cache/
 # Dữ liệu người dùng của sản phẩm (ảnh khuôn mặt, kết quả): không commit
 backend/data/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+.web-data/
+*.sqlite3*

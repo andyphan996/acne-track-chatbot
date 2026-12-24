@@ -1,27 +1,29 @@
-# Không gửi trọng số, dữ liệu và kết quả vào ngữ cảnh build (trọng số gắn vào lúc chạy)
-models/
-data/raw/
-data/realset/
-data/m3/raw/
-runs/
-artifacts/
-kaggle_*
-dialogue/finetune/kaggle_data/
-dialogue/kiemthu/logs/
-backend/data/
-**/__pycache__
-.git
-.venv
-# Thêm 22/12/2026 (Thọ): ảnh ACNE04 đã xử lý (4,4 GB), trọng số và file cá nhân trên máy
-# trước đây lọt vào image qua `COPY . .`. ACNE04 chỉ dùng cho học thuật, không được đóng vào image.
-data/processed/
-**/*.onnx
-**/*.pt
-**/*.pth
-**/*.gguf
-**/*.pdf
-AGENTS.md
-.claude/
-.github/
-.pytest_cache/
-.ruff_cache/
+# Hai Dockerfile chỉ cần mã chạy ứng dụng, giao diện và các tệp cấu hình dưới đây.
+# Mặc định loại ảnh, hội thoại, cơ sở dữ liệu, trọng số và tệp riêng của máy.
+**
+!console_utf8.py
+!backend/*.py
+!backend/requirements.txt
+!dialogue/*.py
+dialogue/evaluate.py
+dialogue/render_table.py
+!dialogue/requirements.txt
+!dialogue/data/questions.json
+!dialogue/data/knowledge.json
+!tracking/*.py
+tracking/download_models.py
+tracking/eval_*.py
+tracking/sim.py
+!vision/*.py
+!vision/config.yaml
+!vision/m3/*.py
+!vision/m3/weights/m3_meta.json
+!frontend/package*.json
+!frontend/*.jsx
+!frontend/*.js
+!frontend/*.css
+frontend/*.test.*
+!frontend/index.html
+!frontend/public/guide.png
+!frontend/public/mark.svg
+!frontend/public/report-print.js

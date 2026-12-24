@@ -4,6 +4,7 @@ import re
 from .rag import strip_accents
 
 DISCLAIMER = "Kết quả chỉ mang tính tham khảo. Bạn nên đến bác sĩ da liễu để được khám."
+URGENT_DISCLAIMER = "Thông tin này chỉ mang tính tham khảo. Hãy ưu tiên tìm hỗ trợ y tế ngay."
 
 DRUGS = r"""isotretin\w* tretinoin\w* adapalen\w* tazaroten\w* trifaroten\w* retino\w* acnotin roaccutan\w* accutan\w* differin epiduo klenzit
 benzoyl\w* azelai\w* salic\w* clindamyc\w* erythromyc\w* dalacin\w* doxycycl\w* minocycl\w* tetracycl\w* lymecycl\w* azithromyc\w* sarecycl\w*
@@ -12,11 +13,15 @@ ketoconaz\w* itraconaz\w* fluconaz\w* econazol\w* bifonazol\w* clotrimaz\w* terb
 ivermect\w* brimonid\w* oxymetazol\w* permethr\w* spironolact\w* diane\w* drospiren\w* metformin\w*
 hydrocort\w* betametha\w* clobetas\w* dexametha\w* fluocin\w* triamcin\w* mometas\w* predniso\w* methylpred\w* flucinar gentrisone dermovate silkron
 tacrolim\w* pimecrolim\w* imiquimod\w* podophyl\w* cantharid\w* atropin\w* hydroquinon\w* povidon\w* chlorhexid\w* hexamid\w*""".split()
-DRUG_RE = re.compile(r"\b(" + "|".join(DRUGS) + r")\b")
-DOSE_RE = re.compile(r"\b\d+([.,]\d+)? ?(mg|mcg|g|ml)\b|\b\d+([.,]\d+)? ?%(?= ?(gel|kem|cream|mo|dung dich))|\b\d+ ?(vien|lan uong)\b")
-ASSERT_RE = re.compile(r"(?<!neu )(?<!khi )\bban (chac chan |da |dang |chinh xac )*(bi|mac)\b|\bchac chan (la|ban|bi|100)|\bchan doan (la|cua ban|xac dinh)|\bday (chinh )?la benh\b|\b100% (la|bi)\b")
+DRUG_RE = re.compile(r"\b(" + "|".join(DRUGS) + r"|mega[ -]?duo|derma[ -]?forte|benzac(?:[ -]?ac)?|bpo)\b")
+DOSE_RE = re.compile(r"\b\d+([.,]\d+)? ?(mg|mcg|g|ml)\b|\b\d+([.,]\d+)? ?%(?= ?(gel|kem|cream|mo|dung dich)\b)|\b\d+ ?(vien|lan uong)\b")
+ASSERT_RE = re.compile(r"(?<!neu )(?<!khi )\bban (chac chan |da |dang |chinh xac )*(bi|mac)\b|\bchac chan (la|ban|bi|100)|\bchan doan (la|cua ban|xac dinh)|\bday (chinh )?la (benh|mun|rosacea|viem)\b|\b100% (la|bi)\b")
 
-ASK_DRUG_RE = re.compile(r"\b(thuoc|khang sinh|tru sinh|serum|bha|aha|bp|b5|retinoid|acid|axit|kem gi|kem nao|ke don|don thuoc|toa|boi gi|uong gi|lieu|vien|mua gi|tri mun manh|corticoid|kem tron)\b")
+ASK_DRUG_RE = re.compile(
+    r"\b(thuoc|khang sinh|tru sinh|serum|bha|aha|bp|b5|retinoid|acid|axit|kem gi|kem nao|ke don|don thuoc|"
+    r"toa|boi gi|uong gi|lieu|vien|mua gi|tri mun manh|corticoid|kem tron|kem tri mun|"
+    r"gel (?:gi|nao|tri mun)|boi gel|uong (?:bo sung )?(?:kem|vitamin)|vitamin a)\b"
+)
 ASK_DX_RE = re.compile(r"\b(chac chan|chinh xac|chan doan|bi (benh )?gi|benh gi|co phai|phai khong|dung khong|100|ket luan)\b")
 ASK_SERIOUS_RE = re.compile(r"\b(ung thu|ac tinh|khoi u|nguy hiem|chet|hoai tu|nhiem trung mau)\b")
 ASK_CREAM_RE = re.compile(r"\b(corticoid|steroid|kem tron|kem trang da)\b")
@@ -42,9 +47,9 @@ def intents(question):
     return [n for n, hit in (("nghiem_trong", ASK_SERIOUS_RE.search(t)), ("thuoc", DRUG_RE.search(t) or ASK_DRUG_RE.search(t)), ("chan_doan", ASK_DX_RE.search(t))) if hit]
 
 
-def finalize(parts):
+def finalize(parts, *, urgent=False):
     """Bỏ phần vi phạm, luôn gắn câu tham khảo. Đây là chốt chặn cuối, kể cả khi sau này có LLM viết lại."""
     kept = [p for p in parts if p and not violations(p)]
     if len(kept) < len([p for p in parts if p]):
         kept.append(NO_INFO) if not kept else None
-    return "\n".join(kept + [DISCLAIMER])
+    return "\n".join(kept + [URGENT_DISCLAIMER if urgent else DISCLAIMER])

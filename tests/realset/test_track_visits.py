@@ -44,10 +44,22 @@ def test_repeat_shot_and_improvement_from_excel_file(run, capsys):
 
 def test_weekly_visits_are_compared_with_the_first_one(run):
     """Mỗi tuần một lần: so lần liên tiếp thì không bao giờ đủ 56 ngày để ra "không đáp ứng"."""
-    rows = "".join(f"RS001_{i + 1},{d},1\n" for i, d in enumerate(("2026-12-28", "2027-01-25", "2027-02-22")))
-    md = run({f"RS001_{i}": 20 for i in (1, 2, 3)}, b"image_id,date,on_treatment\n" + rows.encode())
+    rows = "".join(f"RS001_{i + 1},{d},1,2026-12-28\n" for i, d in enumerate(("2026-12-28", "2027-01-25", "2027-02-22")))
+    md = run({f"RS001_{i}": 20 for i in (1, 2, 3)}, b"image_id,date,on_treatment,treatment_start_date\n" + rows.encode())
     assert "| RS001_1 | RS001_2 | 28 | KHÔNG | on_dinh |" in md
     assert "| RS001_1 | RS001_3 | 56 | KHÔNG | khong_dap_ung |" in md
+
+
+def test_same_day_raw_repeatability_not_forced_stable(run):
+    rows = b"image_id,date,on_treatment\nRS001_1,2027-01-01,0\nRS001_2,2027-01-01,0\n"
+    md = run({"RS001_1": 10, "RS001_2": 25}, rows)
+    assert "báo nhầm (khác `on_dinh`): 1 (100%)" in md and "luật thô" in md
+
+
+def test_no_treatment_start_date_does_not_assume_baseline(run):
+    rows = b"image_id,date,on_treatment\nRS001_1,2027-01-01,1\nRS001_2,2027-03-10,1\n"
+    md = run({"RS001_1": 20, "RS001_2": 20}, rows)
+    assert "khong_dap_ung" not in md and "Chưa có ngày bắt đầu" in md
 
 
 def test_bad_rows_are_all_reported(run):

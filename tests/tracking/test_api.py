@@ -10,7 +10,7 @@ from tests.tracking.conftest import lesions_grid
 from tracking.api import app
 from tracking.landmarks import DEFAULT_MODEL
 
-client = TestClient(app)
+client = TestClient(app, client=("127.0.0.1", 50000))
 
 
 def _png(img):
@@ -42,9 +42,10 @@ def test_compare_with_images():
     assert r.json()["status"] == "on_dinh"
 
 
-def test_rejects_non_image():
+@pytest.mark.parametrize("data", [b"hello", b""])
+def test_rejects_non_image(data):
     payload = json.dumps({"base_lesions": [], "new_lesions": []})
-    r = client.post("/tracking/compare", data={"payload": payload}, files={"base_image": ("a.txt", b"hello", "text/plain")})
+    r = client.post("/tracking/compare", data={"payload": payload}, files={"base_image": ("a.txt", data, "text/plain")})
     assert r.status_code == 400
 
 
@@ -52,6 +53,50 @@ def test_rejects_bad_box():
     payload = json.dumps({"base_lesions": [{"box": [10, 10, 5, 5]}], "new_lesions": []})
     r = client.post("/tracking/compare", data={"payload": payload})
     assert r.status_code == 422
+
+
+def test_standalone_local_only():
+    remote = TestClient(app, client=("192.0.2.1", 50000))
+    payload = json.dumps({"base_lesions": [], "new_lesions": []})
+    assert remote.post("/tracking/compare", data={"payload": payload}).status_code == 403
+
+
+@pytest.mark.parametrize("field", ["base_lesions", "new_lesions"])
+def test_limits_lesion_count(field):
+    req = {"base_lesions": [], "new_lesions": []}
+    req[field] = [{"box": [10, 10, 20, 20]}] * 501
+    response = client.post("/tracking/compare", data={"payload": json.dumps(req)})
+    assert response.status_code == 422
+
+
+@pytest.mark.parametrize("limit", ["MAX_IMAGE_BYTES", "MAX_PIXELS"])
+def test_rejects_image_before_decoding(monkeypatch, limit):
+    from tracking import api
+
+    monkeypatch.setattr(api, limit, 8)
+    payload = json.dumps({"base_lesions": [], "new_lesions": []})
+    image = _png(np.zeros((10, 12, 3), np.uint8))
+    r = client.post("/tracking/compare", data={"payload": payload},
+                    files={"new_image": ("tiny.png", image, "image/png")})
+    assert r.status_code == 413
+
+
+def test_same_day_and_actual_treatment_length():
+    req = {"base_lesions": [], "new_lesions": [{"box": [1, 1, 4, 4], "type": "nodule"}],
+           "days_between": 0, "on_treatment": True}
+
+    def result():
+        return client.post("/tracking/compare", data={"payload": json.dumps(req)}).json()
+
+    row = result()
+    assert row["inconclusive"] and row["status"] != "xau_di"
+    assert any("dưới 3 ngày" in msg for msg in row["warnings"])
+    req.update(days_between=1)
+    assert any("dưới 3 ngày" in msg for msg in result()["warnings"])
+    req.update(days_between=60, new_lesions=[], treatment_days=12)
+    assert result()["status"] == "on_dinh"
+    req.update(treatment_days=56)
+    assert result()["status"] == "khong_dap_ung"
 
 
 FACE = Path(__file__).resolve().parents[1] / "data" / "face.jpg"

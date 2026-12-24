@@ -3,14 +3,20 @@
 Ngưỡng hiện là giá trị tạm, chọn trên ảnh thử của tests/backend. Khi có bộ ảnh điện thoại của nhóm (KG5),
 chạy `python -m backend.quality <thư mục ảnh>` để xem số đo từng ảnh rồi chỉnh THRESHOLDS.
 """
+import io
 import sys
+from math import atan2, degrees
 from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import Image, ImageOps
 
 from tracking.landmarks import IDX, LandmarkModelMissing, detect_landmarks
 
+from .config import MAX_IMAGE_BYTES as MAX_BYTES
+
+MAX_PIXELS = 16_000_000
 CHECK_SIDE = 1024  # đo trên ảnh thu về cạnh dài 1024 px, để ngưỡng không phụ thuộc độ phân giải
 THRESHOLDS = {
     "min_side": 480,  # cạnh ngắn của ảnh gốc
@@ -20,10 +26,15 @@ THRESHOLDS = {
     "face_min": 0.25,  # bề rộng mặt / bề rộng ảnh: nhỏ hơn là đứng quá xa
     "face_max": 0.95,  # lớn hơn là quá gần, mất một phần mặt
     "yaw": 0.18,  # mũi lệch khỏi giữa hai má (tỉ lệ bề rộng mặt): lớn hơn là quay nghiêng
+    "roll": 18,  # độ nghiêng của đường nối hai mắt
 }
 MESSAGES = {
     "too_small": "Ảnh quá nhỏ. Bạn chụp lại bằng camera điện thoại, không dùng ảnh chụp màn hình.",
-    "unreadable": "Không đọc được ảnh. Bạn thử chụp lại hoặc chọn ảnh JPG/PNG khác.",
+    "unreadable": "Không đọc được ảnh. Bạn thử chụp lại hoặc chọn ảnh JPG, PNG hoặc WebP khác.",
+    "too_large": f"Ảnh vượt quá {MAX_BYTES // (1024 * 1024)} MB. Hãy chọn ảnh nhỏ hơn.",
+    "too_many_pixels": "Ảnh vượt quá 16 triệu điểm ảnh. Hãy giảm độ phân giải.",
+    "animated": "Vui lòng dùng ảnh tĩnh.",
+    "detector_unavailable": "Không thể kiểm tra khuôn mặt lúc này. Hãy thử lại sau.",
     "no_face": "Không thấy khuôn mặt. Bạn chụp chính diện, để cả khuôn mặt nằm trong khung.",
     "blurry": "Ảnh bị mờ. Bạn giữ chắc máy, chạm vào màn hình để lấy nét rồi chụp lại.",
     "dark": "Ảnh hơi tối. Bạn ra chỗ sáng hơn, nên đứng gần cửa sổ, tránh ngược sáng.",
@@ -31,11 +42,49 @@ MESSAGES = {
     "too_far": "Mặt hơi nhỏ trong ảnh. Bạn đưa máy lại gần hơn.",
     "too_close": "Máy quá gần, mất một phần khuôn mặt. Bạn lùi ra một chút.",
     "turned": "Mặt đang quay nghiêng. Bạn nhìn thẳng vào máy.",
+    "tilted": "Đầu đang nghiêng. Hãy giữ đầu và máy ảnh thẳng.",
 }
 
 
 def _issue(code):
     return {"code": code, "message": MESSAGES[code]}
+
+
+def _report(issues, metrics, detector="none"):
+    codes = {i["code"] for i in issues}
+    checks = []
+
+    def add(key, label, *failures):
+        checks.append({"key": key, "label": label, "ok": codes.isdisjoint(failures)})
+
+    if not metrics:
+        add("file", "Tệp ảnh", *codes)
+    else:
+        add("resolution", "Độ phân giải", "too_small", "too_many_pixels")
+    if "sharpness" in metrics:
+        add("light", "Ánh sáng", "dark", "bright")
+        if "dark" not in codes:  # Ảnh tối làm sai số đo độ nét.
+            add("sharpness", "Độ nét", "blurry")
+        add("face", "Khuôn mặt", "no_face", "detector_unavailable")
+        if "face_ratio" in metrics:
+            label = "Góc chụp và khoảng cách" if detector == "mediapipe" else "Khoảng cách"
+            add("framing", label, "too_close", "too_far", "turned", "tilted")
+    order = list(MESSAGES)
+    issues.sort(key=lambda i: order.index(i["code"]))
+    return {"ok": not issues, "issues": issues, "metrics": metrics, "checks": checks, "detector": detector}
+
+
+def _haar(img):
+    """Dùng bộ dò OpenCV khi thiếu MediaPipe. Một số bản OpenCV không kèm Haar."""
+    cascade = cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
+    detector = cv2.CascadeClassifier(cascade)
+    if detector.empty():
+        raise FileNotFoundError(cascade)
+    faces = detector.detectMultiScale(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), 1.1, 5, minSize=(48, 48))
+    if not len(faces):
+        return None
+    x, y, w, h = map(int, max(faces, key=lambda box: box[2] * box[3]))
+    return x, y, x + w - 1, y + h - 1
 
 
 def _resize(bgr):
@@ -47,40 +96,56 @@ def _resize(bgr):
 def check(bgr: np.ndarray | None) -> dict:
     """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước."""
     if bgr is None:
-        return {"ok": False, "issues": [_issue("unreadable")], "metrics": {}}
+        return _report([_issue("unreadable")], {})
     h0, w0 = bgr.shape[:2]
     metrics = {"width": w0, "height": h0}
     if min(h0, w0) < THRESHOLDS["min_side"]:
-        return {"ok": False, "issues": [_issue("too_small")], "metrics": metrics}
+        return _report([_issue("too_small")], metrics)
+    if w0 * h0 > MAX_PIXELS:
+        return _report([_issue("too_many_pixels")], metrics)
     img = _resize(bgr)
     h, w = img.shape[:2]
     issues = []
+    box = None
+    detector = "mediapipe"
     try:
         pts = detect_landmarks(img)
-        metrics["face_check"] = True
-    except LandmarkModelMissing:
-        pts, metrics["face_check"] = None, False  # thiếu mô hình MediaPipe: bỏ qua kiểm tra mặt, đo trên cả ảnh
+    except (LandmarkModelMissing, ImportError, RuntimeError):
+        pts = None
+        detector = "haar"
+        try:
+            box = _haar(img)
+        except (AttributeError, OSError, cv2.error):
+            detector = "none"
+    metrics["face_check"] = detector != "none"
     if pts is not None:
         x0, y0 = np.maximum(pts.min(0), 0).astype(int)
         x1, y1 = np.minimum(pts.max(0), [w - 1, h - 1]).astype(int)
-        roi = img[y0:y1 + 1, x0:x1 + 1]
+        box = x0, y0, x1, y1
         right, left, nose = pts[IDX["face_side_r"]], pts[IDX["face_side_l"]], pts[IDX["nose_tip"]]
         face_w = float(np.linalg.norm(left - right))
         metrics["face_ratio"] = round(face_w / w, 3)
         # Vị trí mũi giữa hai má (0,5 = chính diện).
         t = float(np.dot(nose - right, left - right) / max(face_w ** 2, 1e-6))
         metrics["yaw"] = round(abs(t - 0.5), 3)
+        dx, dy = pts[IDX["eye_outer_l"]] - pts[IDX["eye_outer_r"]]
+        metrics["roll_degrees"] = round(abs(degrees(atan2(dy, dx))), 1)
+        if metrics["yaw"] > THRESHOLDS["yaw"]:
+            issues.append(_issue("turned"))
+        if metrics["roll_degrees"] > THRESHOLDS["roll"]:
+            issues.append(_issue("tilted"))
+    if box is not None:
+        x0, y0, x1, y1 = box
+        roi = img[y0:y1 + 1, x0:x1 + 1]
+        if detector == "haar":
+            metrics["face_ratio"] = round((x1 - x0 + 1) / w, 3)
         touches_edge = x0 <= 2 or y0 <= 2 or x1 >= w - 3 or y1 >= h - 3
         if metrics["face_ratio"] > THRESHOLDS["face_max"] or (touches_edge and metrics["face_ratio"] > 0.6):
             issues.append(_issue("too_close"))
         elif metrics["face_ratio"] < THRESHOLDS["face_min"]:
             issues.append(_issue("too_far"))
-        if metrics["yaw"] > THRESHOLDS["yaw"]:
-            issues.append(_issue("turned"))
-    elif metrics["face_check"]:
-        issues.append(_issue("no_face"))
-        roi = img
     else:
+        issues.append(_issue("no_face" if metrics["face_check"] else "detector_unavailable"))
         roi = img
     if roi.size == 0:
         roi = img
@@ -95,26 +160,46 @@ def check(bgr: np.ndarray | None) -> dict:
         issues.append(_issue("bright"))
     if metrics["sharpness"] < THRESHOLDS["sharpness"] and "dark" not in [i["code"] for i in issues]:
         issues.append(_issue("blurry"))  # ảnh tối thì Laplacian thấp sẵn: báo tối trước
-    order = list(MESSAGES)
-    issues.sort(key=lambda i: order.index(i["code"]))
-    return {"ok": not issues, "issues": issues, "metrics": metrics}
+    return _report(issues, metrics, detector)
+
+
+def _decode(data: bytes) -> tuple[np.ndarray | None, str | None]:
+    if len(data) > MAX_BYTES:
+        return None, "too_large"
+    try:
+        with Image.open(io.BytesIO(data), formats=("JPEG", "PNG", "WEBP")) as raw:
+            if raw.width * raw.height > MAX_PIXELS:
+                return None, "too_many_pixels"
+            if getattr(raw, "is_animated", False):
+                return None, "animated"
+            ImageOps.exif_transpose(raw, in_place=True)
+            if "A" in raw.getbands() or "transparency" in raw.info:
+                rgba = raw.convert("RGBA")
+                im = Image.new("RGB", raw.size, "white")
+                im.paste(rgba, mask=rgba.getchannel("A"))
+            else:
+                im = raw.convert("RGB")
+            return np.ascontiguousarray(np.asarray(im)[:, :, ::-1]), None
+    except Image.DecompressionBombError:
+        return None, "too_many_pixels"
+    except Exception:  # noqa: BLE001 - Pillow có thể phát sinh nhiều loại lỗi khi tệp bị hỏng
+        return None, "unreadable"
 
 
 def decode(data: bytes) -> np.ndarray | None:
-    """Bytes -> ảnh BGR đã xoay theo EXIF (ảnh điện thoại hay lưu xoay bằng EXIF)."""
-    from PIL import Image, ImageOps
+    """Trả ảnh BGR đã xoay theo EXIF và bỏ siêu dữ liệu, hoặc None với ảnh không hợp lệ."""
+    return _decode(data)[0]
 
-    import io
-    try:
-        im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
-    except Exception:  # noqa: BLE001 - mọi lỗi đọc ảnh đều là "ảnh không hợp lệ"
-        return None
-    return np.ascontiguousarray(np.asarray(im)[:, :, ::-1])
+
+def inspect_upload(data: bytes) -> tuple[np.ndarray | None, dict]:
+    """Giải mã một lần và trả cả lý do từ chối tệp cho giao diện."""
+    bgr, error = _decode(data)
+    return bgr, _report([_issue(error)], {}) if error else check(bgr)
 
 
 def main(argv=sys.argv[1:]):
     for path in sorted(p for a in argv for p in (Path(a).iterdir() if Path(a).is_dir() else [Path(a)])):
-        r = check(decode(path.read_bytes()))
+        _, r = inspect_upload(path.read_bytes())
         print(f"{path.name:<32} {'ĐẠT ' if r['ok'] else 'LỖI '} {[i['code'] for i in r['issues']]} {r['metrics']}")
 
 

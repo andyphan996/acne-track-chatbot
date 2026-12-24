@@ -9,10 +9,12 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 
 DEFAULT_MODEL = Path(__file__).resolve().parent.parent / "models" / "face_landmarker.task"
+_DETECT_LOCK = Lock()
 
 # Chỉ số điểm mốc Face Mesh dùng trong module (góc nhìn của NGƯỜI ĐƯỢC CHỤP).
 IDX = {
@@ -46,9 +48,7 @@ def _model_path() -> Path:
 def _landmarker():
     path = _model_path()
     if not path.exists():
-        raise LandmarkModelMissing(
-            f"Không thấy mô hình điểm mốc tại {path}. Chạy: python -m tracking.download_models"
-        )
+        raise LandmarkModelMissing("Chức năng xác định điểm mốc khuôn mặt chưa sẵn sàng.")
     from mediapipe.tasks.python import BaseOptions
     from mediapipe.tasks.python import vision
 
@@ -72,7 +72,9 @@ def _mp_image(rgb: np.ndarray):
 def detect_landmarks(image_bgr: np.ndarray) -> np.ndarray | None:
     """Trả mảng (478, 2) toạ độ pixel, hoặc None nếu không thấy khuôn mặt."""
     rgb = image_bgr[:, :, ::-1]
-    result = _landmarker().detect(_mp_image(rgb))
+    # Cả cổng ảnh và theo dõi dùng chung một bộ dò, kể cả lúc khởi tạo.
+    with _DETECT_LOCK:
+        result = _landmarker().detect(_mp_image(rgb))
     if not result.face_landmarks:
         return None
     h, w = image_bgr.shape[:2]

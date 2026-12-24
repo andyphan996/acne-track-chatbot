@@ -6,9 +6,10 @@
 
 `data/realset/private/visits.csv` (KHÔNG commit) do người thu thập điền, chỉ ghi ảnh CHÍNH DIỆN
 (ngày dạng 2026-12-28 hoặc 28/12/2026; on_treatment là 1 nếu đang điều trị, 0 nếu không):
-    image_id,date,on_treatment
-    RS001_1,2026-12-28,1
-    RS001_4,2027-01-11,1
+    image_id,date,on_treatment,treatment_start_date
+    RS001_1,2026-12-28,1,2026-12-26
+    RS001_4,2027-01-11,1,2026-12-26
+Cột treatment_start_date không bắt buộc. Nếu thiếu, không suy ra ngày bắt đầu từ ảnh đầu.
 Mỗi lần chụp được so với lần đầu của chính người đó (ảnh mốc). Các ảnh cùng ngày còn được so với nhau:
 da không đổi nên trạng thái phải là "on_dinh", khác đi là báo nhầm.
 """
@@ -42,8 +43,8 @@ def _day(text: str) -> date:
     raise ValueError(f"ngày không hợp lệ {text!r} (dùng 2026-12-28 hoặc 28/12/2026)")
 
 
-def read_visits(path: Path) -> dict[int, list[tuple[date, int, str, bool]]]:
-    """{người: [(ngày, số thứ tự ảnh, image_id, đang điều trị)] theo thời gian}. Gom mọi lỗi nhập rồi mới dừng."""
+def read_visits(path: Path) -> dict[int, list[tuple[date, int, str, bool, date | None]]]:
+    """Gom ảnh theo người và sắp theo ngày, giữ ngày bắt đầu điều trị nếu có."""
     people, errors, seen = defaultdict(list), [], set()
     for line, r in read_table(path, ["image_id", "date", "on_treatment"]):
         m = IMAGE_ID.match(r["image_id"])
@@ -54,8 +55,13 @@ def read_visits(path: Path) -> dict[int, list[tuple[date, int, str, bool]]]:
                 raise ValueError(f"{r['image_id']} bị lặp")
             if r["on_treatment"] not in ("0", "1"):
                 raise ValueError(f"on_treatment phải là 0 hoặc 1, đang là {r['on_treatment']!r}")
+            day = _day(r["date"])
+            treated = r["on_treatment"] == "1"
+            start = _day(r["treatment_start_date"]) if r.get("treatment_start_date") else None
+            if start and (not treated or start > day):
+                raise ValueError("Ngày bắt đầu điều trị không phù hợp với lần chụp.")
             seen.add(r["image_id"])
-            people[int(m[1])].append((_day(r["date"]), int(m[2]), r["image_id"], r["on_treatment"] == "1"))
+            people[int(m[1])].append((day, int(m[2]), r["image_id"], treated, start))
         except ValueError as e:
             errors.append(f"dòng {line}: {e}")
     if errors:
@@ -87,10 +93,14 @@ def compare_visits(people: dict, preds: dict[str, dict], images: Path) -> tuple[
             continue
         pairs = [(ok[0], s) for s in ok[1:]]
         pairs += [(a, b) for a, b in zip(ok[1:], ok[2:]) if a[0] == b[0]]  # chụp lặp ở các buổi sau
-        for (d0, _, a, _), (d1, _, b, treated) in pairs:
+        for (d0, _, a, _, _), (d1, _, b, treated, start) in pairs:
+            days = (d1 - d0).days
+            # Đo sai số lặp lại bằng luật thô, không dùng trạng thái giữ chỗ
+            # của giao diện khi hai ảnh cùng ngày. Loại tác động của điều trị ở phép đo này.
             r = compare(_bgr(images / f"{a}.jpg"), _bgr(images / f"{b}.jpg"),
-                        preds[a]["lesions"], preds[b]["lesions"], (d1 - d0).days, treated)
-            rows.append({"base": a, "new_image": b, "days": (d1 - d0).days, **r})
+                        preds[a]["lesions"], preds[b]["lesions"], days or None, treated and days > 0,
+                        treatment_days=(d1 - start).days if start and days else None)
+            rows.append({"base": a, "new_image": b, "days": days, **r})
     return rows, notes
 
 
@@ -98,6 +108,8 @@ def to_markdown(rows: list[dict]) -> str:
     lines = ["# Theo dõi trên ảnh thật (KG10)", "",
              f"Số cặp: {len(rows)} · căn chỉnh được: {sum(r['aligned'] for r in rows)}"]
     same = [r for r in rows if r["days"] == 0]
+    if same:
+        lines += ["", "Các cặp cùng ngày chỉ dùng để đo sai số lặp lại của luật thô, không kết luận diễn tiến."]
     for name, group in (("Chụp lại cùng ngày", same), ("Trong đó căn chỉnh được", [r for r in same if r["aligned"]])):
         if group:
             wrong = sum(r["status"] != "on_dinh" for r in group)

@@ -4,7 +4,7 @@ hiệu năng so với tập test chuẩn.
 Bước 1 – lấy dự đoán (chọn một):
     # chưa có backend: chạy M1, M2 (trọng số của Thọ trong models/) và M3 cục bộ cho cả thư mục
     python -m vision.predict_folder
-    # gọi API /vision/predict của backend (khi M1+M2+M3 đã gắn vào)
+    # gọi API của máy thử riêng có đủ M1+M2+M3 và ACNE_ENABLE_EVALUATION=1
     python -m realset.evaluate predict --url http://localhost:8000/vision/predict
     # hoặc chỉ M3, chạy ONNX cục bộ
     python -m realset.evaluate predict --m3-local
@@ -22,6 +22,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import numpy as np
 from sklearn.metrics import accuracy_score, cohen_kappa_score, f1_score
@@ -36,26 +37,56 @@ PRED = DATA / "predictions.jsonl"
 
 # ---- bước 1: dự đoán ---------------------------------------------------------------
 
+def _require_real(prediction: dict) -> None:
+    if prediction.get("demo") or prediction.get("mock"):
+        raise ValueError(f"{prediction['image_id']}: không thể đánh giá KG8 bằng dự đoán demo/mock.")
+
+
 def predict(images: Path, out: Path, url: str | None, field: str, m3_local: bool) -> int:
     files = sorted(images.glob("RS*.jpg"))
+    if not files:
+        raise ValueError(f"Không có ảnh RS*.jpg trong {images}")
+    client = None
     if m3_local:
         from vision.m3.service import M3Service
 
         svc = M3Service()
         fn = lambda p: svc.predict(p)  # noqa: E731
     elif url:
+        from urllib.parse import urlsplit
+
         import requests
+
+        client = requests.Session()
+        endpoint = urlsplit(url)
+        session_url = endpoint._replace(path="/api/session", query="", fragment="").geturl()
 
         def fn(p):
             with p.open("rb") as f:
-                r = requests.post(url, files={field: (p.name, f, "image/jpeg")}, timeout=120)
-            r.raise_for_status()
+                r = client.post(url, files={field: (p.name, f, "image/jpeg")}, timeout=120)
+            try:
+                r.raise_for_status()
+            except requests.HTTPError as exc:
+                raise ValueError(f"{p.name}: API trả HTTP {r.status_code}, dừng đánh giá.") from exc
             return r.json()
     else:
         raise SystemExit("Cần --url hoặc --m3-local")
-    with out.open("w", encoding="utf-8") as f:
-        for p in files:
-            f.write(json.dumps({"image_id": p.stem, **fn(p)}, ensure_ascii=False) + "\n")
+    # Chỉ thay tệp đích sau khi nhận đủ dự đoán thật. Đóng tệp trước khi đổi tên trên Windows.
+    tmp = NamedTemporaryFile(mode="w", dir=out.parent, encoding="utf-8", delete=False)
+    path = Path(tmp.name)
+    try:
+        with tmp:
+            if client is not None:
+                client.post(session_url, timeout=15).raise_for_status()
+            for p in files:
+                row = {**fn(p), "image_id": p.stem}
+                _require_real(row)
+                tmp.write(json.dumps(row, ensure_ascii=False) + "\n")
+        path.replace(out)
+    finally:
+        if client is not None:
+            client.close()
+        path.unlink(missing_ok=True)
     print(f"Đã ghi {len(files)} dự đoán vào {out}")
     return 0
 
@@ -63,12 +94,24 @@ def predict(images: Path, out: Path, url: str | None, field: str, m3_local: bool
 # ---- bước 2: độ đo ------------------------------------------------------------------
 
 def score(labels: list[dict], preds: list[dict]) -> dict:
+    for prediction in preds:
+        _require_real(prediction)
     P = {p["image_id"]: p for p in preds}
     rows = [r for r in labels if r["image_id"] in P]
     out: dict = {"n_images": len(rows), "n_missing_predictions": len(labels) - len(rows)}
 
     # M3: loại mụn
-    m3 = [(apply_merge(r["acne_type"].strip()), P[r["image_id"]]) for r in rows if P[r["image_id"]].get("acne_type_probs")]
+    m3 = []
+    for row in rows:
+        pred = P[row["image_id"]]
+        classes = pred.get("acne_type_probs")
+        if not classes:
+            continue
+        label = row["acne_type"].strip()
+        # Quy ước chấm KG8 riêng cho bộ 7 lớp. Giữ nhãn gốc nếu đầu ra có lớp riêng.
+        if label == "mun_nam" and label not in classes:
+            label = "mun_trung_ca"
+        m3.append((apply_merge(label), pred))
     if m3:
         y = [t for t, _ in m3]
         yhat = [max(p["acne_type_probs"], key=p["acne_type_probs"].get) for _, p in m3]

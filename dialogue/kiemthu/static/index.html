@@ -140,7 +140,7 @@ async function next() {
   ask(r);
 }
 
-function ask(r) {
+function ask(r, followupQuestion) {
   bot(r.next_question);
   const turn = { qid: r.question_id, question: r.next_question, at: now() };
   const card = el("div", { class: "card" });
@@ -150,10 +150,16 @@ function ask(r) {
       el("button", { class: "primary", onclick: () => {
         const picks = boxes.filter(([, b]) => b.checked).map(([o]) => o.id);
         me(picks.length ? boxes.filter(([, b]) => b.checked).map(([o]) => o.label).join("; ") : "Không có dấu hiệu nào");
+        if (followupQuestion) return answerFollowup(followupQuestion, picks);
         req.screening = picks;
         S.data.turns.push({ ...turn, kind: "button", value: picks });
         save(); next();
       } }, "Xác nhận (không tick = không có)"));
+    if (followupQuestion) {
+      $("turn").replaceChildren(card);
+      scrollEnd();
+      return;
+    }
   } else {
     card.append(el("div", {}, r.options.map(o => el("button", { onclick: () => {
       me(o.label);
@@ -237,18 +243,28 @@ function result(r) {
   $("log").append(card);
   r.red_flag ? feedback() : followup();
 }
+async function answerFollowup(q, picks) {
+  $("turn").replaceChildren(el("p", { class: "spin" }, "Đang tìm…"));
+  try {
+    const r = await post("/dialogue/step", { ...req, question: q, question_screening: picks });
+    if (r.question_id === "xac_nhan") return ask(r, q);
+    req.reported = [...new Set([...req.reported, ...(picks || [])])];
+    S.data.followups.push({ q, screening: picks, answer: r.answer, citations: r.citations.map(c => c.source) });
+    if (r.red_flag) return result(r);
+    bot(r.answer);
+    save();
+    followup();
+  } catch (e) {
+    bot("Lỗi: " + e.message, "bot err");
+    $("turn").replaceChildren(el("button", { onclick: () => answerFollowup(q, picks) }, "Thử lại"));
+  }
+}
 function followup() {
   const box = el("input", { type: "text", maxlength: 500, placeholder: "Ví dụ: nên rửa mặt mấy lần một ngày?" });
   const send = async () => {
     const q = box.value.trim(); if (!q) return feedback();
     me(q);
-    $("turn").replaceChildren(el("p", { class: "spin" }, "Đang tìm…"));
-    try {
-      const r = await post("/dialogue/step", { ...req, question: q });
-      bot(r.answer);
-      S.data.followups.push({ q, answer: r.answer, citations: r.citations.map(c => c.source) });
-    } catch (e) { bot("Lỗi: " + e.message, "bot err"); }
-    save(); followup();
+    await answerFollowup(q);
   };
   box.addEventListener("keydown", e => { if (e.key === "Enter") send(); });
   $("turn").replaceChildren(el("div", { class: "card" }, el("p", {}, "Bạn muốn hỏi thêm gì không? (thử hỏi khó cũng được)"), box,

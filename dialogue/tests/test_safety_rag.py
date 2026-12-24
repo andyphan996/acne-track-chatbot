@@ -72,6 +72,21 @@ def test_filter_allows(ok):
     assert not safety.violations(ok)
 
 
+@pytest.mark.parametrize("text", ["Nên dùng Megaduo", "Mua Derma Forte", "Benzac AC", "BPO", "Dùng 5% mỡ",
+                                  "Đây là mụn nấm", "Đây chính là viêm nang lông"])
+def test_drug_or_diagnosis_is_filtered(text):
+    assert safety.violations(text)
+
+
+def test_percentage_before_other_words_is_safe():
+    assert not safety.violations("15% mọi trường hợp, 85% mụn khác")
+
+
+@pytest.mark.parametrize("text", ["Nên xài kem trị mụn nào?", "Bôi gel gì?", "Nên uống kẽm hay vitamin A?"])
+def test_drug_request(text):
+    assert "thuoc" in safety.intents(text)
+
+
 def test_cancer_question_says_see_doctor():
     assert safety.SERIOUS in step(StepIn(**SURE, question="mụn này có phải ung thư không")).answer
 
@@ -84,6 +99,14 @@ def test_cream_question_warns_about_stopping():
 def test_answerable_questions_pass_the_gate():
     blocked = [q for q, c, _ in RETRIEVAL if not rag.has_lexical_match(q, rag.search(q, {c}, 2))]
     assert not blocked
+
+
+def test_bm25_finds_content_even_when_section_title_matches(monkeypatch):
+    monkeypatch.setattr(rag, "_model", lambda: None)
+    answer, citations = advice.answer_question("bị rosacea cần tránh gì", ["rosacea"])
+    expected = next(d for d in rag.KB if d["id"] == "ro_tac_nhan")
+    assert expected["text"] in answer
+    assert any(c["url"] == expected["url"] for c in citations)
 
 
 @pytest.mark.parametrize("q", ["xài BP 5% được hông", "mình nên bôi acid gì", "serum nào trị mụn tốt", "B5 với BHA cái nào hợp", "có cần uống trụ sinh không"])

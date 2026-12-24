@@ -1,0 +1,12 @@
+# Cài đặt gọn cho ACNE_MODE=demo, dùng lựa chọn và BM25.
+fastapi>=0.115,<1
+uvicorn>=0.30
+python-multipart>=0.0.20
+pydantic>=2.5,<3
+numpy>=2
+scipy>=1.11
+pillow>=11
+opencv-contrib-python>=4.10
+mediapipe>=0.10.14
+httpx>=0.27
+pytest>=8.3

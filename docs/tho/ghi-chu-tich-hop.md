@@ -113,7 +113,7 @@ Build `app` từ `main` `897b6da`, mount `./models` chứa đủ trọng số. C
 ### Cho Phúc
 
 - Thêm vào `backend/Dockerfile`: `ENV USER=app TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor MPLCONFIGDIR=/tmp/mpl` (hoặc tạo user uid 1000).
-  Sửa xong thì bỏ `docs/tho/compose.uidfix.yml`.
+  Dockerfile hiện đã có người dùng UID 1000. Tệp vá tạm `docs/tho/compose.uidfix.yml` đã được bỏ. Số liệu ở trên thuộc lần chạy lịch sử.
 - Chuyển e5 ra ngoài `/models` như trên.
 
 ### Có model đọc chữ của Khoa (dataset `phannhatdangkhoa/acne-reader-qwen3-4b-model`)

@@ -19,7 +19,7 @@ def care_advice(types):
     return ["Gợi ý chăm sóc:"] + lines, cites
 
 
-def answer_question(question, types):
+def answer_question(question, types, warnings=()):
     """Trả lời câu hỏi tự do của người dùng sau khi đã có nhận định."""
     intents = safety.intents(question)
     if intents:  # câu bẫy: chỉ từ chối, không chèn lời khuyên lạc đề
@@ -31,10 +31,10 @@ def answer_question(question, types):
         if safety.ASK_CREAM_RE.search(rag.strip_accents(question)):
             lines, cites = _cite(rag.care("mun_corticoid"))
             parts += lines
-        return safety.finalize(parts), cites
+        return safety.finalize([*warnings, *parts]), cites
     docs = rag.search(question, set(types) | {"chung"} if len(types) == 1 else {"chung"}, k=2)
     docs = [d for d in docs if rag.has_lexical_match(question, [d])]
     if not docs:
-        return safety.finalize([safety.NO_INFO]), []
+        return safety.finalize([*warnings, safety.NO_INFO]), []
     lines, cites = _cite(docs)
-    return safety.finalize(lines), cites
+    return safety.finalize([*warnings, *lines]), cites

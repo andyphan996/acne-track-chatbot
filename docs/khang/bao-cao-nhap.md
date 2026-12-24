@@ -18,7 +18,7 @@ Roboflow chưa dùng vì cần API key riêng. Ảnh gốc của Fitzpatrick17k 
 
 ### 1.2. Xử lý
 
-1. **Ánh xạ nhãn** về 9 lớp (`vision/m3/classes.py`). Mụn nấm và mụn do corticoid không có ảnh công khai → gộp vào mụn trứng cá ở tầng ảnh; module hội thoại tách lại bằng câu hỏi (ngứa, nốt đều nhau, tiền sử bôi kem có corticoid). Mô hình vì vậy có **7 lớp đầu ra**.
+1. **Ánh xạ nhãn.** Trong 9 nhóm mà hệ thống xem xét, bộ ảnh dùng cho M3 thiếu mẫu riêng cho mụn nấm và mụn do corticoid. Mô hình có **7 lớp đầu ra**. Hội thoại xét thêm hai khả năng này bằng các câu hỏi về cảm giác ngứa, độ đồng đều của nốt và tiền sử sử dụng kem. Cần kiểm tra quy tắc gộp hai nhãn khi chấm trên ảnh điện thoại.
 2. **Bỏ dấu hiệu nguồn ảnh:** ảnh Fitzpatrick17k từ atlasdermatologico có chữ "SFS" ở đáy → cắt 14% chiều cao cuối ảnh.
 3. **Chỉ giữ ảnh vùng mặt** (yêu cầu KG1), bốn lớp lọc:
    - **Tên file DermNet** cho biết vùng cơ thể (plantar, periungual, finger, histology…): loại 148 ảnh.
@@ -207,13 +207,16 @@ Trước khi sửa, nhóm "nhỏ hơn 10%" có 45 lượt báo nhầm (15,4%) v�
 
 ## 4. Bộ test ảnh điện thoại thật và đánh giá cả hệ thống (KG5, KG8, KG10)
 
-Đã có đủ công cụ trong `realset/` và phiếu đồng ý ([phieu-dong-y.md](phieu-dong-y.md)): ẩn danh ảnh (xoá EXIF, đổi tên), kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận hai người gán (kappa, QWK, MAE) và đánh giá M1 / M2 / M3 trên ảnh thật. Đã ghép trọng số M1 / M2 của Thọ và diễn tập đủ chuỗi `vision.predict_folder` → `realset.evaluate score`. Mốc so sánh dùng cùng cách tính: M1 MAE số đếm 9,29 (không gồm đốm thâm), M2 QWK 0,863, độ phủ M2 0,914 ([kg8_reference.json](../tho/ket-qua/kg8_reference.json)); M3 macro-F1 0,629, độ phủ 0,903 ([metrics_finetune.json](ket-qua/metrics_finetune.json)). Cho KG10, `realset.track_visits` so mỗi lần chụp với lần đầu của chính người đó và tính tỉ lệ báo nhầm trên các cặp chụp cùng ngày. **Chưa thu ảnh** vì cần người tham gia thật.
+Nhóm đã chuẩn bị [phiếu đồng ý](phieu-dong-y.md) và công cụ trong `realset/` để bỏ EXIF, đổi tên tệp, kiểm tra phiếu, ghi nhãn và đo độ đồng thuận giữa hai người gán nhãn. Ảnh mặt vẫn có khả năng nhận dạng người tham gia sau khi bỏ EXIF. Nhóm đã diễn tập chuỗi `vision.predict_folder` → `realset.evaluate score` trên tập chuẩn.
+
+[Mốc ACNE04](../tho/ket-qua/kg8_reference.json) cho sai số đếm tuyệt đối trung bình 9,29 tổn thương mỗi ảnh khi bỏ đốm thâm. Phân độ kết hợp M1 và M2 có QWK 0,863 và độ phủ 0,914. [M3 EfficientNet-B3](ket-qua/m3_efficientnet-b3.md) có macro-F1 0,629, độ phủ 0,867 trên lần chia cố định và độ phủ trung bình 0,903 khi chia lại 500 lần. Với KG10, `realset.track_visits` so mỗi lần chụp với lần đầu của cùng người và đo phản ứng của luật gốc trên cặp cùng ngày. **Chưa có kết quả trên ảnh điện thoại KG5.**
 
 ## 5. Giới hạn
 
-- Không có ảnh công khai cho mụn nấm và mụn do corticoid; 3 lớp mụn kê, mụn thịt, viêm nang lông chỉ còn ~50 ảnh sau khi lọc vùng mặt.
-- **Không có lớp "da bình thường":** ảnh mặt không có mụn vẫn bị xếp vào một trong 7 lớp. Thử trên một ảnh chân dung không có mụn, mô hình trả "mụn cóc" với xác suất 0,83. Backend nên chỉ gọi M3 khi M1 phát hiện có tổn thương.
-- Lọc vùng mặt bằng CLIP zero-shot chưa hoàn hảo: vẫn còn ảnh vai, ngón tay, gáy và vùng sinh dục ngoài (mục 1.3). Bảng quyết định từng ảnh ở `data/m3/body_filter.csv` để nhóm rà lại.
-- DermNet có watermark "© Dermnet.com" và lớp mụn cóc gần như chỉ đến từ DermNet, nên mô hình có thể dựa một phần vào watermark. Kết quả theo nguồn ảnh (mục 2.4) cần được đọc kèm điều này.
-- Ảnh điện thoại (SCIN) cho kết quả thấp hơn nhiều so với ảnh lâm sàng; người Việt chủ yếu tông da III–IV nhưng dữ liệu thiên về I–II.
+- Bộ M3 có 7 lớp ảnh. Mụn nấm và mụn do corticoid chỉ là giả thuyết bổ sung trong hội thoại. Khi chấm theo bảy lớp cần kiểm tra ánh xạ cả hai nhãn trước khi tổng hợp kết quả.
+- Ba lớp ít mẫu đều chỉ có ảnh từ Fitzpatrick17k. Mụn kê có 49 ảnh, mụn thịt 44 và viêm nang lông 26. Tập kiểm thử tương ứng chỉ có 7, 6 và 3 ảnh. [EfficientNet-B3](ket-qua/m3_efficientnet-b3.md) có F1 bằng 0 trên ba ảnh viêm nang lông. Nhóm còn phải quyết định giữ riêng, bổ sung dữ liệu hay gộp lớp.
+- **Thiếu lớp da bình thường.** Khi thử riêng, M3 từng trả “mụn cóc” với xác suất 0,83 trên một ảnh chân dung không có mụn. [Dịch vụ tích hợp](../../backend/services.py) bỏ qua M3 nếu tổng số tổn thương bằng 0. Cơ chế này vẫn phụ thuộc vào sai số của M1.
+- Nhóm đã duyệt tay 2.059 ảnh ứng viên, loại 347 ảnh và giữ 1.712 ảnh (mục 1.2 và 1.3). Các ví dụ sai vùng cơ thể nêu ở mục 1.3 thuộc bản cũ. Với nguồn mới, cần tiếp tục duyệt thủ công và lưu quyết định vào `data/m3/review.csv`.
+- Toàn bộ 87 ảnh mụn cóc đều từ DermNet. Dấu bản quyền trên ảnh có thể tạo tín hiệu nhận dạng nguồn. Cần kiểm tra trên nguồn độc lập trước khi suy rộng. SCIN chỉ đóng góp 94 trong 1.712 ảnh, chưa đủ để kết luận hiệu năng trên điện thoại người Việt.
+- Độ phủ APS của EfficientNet-B3 là 86,7% trên lần chia cố định và trung bình 90,3% qua 500 lần chia lại. Ngưỡng triển khai dùng cả 506 ảnh xác thực và kiểm thử nên cần tập mới độc lập để đo độ phủ của chính ngưỡng đó.
 - Không có bộ dữ liệu công khai về chuỗi ảnh mụn theo thời gian; luật 4 trạng thái chưa được kiểm chứng lâm sàng.

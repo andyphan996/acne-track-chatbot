@@ -8,6 +8,21 @@ on:
   pull_request:
 
 jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra Compose và dựng hai image
+        run: |
+          docker compose config --quiet
+          docker build -f dialogue/Dockerfile -t acne-dialogue:ci .
+          docker build -f backend/Dockerfile -t acne-app:ci .
+      - name: Kiểm tra quyền và các tệp cần thiết khi khởi động
+        run: |
+          docker run --rm --network none acne-dialogue:ci python -c 'import os, dialogue.cli; assert os.getuid() != 0'
+          docker run --rm --network none acne-app:ci python -c 'import os, backend.app, vision.service, vision.m3.service; assert os.getuid() != 0 and (backend.app.FRONTEND / "index.html").is_file()'
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -18,6 +33,17 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Dựng giao diện React
+        run: |
+          npm ci --prefix frontend
+          npm run format:check --prefix frontend
+          npm test --prefix frontend
+          npm run build --prefix frontend
       - name: Cài thư viện (PyTorch bản CPU)
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2
@@ -28,6 +54,7 @@ jobs:
       - name: ruff
         run: |
           ruff check .
+          python scripts/lint_repo.py
           ruff format --check vision data tests
       - name: pytest
         env:
@@ -36,3 +63,9 @@ jobs:
           python -m vision.install_models
           pytest -rs
           pytest dialogue/tests
+
+      - name: Kiểm thử trình duyệt với phiên và cơ sở dữ liệu tạm
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          BROWSER_CHANNEL="" python -m tests.web_demo

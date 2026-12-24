@@ -69,15 +69,15 @@ def test_unreadable_and_turned(monkeypatch):
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "MOCK", True)
+    monkeypatch.setattr(config, "ENABLE_EVALUATION", True)
     from backend.app import app
     with TestClient(app) as c:
-        uid = c.post("/api/users").json()["id"]
-        c.headers["X-User"] = uid
+        c.post("/api/session")
         yield c
 
 
 def upload(c, img, **form):
-    return c.post("/api/scans", files={"image": ("a.jpg", jpg(img), "image/jpeg")}, data=form)
+    return c.post("/api/scans", files={"image": ("a.jpg", jpg(img), "image/jpeg")}, data={"consent": "true", **form})
 
 
 @needs_face_model
@@ -94,16 +94,18 @@ def test_scan_flow(client, tmp_path):
     assert img.status_code == 200 and img.headers["content-type"] == "image/jpeg"
     assert b"Exif" not in img.content[:200]
     # Người khác không xem được.
-    other = c.post("/api/users").json()["id"]
-    assert c.get(f"/api/scans/{s1['id']}", headers={"X-User": other}).status_code == 404
-    assert c.get("/api/scans", headers={"X-User": "gia-mao"}).status_code == 401
+    other = TestClient(c.app)
+    assert other.get("/api/scans").status_code == 401
+    other.post("/api/session")
+    assert other.get(f"/api/scans/{s1['id']}").status_code == 404
+    other.close()
 
     # Hội thoại với xác suất từ ảnh, rồi lưu kết quả.
     v = s1["vision"]
     r = c.post("/dialogue/step", json={"acne_type_probs": v["acne_type_probs"], "counts_by_type": v["counts_by_type"]}).json()
     assert r["question_id"] == "sang_loc"
     assert c.put(f"/api/scans/{s1['id']}/dialogue", json={"facts": {"ngua": "co"}, "result": r}).json()["ok"]
-    assert c.get(f"/api/scans/{s1['id']}").json()["dialogue"]["facts"] == {"ngua": "co"}
+    assert "dialogue" not in c.get(f"/api/scans/{s1['id']}").json()
 
     # Lần chụp thứ hai -> theo dõi so với lần đầu.
     s2 = upload(c, cv2.flip(face(), 1), on_treatment="true").json()
@@ -124,20 +126,25 @@ def test_scan_flow(client, tmp_path):
 
 def test_bad_inputs(client):
     c = client
-    assert c.post("/api/scans", files={"image": ("a.jpg", b"x", "image/jpeg")}).json()["detail"]["issues"][0]["code"] == "unreadable"
+    assert c.post("/api/scans", data={"consent": "true"}, files={"image": ("a.jpg", b"x", "image/jpeg")}).json()["detail"]["issues"][0]["code"] == "unreadable"
     assert c.post("/vision/predict", files={"image": ("a.jpg", b"x", "image/jpeg")}).status_code == 400
     assert c.get("/api/scans/khongco").status_code == 404
     assert c.put("/api/scans/khongco/dialogue", json={}).status_code == 404
     assert c.post("/dialogue/step", json={"acne_type_probs": {"la": 1}}).status_code == 422
-    assert c.get("/").status_code == 200 and c.get("/static/app.js").status_code == 200
+    if (config.ROOT / "frontend/dist/index.html").is_file():
+        assert c.get("/").status_code == 200 and c.get("/mark.svg").status_code == 200
+    else:
+        assert c.get("/").status_code == 503
 
 
 @pytest.mark.skipif(not MODELS or not config.M3_ONNX.exists(), reason="thiếu trọng số thật trong models/")
 def test_real_modules(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "MOCK", False)
+    monkeypatch.setattr(config, "ENABLE_EVALUATION", True)
     from backend.app import app
     with TestClient(app) as c:
+        c.post("/api/session")
         assert c.get("/api/health").json()["modules"]["m1_m2"] == "that"
         r = c.post("/vision/predict", files={"image": ("a.jpg", jpg(face()), "image/jpeg")}).json()
         assert "mock" not in r and r["severity"] in {"nhe", "trung_binh", "nang", "rat_nang"}

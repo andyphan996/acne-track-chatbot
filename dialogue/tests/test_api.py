@@ -45,6 +45,14 @@ def test_model_flag_kept_when_keywords_disagree(model):
     assert C.post("/dialogue/read", json={"message": "không sốt"}).json()["screening"] == []
 
 
+def test_keyword_sign_not_erased_by_reader(model):
+    model["text"] = json.dumps({"sot": "khong", "seo": "khong"})
+    out = C.post("/dialogue/read", json={"message": "Bị sốt phải làm sao? Không sẹo."}).json()
+    assert out["screening"] == ["sot"]
+    assert out["notes"] == {"seo": "khong"}
+    assert {n["id"]: n["value"] for n in out["understood"]} == {"sot": "co", "seo": "khong"}
+
+
 def test_read_rejects_bad_input(model):
     assert C.post("/dialogue/read", json={"message": "x", "question_id": "khong_co"}).status_code == 422
     assert C.post("/dialogue/read", json={"message": ""}).status_code == 422

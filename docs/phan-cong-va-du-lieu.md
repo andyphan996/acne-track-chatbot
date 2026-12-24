@@ -296,7 +296,8 @@ Bảng theo dõi: https://claude.ai/artifact/7jUJeenYUK6njtS7nd43fE · Mỗi ng�
 - [ ] **KG5:** kiểm tra mỗi ảnh có phiếu đồng ý tương ứng; không còn thông tin cá nhân trong tên file hay metadata EXIF; hai người gán nhãn độc lập 10 ảnh để đo độ đồng thuận.
 - [x] **KG6:** test với chính một ảnh đã xoay, dịch, phóng to: sau khi căn chỉnh phải trùng gần như ảnh gốc (sai số điểm mốc vài pixel). Vẽ 5 vùng mặt lên ảnh để xem bằng mắt.
 - [x] **KG7:** tạo ca giả có đáp án biết trước: xóa bớt 30% box → trạng thái phải là "cải thiện"; thêm box và 1 nốt → "xấu đi"; giữ nguyên → "ổn định". Kiểm tra ghép cặp đúng trên các ca này.
-- [x] **KG8:** đối chiếu số liệu với kết quả TH10 trên tập test chuẩn để chắc cùng cách tính.
+- [ ] **KG8:** chấm trên ảnh điện thoại KG5 có đồng ý và nhãn đối chiếu, báo số ảnh đạt cổng chất lượng và so với mốc chuẩn theo cùng cách tính. [Mốc ACNE04](tho/ket-qua/kg8_reference.json) đã có, kết quả trên điện thoại còn chờ thu ảnh.
+- [ ] **KG10:** đo độ lặp lại trên các cặp ảnh cùng ngày và kiểm tra theo dõi qua nhiều ngày trên người tham gia đã đồng ý.
 
 ### Khoa – Hội thoại chủ động, an toàn, RAG, tổng hợp báo cáo
 

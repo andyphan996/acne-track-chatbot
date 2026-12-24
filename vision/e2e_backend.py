@@ -46,6 +46,8 @@ class Run:
         print(("PASS " if ok else "FAIL ") + name, shown)
 
     def upload(self, path: str, data: bytes, headers=None, form=None):
+        if path == "/api/scans":
+            form = {**(form or {}), "consent": "true"}
         files = {"image": ("a.jpg", data, "image/jpeg")}
         return self.c.post(path, files=files, headers=headers, data=form)
 
@@ -148,15 +150,12 @@ class Run:
 
     def user_flow(self):
         c = self.c
-        uid = c.post("/api/users").json()["id"]
-        H = {"X-User": uid}
-        self.check("không có X-User thì bị từ chối", c.get("/api/scans").status_code in (401, 422))
-        tiny = self.upload("/api/scans", jpg(Image.new("RGB", (40, 40))), headers=H)
+        tiny = self.upload("/api/scans", jpg(Image.new("RGB", (40, 40))))
         issues = tiny.json()["detail"]["issues"] if tiny.status_code == 422 else tiny.status_code
         self.check("ảnh quá nhỏ: /api/scans trả 422 có issues", tiny.status_code == 422, issues)
 
         face = frontal_face()
-        s1 = self.upload("/api/scans", jpg(face), headers=H)
+        s1 = self.upload("/api/scans", jpg(face))
         self.check(
             "chụp lần 1 qua cổng chất lượng và lưu (201)",
             s1.status_code == 201,
@@ -173,7 +172,7 @@ class Run:
             "acne_type_set": v.get("acne_type_set"),
             "quality_metrics": first["quality"]["metrics"],
         }
-        saved = c.get(f"/api/scans/{first['id']}/image", headers=H).content
+        saved = c.get(f"/api/scans/{first['id']}/image").content
         self.check("ảnh lưu không còn EXIF", not Image.open(io.BytesIO(saved)).getexif())
 
         body, o = self.dialogue(v)
@@ -183,15 +182,15 @@ class Run:
             "asked": len(body["facts"]),
             "result": o,
         }
-        r = c.put(f"/api/scans/{first['id']}/dialogue", headers=H, json=record)
+        r = c.put(f"/api/scans/{first['id']}/dialogue", json=record)
         self.check("lưu kết quả hội thoại", r.status_code == 200)
 
         # Lần 2: cùng ảnh, sáng hơn 10% (giả lập ngày khác, da không đổi)
         brighter = ImageEnhance.Brightness(face).enhance(1.1)
-        s2 = self.upload("/api/scans", jpg(brighter), headers=H, form={"on_treatment": "true"})
+        s2 = self.upload("/api/scans", jpg(brighter), form={"on_treatment": "true"})
         self.check("chụp lần 2 (201)", s2.status_code == 201)
         t = time.perf_counter()
-        pg = c.get("/api/progress", headers=H).json()
+        pg = c.get("/api/progress").json()
         comp = (pg["points"][-1]["comparison"] if pg["points"] else None) or {}
         self.res["progress"] = {
             "n_points": len(pg["points"]),
@@ -204,18 +203,18 @@ class Run:
             comp.get("status"),
         )
         self.check("cùng ảnh, chỉ đổi sáng: không ra 'xấu đi'", comp.get("status") != "xau_di")
-        rep = c.get("/api/report", headers=H)
+        rep = c.get("/api/report")
         rep_ok = rep.status_code == 200 and "tham khảo" in rep.text
         self.check("báo cáo HTML có câu tham khảo", rep_ok)
         if s2.status_code == 201:
-            r = c.delete(f"/api/scans/{s2.json()['id']}", headers=H)
+            r = c.delete(f"/api/scans/{s2.json()['id']}")
             self.check("xóa 1 lần chụp", r.status_code == 200)
-            left = c.get("/api/scans", headers=H).json()
+            left = c.get("/api/scans").json()
             self.check("còn 1 lần chụp sau khi xóa", len(left) == 1)
-        self.check("xóa toàn bộ dữ liệu", c.delete("/api/users/me", headers=H).status_code == 200)
+        self.check("xóa toàn bộ dữ liệu", c.delete("/api/users/me").status_code == 200)
         self.check(
             "mã người dùng hết hiệu lực sau khi xóa",
-            c.get("/api/scans", headers=H).status_code == 401,
+            c.get("/api/scans").status_code == 401,
         )
 
     def run(self) -> dict:
@@ -225,6 +224,8 @@ class Run:
         self.check("health: M1/M2 và M3 chạy thật", m["m1_m2"] == "that" and m["m3"] == "that", m)
         home = self.c.get("/")
         self.check("frontend phục vụ ở /", home.status_code == 200 and "<html" in home.text.lower())
+        self.check("chưa mở phiên", self.c.get("/api/scans").status_code == 401)
+        self.c.post("/api/session").raise_for_status()
         self.acne04()
         bad = self.upload("/vision/predict", b"not an image")
         self.check("ảnh hỏng: /vision/predict trả 400", bad.status_code == 400, bad.json())

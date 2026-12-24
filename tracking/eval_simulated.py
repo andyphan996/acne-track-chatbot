@@ -196,7 +196,8 @@ def _run(case):
     from tracking.regions import FaceFrame
 
     out = compare(None, None, case["base"], case["new"], case["days"], case["treat"],
-                  base_landmarks=case["lm_base"], new_landmarks=case["lm_new"])
+                  base_landmarks=case["lm_base"], new_landmarks=case["lm_new"],
+                  treatment_days=case["days"] if case["treat"] else None)
     m = estimate_transform(case["lm_new"], case["lm_base"])
     nb = apply_boxes(m, np.array([l["box"] for l in case["new"]], float).reshape(-1, 4))
     bb = np.array([l["box"] for l in case["base"]], float)
