@@ -90,10 +90,11 @@ def test_checklist_and_issues(monkeypatch, photo, case, code, failed):
     report = quality.check(photo)
     json.dumps(report, allow_nan=False)
     assert report["detector"] == "mediapipe"
-    assert report["ok"] == (case == "good")
+    assert report["ok"] == (case in ("good", "yaw", "roll"))  # lệch góc chỉ nhắc, không chặn
     if failed:
         assert any(issue["code"] == code and issue["message"] for issue in report["issues"])
-        assert any(c["key"] == failed and not c["ok"] for c in report["checks"])
+        check = next(c for c in report["checks"] if c["key"] == failed)
+        assert check["warn"] if report["ok"] else not check["ok"]
     else:
         assert len(report["checks"]) == 5
         assert all(c["label"] and c["ok"] for c in report["checks"])

@@ -57,15 +57,15 @@ def full_model(feature_net, classifier):
 
 
 def export(model, cfg: Preprocess, classes: list[str], conformal: Conformal | None, out_dir: Path,
-           backbone: str, tol: float = 1e-2) -> dict:
+           backbone: str, tol: float = 1e-2, outputs: tuple[str, ...] = ("probs",)) -> dict:
     import onnxruntime as ort
     import torch
 
     out_dir.mkdir(parents=True, exist_ok=True)
     onnx_path = out_dir / "m3.onnx"
     dummy = torch.randn(2, 3, cfg.size, cfg.size)
-    kwargs = dict(input_names=["pixel_values"], output_names=["probs"],
-                  dynamic_axes={"pixel_values": {0: "batch"}, "probs": {0: "batch"}}, opset_version=17)
+    kwargs = dict(input_names=["pixel_values"], output_names=list(outputs),
+                  dynamic_axes={n: {0: "batch"} for n in ("pixel_values", *outputs)}, opset_version=17)
     try:
         torch.onnx.export(model, (dummy,), str(onnx_path), dynamo=False, **kwargs)
     except TypeError:  # bản torch cũ không có tham số dynamo
@@ -74,10 +74,11 @@ def export(model, cfg: Preprocess, classes: list[str], conformal: Conformal | No
     # Kiểm tra: kết quả ONNX khớp PyTorch (tự kiểm thử KG4)
     x = torch.randn(4, 3, cfg.size, cfg.size)
     with torch.inference_mode():
-        ref = model(x).numpy()
+        ref = model(x)
+    ref = [r.numpy() for r in (ref if isinstance(ref, tuple) else (ref,))]
     sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
-    got = sess.run(None, {"pixel_values": x.numpy()})[0]
-    max_diff = float(np.abs(ref - got).max())
+    got = sess.run(None, {"pixel_values": x.numpy()})
+    max_diff = max(float(np.abs(a - b).max()) for a, b in zip(ref, got, strict=True))
     if max_diff >= tol:
         raise RuntimeError(f"ONNX lệch PyTorch {max_diff:.4f} >= {tol}")
 

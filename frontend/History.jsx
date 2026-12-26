@@ -121,15 +121,17 @@ export function Result({ data }) {
           : statuses[data.status] || 'Chưa thể đánh giá'}
       </h3>
       <p>{data.reasons.join(' · ')}</p>
-      <div className="vh-counts">
-        {changes.map(([key, n]) => (
-          <span key={key}>
-            <b>{n}</b>
-            {key}
-          </span>
-        ))}
-      </div>
-      <details className="vh-regions">
+      {data.new != null && (
+        <div className="vh-counts">
+          {changes.map(([key, n]) => (
+            <span key={key}>
+              <b>{n}</b>
+              {key}
+            </span>
+          ))}
+        </div>
+      )}
+      <details className="vh-regions" hidden={!Object.keys(data.by_region).length}>
         <summary>Chi tiết theo vùng mặt</summary>
         <table>
           <thead>

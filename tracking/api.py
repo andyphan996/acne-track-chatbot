@@ -43,7 +43,8 @@ def _read_image(f: UploadFile | None, name: str) -> np.ndarray | None:
             return np.ascontiguousarray(np.asarray(raw.convert("RGB"))[:, :, ::-1])
     except Image.DecompressionBombError as exc:
         raise HTTPException(413, f"{name} vượt quá 16 triệu điểm ảnh.") from exc
-    except (OSError, SyntaxError, ValueError) as exc:
+    # ModuleNotFoundError: ultralytics thay Image.open, gặp file lạ thì đòi pi_heif (ảnh HEIC)
+    except (ModuleNotFoundError, OSError, SyntaxError, ValueError) as exc:
         raise HTTPException(400, f"{name} không phải ảnh hợp lệ.") from exc
 
 

@@ -54,6 +54,12 @@ class M3Service:
         x = np.stack([preprocess(im, self.cfg) for im in images])
         return self.sess.run(None, {"pixel_values": x})[0].astype(np.float64)
 
+    def skin_score(self, image) -> float | None:
+        """Xác suất ảnh chụp mặt / vùng da (CLIP). None nếu file ONNX không có đầu ra này."""
+        if "skin" not in [o.name for o in self.sess.get_outputs()]:
+            return None
+        return float(self.sess.run(["skin"], {"pixel_values": preprocess(image, self.cfg)[None]})[0][0])
+
     def predict(self, image) -> dict:
         p = self.probs([image])[0]
         p = p / p.sum()

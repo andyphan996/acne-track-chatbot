@@ -353,6 +353,12 @@ def test_ensemble_export_averages_members(tmp_path):
     got = M3Service(tmp_path / "m3.onnx").probs([img])[0]
     assert np.abs(want - got).max() < 1e-4
 
+    assert M3Service(tmp_path / "m3.onnx").skin_score(img) is None
+    text = np.random.default_rng(1).normal(0, 0.01, (18, 32))
+    export(*ensemble_model([(net, cfg, heads[0]), (net, cfg2, heads[1])], text), None, tmp_path, "tiny", outputs=("probs", "skin"))
+    svc = M3Service(tmp_path / "m3.onnx")
+    assert 0 < svc.skin_score(img) < 1 and np.abs(want - svc.probs([img])[0]).max() < 1e-4
+
     heads[1].classes = heads[1].classes[::-1]
     with pytest.raises(ValueError, match="cùng danh sách lớp"):
         ensemble_model([(net, cfg, heads[0]), (net, cfg2, heads[1])])

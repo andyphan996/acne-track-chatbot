@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-from vision.m3.backbone import build_feature_net
+from vision.m3.backbone import BACKBONES, build_feature_net
 from vision.m3.conformal import Conformal
 from vision.m3.export_onnx import WEIGHTS, export, full_model, head_module
 from vision.m3.train_head import Head
@@ -28,8 +28,50 @@ MEMBERS = ("dinov2-base", "clip-vit-b32")
 CONFORMAL = WEIGHTS / "ket_hop" / "conformal.json"
 
 
-def ensemble_model(members: list[tuple]):
-    """members: [(mạng đặc trưng, Preprocess, Head)] -> (mô hình, Preprocess của đầu vào, tên lớp)."""
+# Câu mô tả cho CLIP: ảnh có chụp mặt / vùng da không. Chỉ dùng khi MediaPipe không thấy khuôn mặt.
+SKIN_PROMPTS = (
+    "a close-up photo of human skin",
+    "a photo of acne on a face",
+    "a photo of a person's cheek",
+    "a photo of a human face",
+    "a photo of a face in profile",
+    "a dermatology photo of a skin condition",
+)
+OTHER_PROMPTS = (
+    "a photo of an animal",
+    "a photo of food",
+    "a photo of a building",
+    "a photo of a landscape",
+    "a photo of a vehicle",
+    "a photo of an object",
+    "a photo of a plant",
+    "a photo of clothes",
+    "a screenshot of text",
+    "a drawing",
+    "a photo of a room",
+    "a photo of a wall",
+)
+
+
+def skin_text() -> np.ndarray:
+    """Đặc trưng chữ (n câu, 512) của CLIP, đã chuẩn hoá: SKIN_PROMPTS trước, OTHER_PROMPTS sau."""
+    import torch
+    from transformers import CLIPTextModelWithProjection, CLIPTokenizer
+
+    name = BACKBONES["clip-vit-b32"][0]
+    model = CLIPTextModelWithProjection.from_pretrained(name).eval()
+    tokens = CLIPTokenizer.from_pretrained(name)([*SKIN_PROMPTS, *OTHER_PROMPTS], padding=True, return_tensors="pt")
+    with torch.inference_mode():
+        e = model(**tokens).text_embeds
+    return (e / e.norm(dim=-1, keepdim=True)).numpy()
+
+
+def ensemble_model(members: list[tuple], text: np.ndarray | None = None):
+    """members: [(mạng đặc trưng, Preprocess, Head)] -> (mô hình, Preprocess của đầu vào, tên lớp).
+
+    `text`: đặc trưng chữ của skin_text(); có thì mô hình trả thêm xác suất ảnh chụp da, tính từ đặc trưng
+    ảnh của thành viên cuối (CLIP).
+    """
     import torch
     from torch import nn
 
@@ -44,6 +86,8 @@ def ensemble_model(members: list[tuple]):
         def __init__(self):
             super().__init__()
             self.nets = nn.ModuleList([full_model(net, head_module(head)) for net, _, head in members])
+            if text is not None:
+                self.register_buffer("text", torch.tensor(text.T, dtype=torch.float32))
             for i, (_, cfg, _) in enumerate(members):
                 # x chuẩn hoá theo base; đổi sang chuẩn hoá của mô hình i: x * scale + shift
                 std = np.array(cfg.std)
@@ -52,9 +96,14 @@ def ensemble_model(members: list[tuple]):
                 self.register_buffer(f"shift{i}", torch.tensor(shift, dtype=torch.float32).view(1, 3, 1, 1))
 
         def forward(self, pixel_values):
-            p = [net(pixel_values * getattr(self, f"scale{i}") + getattr(self, f"shift{i}"))
-                 for i, net in enumerate(self.nets)]
-            return torch.stack(p).mean(0)
+            p = []
+            for i, net in enumerate(self.nets):
+                f = net.features(pixel_values * getattr(self, f"scale{i}") + getattr(self, f"shift{i}"))
+                p.append(torch.softmax(net.classifier(f), dim=-1))
+            p = torch.stack(p).mean(0)
+            if text is None:
+                return p
+            return p, torch.softmax(100 * f @ self.text, dim=-1)[:, : len(SKIN_PROMPTS)].sum(-1)
 
     return Ensemble().eval(), base, classes
 
@@ -100,9 +149,9 @@ def build(out: Path, int8: bool = True, members=MEMBERS, weights: Path = WEIGHTS
     for name in members:
         net, cfg = build_feature_net(name)
         parts.append((net, cfg, Head.load(weights / name / "head.npz")))
-    model, cfg, classes = ensemble_model(parts)
+    model, cfg, classes = ensemble_model(parts, skin_text())
     cp = Conformal.load(conformal) if conformal.exists() else None
-    meta = export(model, cfg, classes, cp, out, "+".join(members))
+    meta = export(model, cfg, classes, cp, out, "+".join(members), outputs=("probs", "skin"))
     if int8:
         compress(out / "m3.onnx")
     meta["int8_weights"] = int8

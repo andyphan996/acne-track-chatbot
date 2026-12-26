@@ -28,6 +28,8 @@ if MODE not in ("auto", "real", "demo"):
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 STORE_MAX_SIDE = 2048  # bằng resize_long_side của M1, nên hộp tổn thương khớp ảnh lưu. Ảnh lưu thu về cạnh dài 2048 px và bỏ EXIF (vị trí GPS, máy chụp)
 
+UPSCALE_SIDE = 1024  # ảnh nhỏ hơn thì phóng lên cạnh dài này: M1 đỡ bỏ sót nốt nhỏ (docs/khang/ket-qua/nhan_moi_anh.md)
+
 COOKIE_SECURE = os.getenv("ACNE_COOKIE_SECURE", "0") == "1"
 SESSION_SECONDS = 90 * 86400
 RETENTION_SECONDS = 90 * 86400

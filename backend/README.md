@@ -110,20 +110,24 @@ scans(id PK, user_id FK -> users ON DELETE CASCADE, created, image, width, heigh
 
 ## Cổng chất lượng ảnh (PH2, `backend/quality.py`)
 
-Chấp nhận JPG, PNG và WebP tĩnh tối đa 10 MiB và 16 triệu điểm ảnh. Kết quả gồm `ok`, `issues`, `checks`, `metrics` và `detector`. Khi thiếu MediaPipe, bộ dò Haar chỉ kiểm tra mặt và khoảng cách. Khi thiếu cả hai bộ dò, ứng dụng yêu cầu thử lại. Các bước kiểm tra gồm
-1. cạnh ngắn dưới 480 px,
-2. không thấy mặt (MediaPipe),
-3. mặt quá gần hoặc quá xa, mặt quay hoặc nghiêng đầu,
-4. ảnh tối hoặc cháy sáng (kênh V trong vùng mặt),
-5. ảnh mờ (phương sai Laplacian trong vùng mặt).
+Chấp nhận JPG, PNG và WebP tĩnh tối đa 10 MiB và 16 triệu điểm ảnh. Kết quả gồm `ok`, `issues`, `checks`, `metrics` và `detector`. Khi thiếu MediaPipe, bộ dò Haar chỉ kiểm tra mặt và khoảng cách. Khi thiếu cả hai bộ dò, ứng dụng yêu cầu thử lại. 
 
-Mỗi lỗi có một câu hướng dẫn tiếng Việt.
+Mỗi mục trong `issues` có `blocking`: `true` thì ảnh bị từ chối, `false` thì ảnh vẫn được phân tích và ứng dụng chỉ nhắc. `checks` có thêm `warn`, `metrics.view` là góc mặt thật (`null` nếu không thấy mặt).
 
-**Ngưỡng hiện là tạm**, chọn trên ảnh thử sinh từ `tests/data/face.jpg`. Khi có ảnh điện thoại của nhóm (KG5):
+| Kiểm tra | Nhắc | Chặn |
+|---|---|---|
+| Cạnh ngắn | dưới 480 px | dưới 240 px |
+| Khuôn mặt | không thấy mặt nhưng là ảnh da (`close_up`) | không có da (`no_face`) |
+| Khoảng cách, góc quay, nghiêng đầu | luôn chỉ nhắc | riêng ô má trái / phải: nhầm bên, chưa quay, không thấy mặt |
+| Ánh sáng, độ nét | hơi tối, hơi cháy sáng, hơi mờ | quá tối, quá cháy sáng, quá mờ |
+
+Mỗi lỗi có một câu hướng dẫn tiếng Việt. **Ngưỡng hiện là tạm**, chưa chỉnh trên ảnh điện thoại thật. Khi có ảnh của nhóm (KG5):
 
 ```bash
 python -m backend.quality data/realset/images    # in số đo từng ảnh, rồi chỉnh THRESHOLDS trong quality.py
 ```
+
+Số đo để chọn luật này: [nhan_moi_anh.md](../docs/khang/ket-qua/nhan_moi_anh.md). Hai ảnh chính khác góc mặt, hoặc có ảnh mờ, nhỏ, chụp xa thì `/api/compare` trả `status`, `new`, `healed`, `persisted` là `null` kèm lý do trong `warnings`.
 
 ## Kiểm thử
 

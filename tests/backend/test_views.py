@@ -146,3 +146,18 @@ def test_purge_removes_side_photos(client, tmp_path):
         conn.execute("UPDATE scans SET purge_after=1")
     assert web.db().purge_expired(tmp_path, 2) == 1
     assert not list((tmp_path / "images").iterdir())
+
+
+def test_any_angle_is_accepted_but_different_angles_are_not_compared(client):
+    front, side = post(client, image=FRONT), post(client, image=LEFT)
+    assert side.status_code == 201 and [i["code"] for i in side.json()["quality"]["issues"]][0] == "turned"
+    out = client.post("/api/compare", json={"base_id": front.json()["id"], "new_id": side.json()["id"]}).json()
+    assert out["status"] is None and out["healed"] is None and "khác góc" in out["warnings"][0]
+    again = post(client, image=LEFT).json()
+    out = client.post("/api/compare", json={"base_id": side.json()["id"], "new_id": again["id"]}).json()
+    assert out["status"] and out["healed"] == 0
+
+
+def test_small_photos_are_enlarged_and_large_ones_shrunk():
+    size = lambda h, w: web.fit_size(np.zeros((h, w, 3), np.uint8)).shape[:2]  # noqa: E731
+    assert size(400, 300) == (1024, 768) and size(1500, 1200) == (1500, 1200) and size(4096, 2048) == (2048, 1024)

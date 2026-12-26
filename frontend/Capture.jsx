@@ -10,6 +10,7 @@ import {
   Eye,
   LockKeyhole,
   ArrowRight,
+  CircleAlert,
   CircleCheck,
   CircleX,
   RotateCcw,
@@ -19,7 +20,11 @@ import {
 } from 'lucide-react'
 const tips = [
   [SunMedium, 'Ánh sáng tự nhiên', 'Đứng gần cửa sổ, tránh ánh sáng ngược.'],
-  [ScanFace, 'Nhìn thẳng vào camera', 'Giữ khuôn mặt ở giữa khung hình.'],
+  [
+    ScanFace,
+    'Góc nào cũng được',
+    'Chính diện, nghiêng hay chụp gần vùng da đều phân tích được. Nhìn thẳng là tốt nhất để theo dõi.',
+  ],
   [Eye, 'Để mặt mộc', 'Vén tóc, tháo kính và tắt bộ lọc làm đẹp.'],
 ]
 const FRONT = 'chinh_dien'
@@ -219,8 +224,8 @@ export default function Capture({ api, navigate, demo, ready }) {
       <div className="intro">
         <h1>Phân tích làn da</h1>
         <p>
-          Chụp hoặc tải ảnh khuôn mặt để bắt đầu theo dõi tình trạng mụn. Thêm ảnh má trái và má
-          phải để thấy đủ hai bên mặt.
+          Chụp hoặc tải ảnh khuôn mặt ở bất kỳ góc nào để bắt đầu theo dõi tình trạng mụn. Có thể
+          thêm ảnh má trái và má phải để thấy đủ hai bên mặt.
         </p>
       </div>
       <ViewTabs views={VIEWS} value={view} onChange={open} disabled={!!busy} done={passed} />
@@ -269,17 +274,23 @@ export default function Capture({ api, navigate, demo, ready }) {
         <div className="setup">
           {report ? (
             <>
-              <h2>{report.ok ? 'Ảnh đạt yêu cầu' : 'Cần chụp lại ảnh'}</h2>
+              <h2>
+                {!report.ok
+                  ? 'Cần chụp lại ảnh'
+                  : report.issues.length
+                    ? 'Ảnh dùng được'
+                    : 'Ảnh đạt yêu cầu'}
+              </h2>
               <div className="checks">
                 {report.checks.map((c) => (
                   <div className={c.ok ? '' : 'bad'} key={c.key}>
-                    {c.ok ? <CircleCheck /> : <CircleX />}
+                    {!c.ok ? <CircleX /> : c.warn ? <CircleAlert /> : <CircleCheck />}
                     {c.label}
                   </div>
                 ))}
               </div>
               {report.issues.map((x) => (
-                <p key={x.code} className="error">
+                <p key={x.code} className={x.blocking ? 'error' : 'notice'}>
                   {x.message}
                 </p>
               ))}
@@ -310,7 +321,7 @@ export default function Capture({ api, navigate, demo, ready }) {
               )}
               {report.ok && !passed[FRONT] && (
                 <button className="primary" type="button" onClick={() => open(FRONT)}>
-                  Chụp ảnh chính diện <ArrowRight />
+                  Chụp ảnh chính <ArrowRight />
                 </button>
               )}
               {report.ok && passed[FRONT] && (

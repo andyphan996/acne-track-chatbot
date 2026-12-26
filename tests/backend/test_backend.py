@@ -31,10 +31,13 @@ def variants() -> dict[str, tuple[np.ndarray, str | None]]:
     return {
         "tot": (f, None),
         "mo": (cv2.GaussianBlur(f, (0, 0), 6), "blurry"),
-        "toi": ((f * 0.25).astype(np.uint8), "dark"),
+        "toi": ((f * 0.12).astype(np.uint8), "dark"),
         "chay_sang": (np.clip(f.astype(int) * 2 + 120, 0, 255).astype(np.uint8), "bright"),
         "khong_mat": (noise, "no_face"),
-        "nho": (cv2.resize(f, (300, 320)), "too_small"),
+        "nho": (cv2.resize(f, (200, 215)), "too_small"),
+        "hoi_nho": (cv2.resize(f, (400, 431)), "too_small"),
+        "hoi_toi": ((f * 0.3).astype(np.uint8), "dark"),
+        "da_can_canh": (f[430:, 150:560], "close_up"),
         "xa": (far, None),  # quá xa: báo "không thấy mặt" hoặc "đưa máy lại gần" đều được
     }
 
@@ -48,7 +51,9 @@ def test_quality_gate(name):
     if name == "tot":
         assert r["ok"], r
     elif name == "xa":
-        assert not r["ok"] and set(codes) & {"no_face", "too_far"}
+        assert set(codes) & {"no_face", "too_far"}
+    elif name in ("hoi_nho", "hoi_toi", "da_can_canh"):  # vẫn nhận, chỉ nhắc
+        assert want in codes and r["ok"], r
     else:
         assert want in codes and not r["ok"], r
     assert all(i["message"] for i in r["issues"])

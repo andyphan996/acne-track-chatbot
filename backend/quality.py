@@ -1,5 +1,9 @@
 """Cổng chất lượng ảnh (PH2): độ nét, ánh sáng, khuôn mặt, khoảng cách, góc quay.
 
+Mỗi lỗi có `blocking`. Chỉ chặn ảnh không phân tích được: tệp hỏng, quá nhỏ, quá mờ / tối / cháy sáng, không có da mặt,
+hoặc ảnh má trái / phải chụp nhầm bên. Còn lại chỉ nhắc: trên 292 ảnh test ACNE04, 155 ảnh bị luật cũ chặn vì góc,
+khoảng cách hay cận cảnh vẫn được M2 đoán đúng mức độ 79,4% (ảnh được nhận: 80,3%).
+
 Ngưỡng hiện là giá trị tạm, chọn trên ảnh thử của tests/backend. Khi có bộ ảnh điện thoại của nhóm (KG5),
 chạy `python -m backend.quality <thư mục ảnh>` để xem số đo từng ảnh rồi chỉnh THRESHOLDS.
 """
@@ -13,16 +17,20 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from tracking.landmarks import IDX, LandmarkModelMissing, detect_landmarks
-from tracking.pose import FRONTAL, LEFT, yaw_ratio
+from tracking.pose import FRONTAL, LEFT, view_of, yaw_ratio
 
 from .config import MAX_IMAGE_BYTES as MAX_BYTES
 
 MAX_PIXELS = 16_000_000
 CHECK_SIDE = 1024  # đo trên ảnh thu về cạnh dài 1024 px, để ngưỡng không phụ thuộc độ phân giải
 THRESHOLDS = {
-    "min_side": 480,  # cạnh ngắn của ảnh gốc
+    "min_side": 480,  # cạnh ngắn của ảnh gốc: nhỏ hơn thì nhắc
+    "min_side_block": 240,  # nhỏ hơn thì chặn
+    "sharpness_block": 5.0,
     "sharpness": 15.0,  # phương sai Laplacian trong vùng mặt (ảnh mờ thử: 2-3; ảnh rõ: > 20)
+    "dark_block": 45,
     "dark_mean": 70,  # độ sáng trung bình (kênh V, 0-255) trong vùng mặt
+    "bright_block": 0.6,
     "bright_frac": 0.25,  # tỉ lệ điểm ảnh cháy sáng (V >= 250) trong vùng mặt
     "face_min": 0.25,  # bề rộng mặt / bề rộng ảnh: nhỏ hơn là đứng quá xa
     "face_max": 0.95,  # lớn hơn là quá gần, mất một phần mặt
@@ -30,6 +38,7 @@ THRESHOLDS = {
     "side_min": 0.25,  # ảnh má trái / phải: phải quay ít nhất chừng này (~19 độ)
     "side_max": 0.95,  # quay quá mức này (~52 độ) thì nửa mặt bị khuất, điểm mốc kém tin cậy
     "roll": 18,  # độ nghiêng của đường nối hai mắt
+    "skin": 0.15,  # tỉ lệ điểm ảnh màu da, chỉ dùng khi không có bộ nhận da của M3
 }
 MESSAGES = {
     "too_small": "Ảnh quá nhỏ. Bạn chụp lại bằng camera điện thoại, không dùng ảnh chụp màn hình.",
@@ -38,13 +47,14 @@ MESSAGES = {
     "too_many_pixels": "Ảnh vượt quá 16 triệu điểm ảnh. Hãy giảm độ phân giải.",
     "animated": "Vui lòng dùng ảnh tĩnh.",
     "detector_unavailable": "Không thể kiểm tra khuôn mặt lúc này. Hãy thử lại sau.",
-    "no_face": "Không thấy khuôn mặt. Bạn chụp chính diện, để cả khuôn mặt nằm trong khung.",
+    "no_face": "Không thấy khuôn mặt hay vùng da nào. Bạn chọn ảnh chụp rõ khuôn mặt hoặc vùng da có mụn.",
+    "close_up": "Không thấy đủ khuôn mặt nên không chia được theo trán, má, mũi, cằm và không so được với lần khác.",
     "blurry": "Ảnh bị mờ. Bạn giữ chắc máy, chạm vào màn hình để lấy nét rồi chụp lại.",
     "dark": "Ảnh hơi tối. Bạn ra chỗ sáng hơn, nên đứng gần cửa sổ, tránh ngược sáng.",
     "bright": "Ảnh bị cháy sáng. Bạn tránh ánh nắng hoặc đèn chiếu thẳng vào mặt, tắt đèn flash.",
     "too_far": "Mặt hơi nhỏ trong ảnh. Bạn đưa máy lại gần hơn.",
     "too_close": "Máy quá gần, mất một phần khuôn mặt. Bạn lùi ra một chút.",
-    "turned": "Mặt đang quay nghiêng. Bạn nhìn thẳng vào máy.",
+    "turned": "Mặt đang quay nghiêng nên chỉ thấy rõ một bên má. Nhìn thẳng vào máy để thấy đủ hai bên.",
     "no_side_face": "Không thấy khuôn mặt. Bạn quay mặt vừa phải (khoảng 45 độ), vẫn để thấy cả hai mắt.",
     "not_turned": "Mặt chưa quay đủ. Bạn quay sang bên thêm một chút, khoảng 30-45 độ.",
     "too_turned": "Mặt quay quá nhiều. Bạn quay lại một chút, vẫn để thấy cả hai mắt.",
@@ -53,16 +63,36 @@ MESSAGES = {
 }
 
 
-def _issue(code):
-    return {"code": code, "message": MESSAGES[code]}
+# Lời nhắc khi ảnh vẫn dùng được. Đo trên 24 ảnh ACNE04: ảnh mờ, nhỏ giữ được mức độ nhưng đếm thiếu khoảng nửa số nốt.
+NOTES = {
+    "too_small": "Ảnh hơi nhỏ nên có thể đếm thiếu nốt mụn. Dùng ảnh gốc từ camera sẽ chính xác hơn.",
+    "blurry": "Ảnh hơi mờ nên có thể đếm thiếu nốt mụn. Giữ chắc máy và chạm để lấy nét sẽ chính xác hơn.",
+    "dark": "Ảnh hơi tối nên kết quả kém chắc chắn hơn. Chụp gần cửa sổ, tránh ngược sáng sẽ chính xác hơn.",
+}
+
+
+def _issue(code, blocking=True):
+    message = MESSAGES[code] if blocking else NOTES.get(code, MESSAGES[code])
+    return {"code": code, "message": message, "blocking": blocking}
+
+
+def skin_fraction(bgr: np.ndarray) -> float:
+    """Tỉ lệ điểm ảnh có màu da (YCrCb). Ước lượng thô, chỉ dùng khi M3 không có bộ nhận da."""
+    y, cr, cb = cv2.split(cv2.cvtColor(cv2.resize(bgr, (256, 256), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2YCrCb))
+    return float(((cr >= 136) & (cr <= 190) & (cb >= 70) & (cb <= 127) & (y > 30)).mean())
+
+
+def _looks_like_skin(bgr: np.ndarray) -> bool:
+    return skin_fraction(bgr) >= THRESHOLDS["skin"]
 
 
 def _report(issues, metrics, detector="none"):
-    codes = {i["code"] for i in issues}
+    codes = {i["code"] for i in issues if i["blocking"]}
+    notes = {i["code"] for i in issues} - codes
     checks = []
 
     def add(key, label, *failures):
-        checks.append({"key": key, "label": label, "ok": codes.isdisjoint(failures)})
+        checks.append({"key": key, "label": label, "ok": codes.isdisjoint(failures), "warn": not notes.isdisjoint(failures)})
 
     if not metrics:
         add("file", "Tệp ảnh", *codes)
@@ -72,14 +102,14 @@ def _report(issues, metrics, detector="none"):
         add("light", "Ánh sáng", "dark", "bright")
         if "dark" not in codes:  # Ảnh tối làm sai số đo độ nét.
             add("sharpness", "Độ nét", "blurry")
-        add("face", "Khuôn mặt", "no_face", "no_side_face", "detector_unavailable")
+        add("face", "Khuôn mặt", "no_face", "close_up", "no_side_face", "detector_unavailable")
         if "face_ratio" in metrics:
             label = "Góc chụp và khoảng cách" if detector == "mediapipe" else "Khoảng cách"
             add("framing", label, "too_close", "too_far", "turned", "tilted",
                 "not_turned", "too_turned", "wrong_side")
     order = list(MESSAGES)
-    issues.sort(key=lambda i: order.index(i["code"]))
-    return {"ok": not issues, "issues": issues, "metrics": metrics, "checks": checks, "detector": detector}
+    issues.sort(key=lambda i: (not i["blocking"], order.index(i["code"])))
+    return {"ok": not codes, "issues": issues, "metrics": metrics, "checks": checks, "detector": detector}
 
 
 def _haar(img):
@@ -112,22 +142,23 @@ def _pose_issue(t: float, view: str) -> str | None:
     return "too_turned" if toward > THRESHOLDS["side_max"] else None
 
 
-def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
-    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước.
+def check(bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None) -> dict:
+    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message, blocking}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước.
 
-    `view`: góc người dùng được yêu cầu chụp (tracking.pose.VIEWS).
+    `view`: góc người dùng được yêu cầu chụp (tracking.pose.VIEWS). Ảnh chính nhận mọi góc; góc thật nằm ở
+    metrics["view"] (None nếu không thấy mặt). `looks_like_skin(bgr)`: chỉ gọi khi không thấy khuôn mặt.
     """
     if bgr is None:
         return _report([_issue("unreadable")], {})
     h0, w0 = bgr.shape[:2]
     metrics = {"width": w0, "height": h0}
-    if min(h0, w0) < THRESHOLDS["min_side"]:
+    if min(h0, w0) < THRESHOLDS["min_side_block"]:
         return _report([_issue("too_small")], metrics)
     if w0 * h0 > MAX_PIXELS:
         return _report([_issue("too_many_pixels")], metrics)
     img = _resize(bgr)
     h, w = img.shape[:2]
-    issues = []
+    issues = [_issue("too_small", blocking=False)] if min(h0, w0) < THRESHOLDS["min_side"] else []
     box = None
     detector = "mediapipe"
     try:
@@ -140,6 +171,7 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
         except (AttributeError, OSError, cv2.error):
             detector = "none"
     metrics["face_check"] = detector != "none"
+    metrics["view"] = None if pts is None else view_of(pts)
     if pts is not None:
         x0, y0 = np.maximum(pts.min(0), 0).astype(int)
         x1, y1 = np.minimum(pts.max(0), [w - 1, h - 1]).astype(int)
@@ -155,9 +187,9 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
         metrics["roll_degrees"] = round(abs(degrees(atan2(dy, dx))), 1)
         pose = _pose_issue(t, view)
         if pose:
-            issues.append(_issue(pose))
+            issues.append(_issue(pose, blocking=pose in ("wrong_side", "not_turned")))
         if metrics["roll_degrees"] > THRESHOLDS["roll"]:
-            issues.append(_issue("tilted"))
+            issues.append(_issue("tilted", blocking=False))
     if box is not None:
         x0, y0, x1, y1 = box
         roi = img[y0:y1 + 1, x0:x1 + 1]
@@ -165,12 +197,19 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
             metrics["face_ratio"] = round((x1 - x0 + 1) / w, 3)
         touches_edge = x0 <= 2 or y0 <= 2 or x1 >= w - 3 or y1 >= h - 3
         if metrics["face_ratio"] > THRESHOLDS["face_max"] or (touches_edge and metrics["face_ratio"] > 0.6):
-            issues.append(_issue("too_close"))
+            issues.append(_issue("too_close", blocking=False))
         elif metrics["face_ratio"] < THRESHOLDS["face_min"]:
-            issues.append(_issue("too_far"))
+            issues.append(_issue("too_far", blocking=False))
     else:
-        issues.append(_issue(("no_face" if view == FRONTAL else "no_side_face") if metrics["face_check"] else "detector_unavailable"))
         roi = img
+        if not metrics["face_check"]:
+            issues.append(_issue("detector_unavailable"))
+        elif view != FRONTAL:  # không biết là má bên nào
+            issues.append(_issue("no_side_face"))
+        elif (looks_like_skin or _looks_like_skin)(img):
+            issues.append(_issue("close_up", blocking=False))
+        else:
+            issues.append(_issue("no_face"))
     if roi.size == 0:
         roi = img
     gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY)
@@ -179,11 +218,11 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
     metrics["brightness"] = round(float(v.mean()), 1)
     metrics["bright_frac"] = round(float((v >= 250).mean()), 3)
     if metrics["brightness"] < THRESHOLDS["dark_mean"]:
-        issues.append(_issue("dark"))
+        issues.append(_issue("dark", metrics["brightness"] < THRESHOLDS["dark_block"]))
     elif metrics["bright_frac"] > THRESHOLDS["bright_frac"]:
-        issues.append(_issue("bright"))
+        issues.append(_issue("bright", metrics["bright_frac"] > THRESHOLDS["bright_block"]))
     if metrics["sharpness"] < THRESHOLDS["sharpness"] and "dark" not in [i["code"] for i in issues]:
-        issues.append(_issue("blurry"))  # ảnh tối thì Laplacian thấp sẵn: báo tối trước
+        issues.append(_issue("blurry", metrics["sharpness"] < THRESHOLDS["sharpness_block"]))  # ảnh tối thì Laplacian thấp sẵn: báo tối trước
     return _report(issues, metrics, detector)
 
 
@@ -215,10 +254,10 @@ def decode(data: bytes) -> np.ndarray | None:
     return _decode(data)[0]
 
 
-def inspect_upload(data: bytes, view: str = FRONTAL) -> tuple[np.ndarray | None, dict]:
+def inspect_upload(data: bytes, view: str = FRONTAL, looks_like_skin=None) -> tuple[np.ndarray | None, dict]:
     """Giải mã một lần và trả cả lý do từ chối tệp cho giao diện."""
     bgr, error = _decode(data)
-    return bgr, _report([_issue(error)], {}) if error else check(bgr, view)
+    return bgr, _report([_issue(error)], {}) if error else check(bgr, view, looks_like_skin)
 
 
 def main(argv=sys.argv[1:]):

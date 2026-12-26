@@ -67,6 +67,9 @@ MOCK_M3 = {
 }
 
 
+SKIN_MIN = 0.7  # nhận 506/506 ảnh da val + test của M3, từ chối 500/500 ảnh Imagenette (docs/khang/ket-qua/nhan_moi_anh.md)
+
+
 class Vision:
     """M1 + M2 (VisionService của Thọ) và M3 (M3Service của Khang), nạp một lần lúc khởi động."""
 
@@ -98,6 +101,24 @@ class Vision:
         except Exception as exc:
             self.errors["m3"] = "Không nạp được M3"
             log.warning("Không nạp được M3: %s", exc)
+
+    def warm_up(self):
+        """Lần chạy đầu của mỗi mô hình chậm hơn khoảng 12 giây, nên chạy trước trên một ảnh trống."""
+        if not self.ready:
+            return
+        from PIL import Image
+
+        blank = np.full((960, 720, 3), 128, np.uint8)
+        self.m12.predict(blank)
+        self.m3.predict(Image.fromarray(blank))
+
+    def looks_like_skin(self, bgr: np.ndarray) -> bool:
+        """Ảnh không thấy khuôn mặt có phải ảnh chụp da không. Dùng CLIP trong M3 kết hợp, không có thì xét màu."""
+        from . import quality
+
+        score = getattr(self.m3, "skin_score", None)
+        value = score(bgr) if score else None
+        return quality._looks_like_skin(bgr) if value is None else value >= SKIN_MIN
 
     @property
     def ready(self):

@@ -20,4 +20,4 @@ Trung bình xác suất của hai mô hình đã train sẵn (backbone đóng b�
 - **Tốc độ:** khoảng 0,55 giây mỗi ảnh trên CPU máy Khang.
 - Chưa đo trên ảnh điện thoại thật. Vẫn chưa có lớp da bình thường.
 
-Tạo lại: `python -m vision.m3.export_ensemble`. SHA-256 của `m3.onnx` đang dùng: `7704aef519e9bee3476e00bf1731a338bd37c0ea5cba2957b05dcee336187f76`.
+Tạo lại: `python -m vision.m3.export_ensemble`. Từ 27/12/2026 file có thêm đầu ra `skin` (ảnh có phải da không), phần phân loại giữ nguyên. SHA-256 của `m3.onnx` đang dùng: `1a09825b7e771cbb3a0adf50e644e79574bc9079b282834ff44f1e44cad3f37f` (bản trước: `7704aef5…`).

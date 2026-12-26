@@ -102,6 +102,17 @@ def test_auto_labels_partial_demo(services, photo):
         assert c.get("/api/progress?demo=false").json()["points"] == []
 
 
+def test_models_are_warmed_up_only_when_all_are_loaded(services):
+    m12, m3 = services
+    vision = web.Vision()
+    vision.warm_up()
+    m12.return_value.predict.assert_called_once()
+    m3.return_value.predict.assert_called_once()
+    vision.m3 = None
+    vision.warm_up()
+    m12.return_value.predict.assert_called_once()
+
+
 @pytest.mark.parametrize("failed_component", [0, 1], ids=["m1_m2", "m3"])
 def test_auto_does_not_substitute_demo_for_inference_error(
     services, failed_component, photo, tmp_path
@@ -137,7 +148,7 @@ def test_consent_and_cookie_storage(client, photo, tmp_path):
 
 def test_upgrade_then_delete_and_reopen(client, photo, tmp_path):
     legacy = {"X-User": "old-user"}
-    with web.db().conn as conn:
+    with web.db().lock, web.db().conn as conn:
         conn.execute("INSERT INTO users VALUES (?,?)", ("old-user", "2026-01-01"))
     assert client.get(SCANS, headers=legacy).status_code == 401
     assert client.post("/api/session", headers=legacy).status_code == 200
@@ -280,7 +291,7 @@ def test_legacy_sqlite_migrates_modes_and_scan_order(tmp_path, monkeypatch, phot
         # Không áp thời hạn mới lên các ảnh cũ khi chưa có sự đồng ý.
         assert web.db().purge_expired(tmp_path, int(time.time()) + 2 * config.SESSION_SECONDS) == 0
         assert len(list((tmp_path / "images").iterdir())) == 3
-        with web.db().conn as conn:
+        with web.db().lock, web.db().conn as conn:
             assert (
                 conn.execute("SELECT count(*) FROM scans WHERE purge_after IS NULL").fetchone()[0]
                 == 3
@@ -375,7 +386,7 @@ def test_cannot_restore_expired_or_deleted_code(client, photo, reason):
     create(client, photo)
     code = client.post("/api/recovery").json()
     if reason == "expired":
-        with web.db().conn as conn:
+        with web.db().lock, web.db().conn as conn:
             conn.execute("UPDATE recovery SET expires=0")
     else:
         assert client.delete("/api/users/me").status_code == 200
@@ -468,7 +479,7 @@ def test_readonly_health_expiry_and_default_access(client, photo, monkeypatch):
     assert client.post("/vision/predict", files=photo).status_code == 404
     assert client.post("/dialogue/step", json={}).status_code == 404
     assert client.post("/tracking/compare", data={}).status_code == 404
-    with web.db().conn as conn:
+    with web.db().lock, web.db().conn as conn:
         conn.execute("UPDATE sessions SET expires=0")
     assert client.get(SCANS).status_code == 401
     assert client.post("/api/session").status_code == 200

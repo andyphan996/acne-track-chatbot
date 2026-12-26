@@ -1,8 +1,10 @@
 """Headless smoke test against a running local demo. Uses a fresh browser context."""
 
+import io
 import os
 from pathlib import Path
 
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +46,20 @@ def run(page):
             click("Dùng ảnh mẫu")
         expect(page.get_by_text("Ảnh đạt yêu cầu")).to_be_visible()
         if not index:
+            # Ảnh chính nhận cả ảnh chụp sát, chỉ nhắc.
+            click("Chọn ảnh khác")
+            close = Image.open(ROOT / "frontend/public/guide.png").convert("RGB")
+            w, h = close.size
+            buf = io.BytesIO()
+            close.crop((w * 3 // 10, h // 10, w * 7 // 10, h * 9 // 10)).save(buf, "PNG")
+            page.locator("input[type=file]").set_input_files(
+                {"name": "gan.png", "mimeType": "image/png", "buffer": buf.getvalue()}
+            )
+            expect(page.get_by_text("Ảnh dùng được")).to_be_visible()
+            shot("close")
+            click("Chọn ảnh khác")
+            page.locator("input[type=file]").set_input_files(ROOT / "frontend/public/guide.png")
+            expect(page.get_by_text("Ảnh đạt yêu cầu")).to_be_visible()
             # Ảnh nhìn thẳng không được nhận làm ảnh má trái, và bỏ qua được bước này.
             click("ảnh má trái")
             expect(page.get_by_text("Quay mặt sang bên phải của bạn")).to_be_visible()

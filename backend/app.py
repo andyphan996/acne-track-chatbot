@@ -12,7 +12,7 @@ import secrets
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
-from threading import Lock
+from threading import Lock, Thread
 from typing import Literal
 
 import cv2
@@ -56,6 +56,15 @@ STATUS_NAMES = {
 }
 
 
+def warm_up(vision):
+    """Chạy thử một ảnh trống lúc mở máy chủ, để ảnh đầu tiên của người dùng không phải chờ nạp mô hình."""
+    with INFERENCE:
+        try:
+            vision.warm_up()
+        except Exception:
+            logging.exception("Không khởi động sẵn được mô hình.")
+
+
 async def retention(db, data_dir, stop):
     while not stop.is_set():
         try:
@@ -73,6 +82,7 @@ async def lifespan(app):
     app.state.db = DB(config.DATA_DIR / "app.sqlite3")
     try:
         app.state.vision = Vision()
+        Thread(target=warm_up, args=(app.state.vision,), daemon=True).start()
         app.state.reader_health = access.ReaderHealth()
         (config.DATA_DIR / "images").mkdir(parents=True, exist_ok=True)
         stop = asyncio.Event()
@@ -128,21 +138,22 @@ def read_upload(f: UploadFile) -> bytes:
     return data
 
 
-def shrink(bgr: np.ndarray) -> np.ndarray:
+def fit_size(bgr: np.ndarray) -> np.ndarray:
+    """Đưa ảnh về cỡ mô hình làm việc tốt: thu ảnh lớn, phóng ảnh nhỏ. Ảnh lưu cùng cỡ nên hộp vẫn khớp."""
     h, w = bgr.shape[:2]
-    s = config.STORE_MAX_SIDE / max(h, w)
-    return (
-        cv2.resize(bgr, (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA)
-        if s < 1
-        else bgr
-    )
+    side = min(max(h, w, config.UPSCALE_SIDE), config.STORE_MAX_SIDE)
+    if side == max(h, w):
+        return bgr
+    s = side / max(h, w)
+    size = max(1, round(w * s)), max(1, round(h * s))
+    return cv2.resize(bgr, size, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
 
 
 # ---------- ảnh ----------
 @app.post("/api/quality", dependencies=[Depends(user)])
 def check_quality(image: UploadFile = File(...), view: View = Form(FRONTAL)):
     with INFERENCE:
-        return quality.inspect_upload(read_upload(image), view)[1]
+        return quality.inspect_upload(read_upload(image), view, app.state.vision.looks_like_skin)[1]
 
 
 def predict(bgr):
@@ -162,7 +173,7 @@ def vision_predict(image: UploadFile = File(...)):
         bgr = quality.decode(read_upload(image))
         if bgr is None:
             raise HTTPException(400, quality.MESSAGES["unreadable"])
-        return predict(shrink(bgr))
+        return predict(fit_size(bgr))
 
 
 def visible_vision(vision):
@@ -231,12 +242,12 @@ def new_scan(
         for view, upload in uploads.items():
             if upload is None:
                 continue
-            bgr, q = quality.inspect_upload(read_upload(upload), view)
+            bgr, q = quality.inspect_upload(read_upload(upload), view, app.state.vision.looks_like_skin)
             if app.state.vision.mode == "real" and q.get("detector") in ("haar", "none"):
                 raise HTTPException(503, "Chưa thể xác định điểm mốc mặt ở chế độ thật.")
             if not q["ok"]:
                 raise HTTPException(422, q | {"view": view})
-            photos[view], reports[view] = shrink(bgr), q
+            photos[view], reports[view] = fit_size(bgr), q
         vision = visible_vision(views.merge({v: predict(p) for v, p in photos.items()}))
     small, q = photos[FRONTAL], reports.pop(FRONTAL)
     if reports:
@@ -393,10 +404,25 @@ class Pair(BaseModel):
     on_treatment: bool | None = None
 
 
+def not_comparable(base, scan) -> str | None:
+    """Lý do không so số nốt giữa hai lần: số chênh sẽ do cách chụp, không phải do da thay đổi."""
+    codes = {i["code"] for s in (base, scan) for i in s["quality"].get("issues", [])}
+    if codes & {"blurry", "too_small", "too_far"}:  # ảnh mờ hoặc nhỏ: M1 đếm thiếu khoảng một nửa
+        return "Có ảnh bị mờ, quá nhỏ hoặc chụp xa nên đếm thiếu nốt mụn, không so sánh được giữa hai lần."
+    if "view" not in base["quality"].get("metrics", {}) and "view" not in scan["quality"].get("metrics", {}):
+        return None  # bản ghi cũ: cổng ảnh khi đó chỉ nhận ảnh chính diện
+    a, b = (s["quality"].get("metrics", {}).get("view", FRONTAL) for s in (base, scan))
+    if a is None or b is None:
+        return "Có ảnh không thấy đủ khuôn mặt nên không so sánh được số nốt mụn giữa hai lần."
+    if a != b:
+        return "Hai ảnh chính chụp khác góc mặt nên không so sánh được. Hãy chụp cùng góc với lần đầu."
+    return None
+
+
 def comparison(base, scan, treatment=None):
     enabled = scan["on_treatment"] if treatment is None else treatment
     start = scan["treatment_start_date"] if enabled else None
-    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 3}
+    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 4}
     cached = scan["comparison"] or {}
     if all(cached.get(k) == v for k, v in key.items()) and "result" in cached:
         return cached["result"]
@@ -414,6 +440,10 @@ def comparison(base, scan, treatment=None):
         result = compare(*pairs[FRONTAL], **options)
     else:
         result = compare_views(pairs, views.regions_for(common), **options)
+    if (reason := not_comparable(base, scan)) is not None:
+        result.update(status=None, inconclusive=False, reasons=[], by_region={})
+        result.update(new=None, healed=None, persisted=None)
+        result["warnings"].insert(0, reason)
     if set(old) != set(new):
         result["warnings"].append(
             "Hai lần chụp không cùng số góc. Chỉ so các góc có ở cả hai lần, "

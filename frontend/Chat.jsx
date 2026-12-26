@@ -74,7 +74,7 @@ export const Summary = React.memo(function Summary({ visit, navigate }) {
           <Probabilities items={predictions} />
         </details>
       )}
-      <details>
+      <details hidden={v.face_detected === false}>
         <summary>Chi tiết theo vùng mặt</summary>
         {Object.entries(v.counts_by_region ?? {}).map(([key, n]) => (
           <div key={key} className="tally">

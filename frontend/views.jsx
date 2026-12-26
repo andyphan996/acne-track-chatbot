@@ -2,7 +2,7 @@ import React from 'react'
 
 // Tên góc theo má nhìn rõ, là má của người được chụp. Trùng mã với tracking/pose.py.
 export const VIEWS = [
-  ['chinh_dien', 'Chính diện'],
+  ['chinh_dien', 'Ảnh chính'],
   ['trai', 'Má trái'],
   ['phai', 'Má phải'],
 ]
