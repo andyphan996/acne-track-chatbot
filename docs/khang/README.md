@@ -31,7 +31,9 @@ python -m pytest                     # toàn bộ test, ~2–3 phút trên CPU
 
 ## Dùng mô hình M3 đã train
 
-Mô hình được chọn (theo macro-F1 trên val): **EfficientNet-B3 fine-tune**, macro-F1 trên test 0,629, độ phủ conformal 0,903 ([ket-qua/m3_efficientnet-b3.md](ket-qua/m3_efficientnet-b3.md)).
+**Từ 26/12/2026 ưu tiên M3 kết hợp DINOv2 + CLIP** (test: đúng 0,827, macro-F1 0,781; [ket-qua/m3_ket_hop.md](ket-qua/m3_ket_hop.md)), đặt ở `models/m3_ket_hop/`, 189 MB nên không có trên GitHub. Tạo lại: `python -m vision.m3.export_ensemble`. Không có thư mục này thì tự dùng bản dự phòng dưới đây.
+
+Bản dự phòng có sẵn trong repo: **EfficientNet-B3 fine-tune**, macro-F1 trên test 0,629, độ phủ conformal 0,903 ([ket-qua/m3_efficientnet-b3.md](ket-qua/m3_efficientnet-b3.md)).
 `vision/m3/weights/` có sẵn `m3.onnx` (43 MB), `m3_meta.json` và `conformal.json`, dùng được ngay không cần tạo lại.
 
 Phương án dự phòng **DINOv2-base + Logistic Regression** (test 0,742, tốt hơn trên test nhưng thua sát trên val; xem báo cáo mục 2.4) nằm ở `vision/m3/weights/dinov2-base/`. Muốn dùng thì tạo ONNX (~350 MB) rồi trỏ `M3Service` vào đó:

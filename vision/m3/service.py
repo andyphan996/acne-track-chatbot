@@ -3,7 +3,7 @@
 Chỉ cần onnxruntime + Pillow + numpy (không cần PyTorch) khi chạy trong backend.
 
     from vision.m3.service import M3Service
-    svc = M3Service()                      # đọc vision/m3/weights/m3.onnx + m3_meta.json
+    svc = M3Service()                      # models/m3_ket_hop/ nếu có, không thì vision/m3/weights/
     svc.predict("anh.jpg")
     # {"acne_type_probs": {"mun_trung_ca": 0.46, ...}, "acne_type_set": ["mun_trung_ca", "mun_nam"]}
 
@@ -23,19 +23,26 @@ from vision.m3.conformal import Conformal
 
 ART = Path(__file__).resolve().parent / "weights"  # m3.onnx, m3_meta.json, conformal.json (EfficientNet-B3 fine-tune)
 
+ENSEMBLE = Path(__file__).resolve().parents[2] / "models" / "m3_ket_hop"  # DINOv2 + CLIP (export_ensemble.py), không có trên GitHub
+
 
 class M3Service:
     def __init__(self, onnx_path: Path | None = None, meta_path: Path | None = None):
         import onnxruntime as ort
 
-        onnx_path = Path(onnx_path or ART / "m3.onnx")
+        if onnx_path is None:
+            onnx_path = (ENSEMBLE if (ENSEMBLE / "m3.onnx").exists() else ART) / "m3.onnx"
+        onnx_path = Path(onnx_path)
         meta_path = Path(meta_path or onnx_path.with_name("m3_meta.json"))
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         self.classes: list[str] = meta["classes"]
         self.cfg = Preprocess.from_dict(meta["preprocess"])
         c = meta.get("conformal")
         self.conformal = Conformal(c["method"], c["alpha"], c["qhat"]) if c else None
-        self.sess = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
+        opts = ort.SessionOptions()
+        # Bản kết hợp lưu trọng số INT8: giải nén một lần lúc nạp, không giải nén lại ở mỗi ảnh.
+        opts.add_session_config_entry("session.disable_quant_qdq", "1")
+        self.sess = ort.InferenceSession(str(onnx_path), opts, providers=["CPUExecutionProvider"])
         # m3.onnx và m3_meta.json phải cùng một lần xuất: file ONNX cũ (DINOv2, ảnh 224) đi với meta mới
         # (EfficientNet-B3, ảnh 300) sẽ tiền xử lý sai mà không báo gì.
         shape = self.sess.get_inputs()[0].shape

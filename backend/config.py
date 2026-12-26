@@ -8,8 +8,18 @@ MODELS_DIR = Path(os.environ.get("MODELS_DIR", ROOT / "models"))  # trọng số
 M3_WEIGHTS = ROOT / "vision" / "m3" / "weights"  # m3.onnx (43 MB) có sẵn trong repo, cùng m3_meta.json
 # Docker: .dockerignore bỏ mọi *.onnx nên m3.onnx gắn qua models/ (chép từ vision/m3/weights/).
 # Chạy trên máy: không có models/m3.onnx thì dùng bản trong repo. [cross-touch: Khang, 22/12/2026]
-M3_ONNX = Path(os.environ.get("M3_ONNX") or (MODELS_DIR / "m3.onnx" if (MODELS_DIR / "m3.onnx").exists() else M3_WEIGHTS / "m3.onnx"))
-M3_META = M3_WEIGHTS / "m3_meta.json"
+# Có models/m3_ket_hop/ (DINOv2 + CLIP, vision/m3/export_ensemble.py) thì ưu tiên bản đó. [cross-touch: Khang, 26/12/2026]
+
+
+def m3_paths(models_dir: Path) -> tuple[Path, Path]:
+    """(onnx, meta). Meta nằm cạnh file ONNX thì dùng meta đó, không thì dùng meta trong repo."""
+    found = [p for p in (models_dir / "m3_ket_hop" / "m3.onnx", models_dir / "m3.onnx") if p.exists()]
+    onnx = Path(os.environ.get("M3_ONNX") or (found or [M3_WEIGHTS / "m3.onnx"])[0])
+    beside = onnx.with_name("m3_meta.json")
+    return onnx, beside if beside.exists() else M3_WEIGHTS / "m3_meta.json"
+
+
+M3_ONNX, M3_META = m3_paths(MODELS_DIR)
 # MOCK=1: luôn dùng bản giả cho thị giác (PH3). Không đặt: dùng module thật, thiếu trọng số thì tự về bản giả.
 MOCK = os.environ.get("MOCK", "") == "1"
 MODE = os.getenv("ACNE_MODE", "auto").lower()

@@ -24,6 +24,7 @@ Dùng `docker compose down` khi muốn tắt. Trang web mặc định mở ở [
 |---|---|---|
 | `m1_lesion_yolo11s.onnx`, `m2_grade_convnext_t.onnx`, `lesion_type_convnext_t.onnx`, `m1_*.json`, `m2_conformal.json`, `grade_fusion_*`, `face_landmarker.task` | Thọ | giải nén `tho-models.zip` |
 | `m3.onnx` | Khang | có sẵn trong repo ở `vision/m3/weights/m3.onnx` (43 MB, từ 22/12/2026); chép vào `models/` (`python -m vision.install_models --m3 vision/m3/weights/m3.onnx`). Bản `m3.onnx` cũ (DINOv2) không dùng được với `m3_meta.json` mới: M3 sẽ báo lỗi và về bản giả |
+| `m3_ket_hop/m3.onnx`, `m3_ket_hop/m3_meta.json` (nên có) | Khang | M3 kết hợp DINOv2 + CLIP, 189 MB, không có trên GitHub: chép từ Khang, hoặc tạo lại bằng `python -m vision.m3.export_ensemble` (cần `requirements.txt`, tải hai mô hình gốc từ Hugging Face). Có thư mục này thì backend tự ưu tiên, không có thì dùng `m3.onnx` |
 | `qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf` | Khoa | dataset Kaggle **private** `phannhatdangkhoa/acne-reader-qwen3-4b-model` (xin Khoa thêm vào cộng tác viên), xem lệnh dưới |
 
 Tải model đọc chữ (cần Kaggle CLI và quyền xem dataset):

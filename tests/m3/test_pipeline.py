@@ -326,3 +326,60 @@ def test_service_rejects_onnx_meta_mismatch(tmp_path):
     bad.write_text(json.dumps(meta), encoding="utf-8")
     with pytest.raises(ValueError, match="không cùng một mô hình"):
         M3Service(WEIGHTS / "m3.onnx", bad)
+
+
+def test_ensemble_export_averages_members(tmp_path):
+    """File ONNX kết hợp = trung bình từng mô hình, mỗi mô hình nhận đúng chuẩn hoá ảnh của nó."""
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("onnxruntime")
+    from vision.m3.backbone import CLIP, Preprocess, build_feature_net
+    from vision.m3.export_ensemble import ensemble_model
+    from vision.m3.export_onnx import export, full_model, head_module
+    from vision.m3.service import M3Service
+    from vision.m3.train_head import Head
+
+    net, cfg = build_feature_net("tiny-random")
+    cfg2 = Preprocess(cfg.size, cfg.resize, *CLIP)
+    k, rng = len(C.train_classes()), np.random.default_rng(0)
+    heads = [Head([rng.normal(0, 3, (k, 32))], [rng.normal(0, 0.1, k)], C.train_classes()) for _ in range(2)]
+    model, base, classes = ensemble_model([(net, cfg, heads[0]), (net, cfg2, heads[1])])
+    export(model, base, classes, None, tmp_path, "tiny")
+
+    img = tmp_path / "face.png"
+    _pattern_image(img, 3, size=120)
+    with torch.inference_mode():
+        want = np.mean([full_model(net, head_module(h))(torch.from_numpy(preprocess(img, c)[None])).numpy()[0]
+                        for h, c in zip(heads, (cfg, cfg2))], axis=0)
+    got = M3Service(tmp_path / "m3.onnx").probs([img])[0]
+    assert np.abs(want - got).max() < 1e-4
+
+    heads[1].classes = heads[1].classes[::-1]
+    with pytest.raises(ValueError, match="cùng danh sách lớp"):
+        ensemble_model([(net, cfg, heads[0]), (net, cfg2, heads[1])])
+
+
+def test_compress_keeps_predictions(tmp_path):
+    """Nén trọng số INT8 không được làm đổi dự đoán, kể cả khi các cột trọng số lệch cỡ nhau nhiều."""
+    torch = pytest.importorskip("torch")
+    ort = pytest.importorskip("onnxruntime")
+    from torch import nn
+
+    from vision.m3.export_ensemble import compress
+
+    class Net(nn.Module):
+        def __init__(self):
+            super().__init__()
+            rng = np.random.default_rng(0)
+            self.a = nn.Parameter(torch.tensor(rng.normal(0, 1, (32, 64)) * np.geomspace(0.01, 10, 64), dtype=torch.float32))
+            self.b = nn.Parameter(torch.tensor(rng.normal(0, 0.1, (64, 7)), dtype=torch.float32))
+
+        def forward(self, x):
+            return torch.softmax(torch.tanh(x @ self.a) @ self.b, -1)
+
+    f, x = tmp_path / "m.onnx", torch.randn(5, 9, 32)
+    torch.onnx.export(Net().eval(), (x,), str(f), input_names=["x"], dynamo=False, opset_version=17)
+    run = lambda: ort.InferenceSession(str(f), providers=["CPUExecutionProvider"]).run(None, {"x": x.numpy()})[0]  # noqa: E731
+    before = run()
+    assert compress(f, min_size=0) == 2
+    after = run()
+    assert 0 < np.abs(before - after).max() < 0.02

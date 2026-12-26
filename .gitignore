@@ -38,7 +38,7 @@ kaggle_output*/
 !vision/m3/weights/
 !vision/m3/weights/m3.onnx
 !vision/m3/weights/dinov2-base/
-!vision/m3/weights/dinov2-base/*.npz
+!vision/m3/weights/*/head.npz
 
 # Phần của Thọ: kết quả train, dữ liệu đã xử lý
 runs/
