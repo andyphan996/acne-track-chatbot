@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { prepareImage } from './image'
 import { nextReminder, readLocal, writeLocal } from './local'
+import { VIEWS, ViewTabs } from './views'
 import {
   Camera,
   ImageUp,
@@ -12,6 +13,7 @@ import {
   CircleCheck,
   CircleX,
   RotateCcw,
+  FlipHorizontal2,
   Image as Picture,
   LoaderCircle,
 } from 'lucide-react'
@@ -20,10 +22,28 @@ const tips = [
   [ScanFace, 'Nhìn thẳng vào camera', 'Giữ khuôn mặt ở giữa khung hình.'],
   [Eye, 'Để mặt mộc', 'Vén tóc, tháo kính và tắt bộ lọc làm đẹp.'],
 ]
+const FRONT = 'chinh_dien'
+// Muốn thấy má trái thì phải quay đầu sang phải của mình, và ngược lại.
+const turn = {
+  [FRONT]: tips[1],
+  trai: [
+    ScanFace,
+    'Quay mặt sang bên phải của bạn',
+    'Quay khoảng 45 độ để thấy rõ má trái, vẫn để thấy cả hai mắt.',
+  ],
+  phai: [
+    ScanFace,
+    'Quay mặt sang bên trái của bạn',
+    'Quay khoảng 45 độ để thấy rõ má phải, vẫn để thấy cả hai mắt.',
+  ],
+}
 export default function Capture({ api, navigate, demo, ready }) {
-  const [file, setFile] = useState(null),
-    [preview, setPreview] = useState('')
-  const [report, setReport] = useState(null),
+  // Ảnh từng góc: { source: ảnh gốc, file: ảnh gửi đi, report: kết quả kiểm tra, mirror }
+  const [shots, setShots] = useState({}),
+    [view, setView] = useState(FRONT)
+  const { source, file = null, report = null, mirror = false } = shots[view] || {}
+  const passed = Object.fromEntries(VIEWS.map(([key]) => [key, !!shots[key]?.report?.ok]))
+  const [preview, setPreview] = useState(''),
     [error, setError] = useState('')
   const [busy, setBusy] = useState(''),
     [camera, setCamera] = useState(false)
@@ -45,6 +65,7 @@ export default function Capture({ api, navigate, demo, ready }) {
     }
   }, [])
   useEffect(() => {
+    setPreview('')
     if (!file) return
     const url = URL.createObjectURL(file)
     setPreview(url)
@@ -80,17 +101,23 @@ export default function Capture({ api, navigate, demo, ready }) {
   function reset() {
     task.current++
     request.current?.abort()
-    setStartDate('')
-    setFile(null)
-    setReport(null)
-    setPreview('')
+    setShots(({ [view]: _, ...others }) => others)
     setCamera(false)
     setError('')
+    setBusy('')
+    if (view !== FRONT) return
+    setStartDate('')
     setConsent(false)
     setTreatment(false)
-    setBusy('')
   }
-  async function select(photo) {
+  function open(next) {
+    if (busy || next === view) return
+    task.current++
+    setCamera(false)
+    setError('')
+    setView(next)
+  }
+  async function select(photo, flip = false) {
     if (!photo || busy) return
     reset()
     const ticket = task.current
@@ -98,17 +125,20 @@ export default function Capture({ api, navigate, demo, ready }) {
     request.current = controller
     setBusy('Đang kiểm tra ảnh…')
     try {
-      const upload = await prepareImage(photo, controller.signal)
+      const upload = await prepareImage(photo, controller.signal, flip)
       if (ticket !== task.current) return
-      setFile(upload)
+      const shot = { source: photo, file: upload, mirror: flip }
+      setShots((all) => ({ ...all, [view]: shot }))
       const data = new FormData()
       data.append('image', upload)
+      data.append('view', view)
       const result = await api('/api/quality', {
         method: 'POST',
         body: data,
         signal: controller.signal,
       })
-      if (ticket === task.current) setReport(result)
+      if (ticket === task.current)
+        setShots((all) => ({ ...all, [view]: { ...shot, report: result } }))
     } catch (e) {
       if (ticket === task.current) {
         reset()
@@ -153,17 +183,20 @@ export default function Capture({ api, navigate, demo, ready }) {
     }
   }
   async function save() {
-    if (busy || !consent || !ready || !report?.ok) return
+    if (busy || !consent || !ready || !passed[FRONT]) return
     const ticket = ++task.current
     const controller = new AbortController()
     request.current = controller
     const startRoute = location.hash
     const data = new FormData()
     if (treatment && startDate) data.append('treatment_start_date', startDate)
-    data.append('image', file)
+    data.append('image', shots[FRONT].file)
+    if (passed.trai) data.append('image_left', shots.trai.file)
+    if (passed.phai) data.append('image_right', shots.phai.file)
     data.append('consent', String(consent))
     data.append('on_treatment', String(treatment))
-    setBusy('Đang phân tích…')
+    const photos = Object.values(passed).filter(Boolean).length
+    setBusy(photos > 1 ? `Đang phân tích ${photos} ảnh, sẽ lâu hơn một ảnh…` : 'Đang phân tích…')
     setError('')
     try {
       const visit = await api('/api/scans', {
@@ -185,8 +218,12 @@ export default function Capture({ api, navigate, demo, ready }) {
     <section className="capture">
       <div className="intro">
         <h1>Phân tích làn da</h1>
-        <p>Chụp hoặc tải ảnh khuôn mặt để bắt đầu theo dõi tình trạng mụn.</p>
+        <p>
+          Chụp hoặc tải ảnh khuôn mặt để bắt đầu theo dõi tình trạng mụn. Thêm ảnh má trái và má
+          phải để thấy đủ hai bên mặt.
+        </p>
       </div>
+      <ViewTabs views={VIEWS} value={view} onChange={open} disabled={!!busy} done={passed} />
       {due && (
         <p className="notice">
           Đến lúc chụp lại để theo dõi. Hãy chọn cùng góc mặt và ánh sáng như lần trước.
@@ -205,6 +242,7 @@ export default function Capture({ api, navigate, demo, ready }) {
             <video ref={video} autoPlay muted playsInline />
           ) : (
             <img
+              className={!file && view !== FRONT ? 'side-guide' : undefined}
               src={file ? preview || undefined : __GUIDE_URL__}
               alt={file ? 'Ảnh vừa chọn' : 'Mẫu chụp chính diện'}
             />
@@ -218,7 +256,7 @@ export default function Capture({ api, navigate, demo, ready }) {
                 <i />
               </div>
               <div className="oval" aria-hidden="true" />
-              {!camera && demo && !busy && (
+              {!camera && demo && !busy && view === FRONT && (
                 <button className="sample" onClick={sample}>
                   <Picture size={17} />
                   Dùng ảnh mẫu
@@ -245,7 +283,37 @@ export default function Capture({ api, navigate, demo, ready }) {
                   {x.message}
                 </p>
               ))}
-              {report.ok && (
+              {source && (
+                <button
+                  className="flip-photo"
+                  type="button"
+                  disabled={!!busy}
+                  onClick={() => select(source, !mirror)}
+                >
+                  <FlipHorizontal2 size={17} />
+                  {mirror ? 'Bỏ lật ảnh' : 'Lật ảnh (nếu ảnh selfie bị lật gương)'}
+                </button>
+              )}
+              {report.ok && passed[FRONT] && VIEWS.some(([key]) => !passed[key]) && (
+                <p className="notice">
+                  Có thể thêm{' '}
+                  {VIEWS.filter(([key]) => !passed[key]).map(([key, name], i) => (
+                    <React.Fragment key={key}>
+                      {i > 0 && ' và '}
+                      <button type="button" className="add-view" onClick={() => open(key)}>
+                        ảnh {name.toLowerCase()}
+                      </button>
+                    </React.Fragment>
+                  ))}{' '}
+                  để đếm mụn ở hai bên mặt đúng hơn.
+                </p>
+              )}
+              {report.ok && !passed[FRONT] && (
+                <button className="primary" type="button" onClick={() => open(FRONT)}>
+                  Chụp ảnh chính diện <ArrowRight />
+                </button>
+              )}
+              {report.ok && passed[FRONT] && (
                 <>
                   {demo && (
                     <p className="notice">
@@ -308,7 +376,7 @@ export default function Capture({ api, navigate, demo, ready }) {
               <>
                 <h2>Hướng dẫn chụp ảnh</h2>
                 <div className="tips">
-                  {tips.map(([Icon, title, desc]) => (
+                  {[tips[0], turn[view], tips[2]].map(([Icon, title, desc]) => (
                     <div key={title}>
                       <span>
                         <Icon />
@@ -356,6 +424,11 @@ export default function Capture({ api, navigate, demo, ready }) {
                         e.target.value = ''
                       }}
                     />
+                    {view !== FRONT && passed[FRONT] && (
+                      <button className="secondary" onClick={() => open(FRONT)}>
+                        Bỏ qua ảnh này
+                      </button>
+                    )}
                     <small>JPG, PNG hoặc WebP. Trình duyệt sẽ thu gọn ảnh lớn trước khi gửi.</small>
                   </>
                 )}

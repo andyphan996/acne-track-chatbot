@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import ScanPhoto from './ScanPhoto'
+import { total } from './views'
 const levels = { nhe: 'Nhẹ', trung_binh: 'Trung bình', nang: 'Nặng', rat_nang: 'Rất nặng' }
 const types = {
   mun_trung_ca: 'Mụn trứng cá',
@@ -58,16 +59,16 @@ export const Summary = React.memo(function Summary({ visit, navigate }) {
   return (
     <aside className="summary panel">
       <ScanPhoto visit={visit} />
-      {v.lesions.length > 0 && v.severity && (
+      {total(v) > 0 && v.severity && (
         <div className="tally">
           <b>Mức độ ước tính</b>
           <b>{levels[v.severity]}</b>
         </div>
       )}
-      {v.lesions.length > 0 && v.severity_set?.length > 1 && (
+      {total(v) > 0 && v.severity_set?.length > 1 && (
         <small>Các mức có thể gặp · {v.severity_set.map((k) => levels[k]).join(', ')}</small>
       )}
-      {v.lesions.length > 0 && predictions.length > 0 && (
+      {total(v) > 0 && predictions.length > 0 && (
         <details>
           <summary>Khả năng theo ảnh (từ 5%)</summary>
           <Probabilities items={predictions} />

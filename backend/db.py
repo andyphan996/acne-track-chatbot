@@ -2,7 +2,8 @@
 
 users(id, created), sessions(token_hash, user_id)
 scans(id, user_id, created, image, width, height, on_treatment, quality, vision, dialogue, comparison, demo, revision)
-  - image: đường dẫn ảnh đã bỏ EXIF trong DATA_DIR/images
+  - image: đường dẫn ảnh đã bỏ EXIF trong DATA_DIR/images. Ảnh má trái / phải (nếu có) nằm cạnh,
+    tên suy ra từ image (backend/views.py), kết quả của chúng ở vision.views
   - quality / vision / dialogue / comparison: JSON (kết quả cổng chất lượng, /vision/predict, hội thoại, so với lần đầu)
 """
 
@@ -13,6 +14,8 @@ import threading
 import time
 from datetime import datetime
 from pathlib import Path
+
+from .views import image_paths
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, created TEXT NOT NULL);
@@ -159,7 +162,8 @@ class DB:
                     logging.warning("Bỏ qua một bản ghi hết hạn có đường dẫn không hợp lệ.")
                     continue
                 try:
-                    (data_dir / image).unlink(missing_ok=True)
+                    for name in image_paths(image):
+                        (data_dir / name).unlink(missing_ok=True)
                 except OSError:
                     logging.warning("Một ảnh hết hạn chưa xóa được. Sẽ thử lại khi dọn dữ liệu.")
                     continue

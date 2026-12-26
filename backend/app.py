@@ -13,6 +13,7 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from threading import Lock
+from typing import Literal
 
 import cv2
 import numpy as np
@@ -32,9 +33,10 @@ from dialogue import reader
 from dialogue.api import ReadIn, ReadOut
 from dialogue.step import StepIn, StepOut, step
 from tracking.api import router as tracking_router
-from tracking.compare import compare
+from tracking.compare import compare, compare_views
+from tracking.pose import FRONTAL, LEFT, RIGHT
 
-from . import access, chat, config, quality
+from . import access, chat, config, quality, views
 from .access import user
 from .db import DB, now
 from .services import DISCLAIMER, Vision
@@ -43,6 +45,7 @@ from .services import DISCLAIMER, Vision
 mimetypes.add_type("image/webp", ".webp")
 logging.basicConfig(level=logging.INFO)
 INFERENCE = Lock()
+View = Literal["chinh_dien", "trai", "phai"]
 FRONTEND = config.ROOT / "frontend" / "dist"
 SEVERITY_NAMES = {"nhe": "Nhẹ", "trung_binh": "Trung bình", "nang": "Nặng", "rat_nang": "Rất nặng"}
 STATUS_NAMES = {
@@ -137,9 +140,9 @@ def shrink(bgr: np.ndarray) -> np.ndarray:
 
 # ---------- ảnh ----------
 @app.post("/api/quality", dependencies=[Depends(user)])
-def check_quality(image: UploadFile = File(...)):
+def check_quality(image: UploadFile = File(...), view: View = Form(FRONTAL)):
     with INFERENCE:
-        return quality.inspect_upload(read_upload(image))[1]
+        return quality.inspect_upload(read_upload(image), view)[1]
 
 
 def predict(bgr):
@@ -211,6 +214,8 @@ def treatment_date(enabled: bool, start: date | None, captured: date):
 @app.post("/api/scans", status_code=201)
 def new_scan(
     image: UploadFile = File(...),
+    image_left: UploadFile | None = File(None, description="Ảnh thấy rõ má trái của người chụp"),
+    image_right: UploadFile | None = File(None, description="Ảnh thấy rõ má phải của người chụp"),
     on_treatment: bool = Form(False),
     consent: bool = Form(False),
     treatment_start_date: date | None = Form(None),
@@ -219,19 +224,31 @@ def new_scan(
     if not consent:
         raise HTTPException(422, "Cần đồng ý lưu ảnh và hội thoại.")
     start = treatment_date(on_treatment, treatment_start_date, date.today())
+    uploads = {FRONTAL: image, LEFT: image_left, RIGHT: image_right}
+    photos, reports = {}, {}
     with INFERENCE:
-        bgr, q = quality.inspect_upload(read_upload(image))
-        if app.state.vision.mode == "real" and q.get("detector") in ("haar", "none"):
-            raise HTTPException(503, "Chưa thể xác định điểm mốc mặt ở chế độ thật.")
-        if not q["ok"]:
-            raise HTTPException(422, q)
-        small = shrink(bgr)
-        vision = visible_vision(predict(small))
+        # Kiểm tra đủ mọi ảnh trước, rồi mới chạy mô hình.
+        for view, upload in uploads.items():
+            if upload is None:
+                continue
+            bgr, q = quality.inspect_upload(read_upload(upload), view)
+            if app.state.vision.mode == "real" and q.get("detector") in ("haar", "none"):
+                raise HTTPException(503, "Chưa thể xác định điểm mốc mặt ở chế độ thật.")
+            if not q["ok"]:
+                raise HTTPException(422, q | {"view": view})
+            photos[view], reports[view] = shrink(bgr), q
+        vision = visible_vision(views.merge({v: predict(p) for v, p in photos.items()}))
+    small, q = photos[FRONTAL], reports.pop(FRONTAL)
+    if reports:
+        q = q | {"views": reports}
     sid = secrets.token_hex(16)
     rel = f"images/{sid}.jpg"
-    ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 90])
-    if not ok:
-        raise HTTPException(500, "Không lưu được ảnh.")
+    files = {}
+    for view, photo in photos.items():
+        ok, buf = cv2.imencode(".jpg", photo, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        if not ok:
+            raise HTTPException(500, "Không lưu được ảnh.")
+        files[rel if view == FRONTAL else views.side_path(rel, view)] = buf.tobytes()
     scan = {
         "id": sid,
         "user_id": uid,
@@ -247,12 +264,13 @@ def new_scan(
         "demo": bool(vision.get("demo") or vision.get("mock")),
         "dialogue": chat.start(vision),
     }
-    path = config.DATA_DIR / rel
     try:
-        path.write_bytes(buf.tobytes())
+        for name, data in files.items():
+            (config.DATA_DIR / name).write_bytes(data)
         db().add_scan(scan)
     except Exception:
-        path.unlink(missing_ok=True)
+        for name in files:
+            (config.DATA_DIR / name).unlink(missing_ok=True)
         raise
     return public(get_scan(sid, uid))
 
@@ -275,8 +293,9 @@ def scan_detail(sid: str, uid: str = Depends(user)):
 
 
 @app.get("/api/scans/{sid}/image")
-def scan_image(sid: str, uid: str = Depends(user)):
-    path = config.DATA_DIR / get_scan(sid, uid)["image"]
+def scan_image(sid: str, view: View = FRONTAL, uid: str = Depends(user)):
+    image = get_scan(sid, uid)["image"]
+    path = config.DATA_DIR / (image if view == FRONTAL else views.side_path(image, view))
     if not path.is_file():
         raise HTTPException(404, "Ảnh không còn trên máy chủ.")
     return FileResponse(path, media_type="image/jpeg")
@@ -287,7 +306,8 @@ def delete_scan(sid: str, uid: str = Depends(user)):
     path = db().delete_scan(sid, uid)
     if path is None:
         raise HTTPException(404, "Không có lần chụp này.")
-    (config.DATA_DIR / path).unlink(missing_ok=True)
+    for name in views.image_paths(path):
+        (config.DATA_DIR / name).unlink(missing_ok=True)
     return {"ok": True}
 
 
@@ -337,8 +357,9 @@ def dialogue_step(x: StepIn):
 
 
 # ---------- theo dõi (module của Khang) ----------
-def load_bgr(scan: dict) -> np.ndarray:
-    path = config.DATA_DIR / scan["image"]
+def load_bgr(scan: dict, view: str = FRONTAL) -> np.ndarray:
+    image = scan["image"]
+    path = config.DATA_DIR / (image if view == FRONTAL else views.side_path(image, view))
     if path.is_file():
         image = cv2.imread(str(path))
         if image is not None:
@@ -375,19 +396,29 @@ class Pair(BaseModel):
 def comparison(base, scan, treatment=None):
     enabled = scan["on_treatment"] if treatment is None else treatment
     start = scan["treatment_start_date"] if enabled else None
-    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 2}
+    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 3}
     cached = scan["comparison"] or {}
     if all(cached.get(k) == v for k, v in key.items()) and "result" in cached:
         return cached["result"]
-    result = compare(
-        load_bgr(base),
-        load_bgr(scan),
-        base["vision"]["lesions"],
-        scan["vision"]["lesions"],
-        days(base["created"], scan["created"]),
-        enabled,
-        treatment_days=days(start, scan["created"]) if start else None,
-    )
+    old, new = views.split(base["vision"]), views.split(scan["vision"])
+    common = [v for v in old if v in new]
+    options = {
+        "days_between": days(base["created"], scan["created"]),
+        "on_treatment": enabled,
+        "treatment_days": days(start, scan["created"]) if start else None,
+    }
+    pairs = {
+        v: (load_bgr(base, v), load_bgr(scan, v), old[v]["lesions"], new[v]["lesions"]) for v in common
+    }
+    if common == [FRONTAL]:
+        result = compare(*pairs[FRONTAL], **options)
+    else:
+        result = compare_views(pairs, views.regions_for(common), **options)
+    if set(old) != set(new):
+        result["warnings"].append(
+            "Hai lần chụp không cùng số góc. Chỉ so các góc có ở cả hai lần, "
+            "tổng số tổn thương của hai lần có thể chênh vì số ảnh khác nhau."
+        )
     if enabled == scan["on_treatment"]:
         db().cache_comparison(scan["id"], scan["user_id"], key | {"result": result})
     return result

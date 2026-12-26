@@ -11,6 +11,7 @@ dialogue/render_table.py
 !dialogue/data/questions.json
 !dialogue/data/knowledge.json
 !tracking/*.py
+!tracking/canonical_face.json
 tracking/download_models.py
 tracking/eval_*.py
 tracking/sim.py

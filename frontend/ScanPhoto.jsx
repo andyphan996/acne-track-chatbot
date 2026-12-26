@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import PhotoZoom from './PhotoZoom'
 import { Eye, EyeOff } from 'lucide-react'
+import { VIEWS, ViewTabs, hasView, imagePath, total } from './views'
 
 const marks = {
   comedone: ['Nhân mụn', '#1672db'],
@@ -13,15 +14,20 @@ const marks = {
 
 export default function ScanPhoto({ visit }) {
   const [visible, setVisible] = useState(true)
+  const [view, setView] = useState('chinh_dien')
   const v = visit.vision
-  const [width, height] = v.image_size || [visit.width, visit.height]
-  const spots = [...v.lesions, ...(v.dark_spots || [])]
+  const shown = view === 'chinh_dien' ? v : v.views[view]
+  const [width, height] = shown.image_size || [visit.width, visit.height]
+  const spots = [...shown.lesions, ...(shown.dark_spots || [])]
+  // Vết thâm chỉ đếm trên ảnh chính diện, vì chưa gộp theo vùng.
   const counts = { ...v.counts_by_type, dark_spot: v.dark_spots?.length || 0 }
+  const views = VIEWS.filter(([key]) => hasView(visit, key))
   const padding = Math.max(width, height) / 320
   return (
     <>
+      <ViewTabs views={views} value={view} onChange={setView} />
       <div className="scan-photo">
-        <PhotoZoom src={'/api/scans/' + visit.id + '/image'} label="đã lưu">
+        <PhotoZoom key={view} src={imagePath(visit.id, view)} label="đã lưu">
           {visible && spots.length > 0 && (
             <svg
               viewBox={`0 0 ${width} ${height}`}
@@ -56,7 +62,13 @@ export default function ScanPhoto({ visit }) {
           {visible ? 'Ẩn đánh dấu' : 'Hiện đánh dấu'}
         </button>
       )}
-      <h2>{v.lesions.length} tổn thương</h2>
+      <h2>{total(v)} tổn thương</h2>
+      {views.length > 1 && (
+        <small>
+          Gộp từ {views.length} ảnh, mỗi vùng mặt chỉ đếm trên một ảnh. Số khung trên từng ảnh có
+          thể khác tổng này.
+        </small>
+      )}
       <p>{new Date(visit.created_at).toLocaleString('vi-VN')}</p>
       <details className="lesion-counts">
         <summary>Số lượng theo loại</summary>

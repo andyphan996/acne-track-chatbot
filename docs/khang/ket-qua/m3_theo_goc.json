@@ -1,0 +1,523 @@
+{
+ "so_anh": {
+  "val": {
+   "khong_thay_mat": 222,
+   "chinh_dien": 29,
+   "phai": 4,
+   "trai": 3
+  },
+  "test": {
+   "khong_thay_mat": 191,
+   "chinh_dien": 38,
+   "trai": 13,
+   "phai": 6
+  }
+ },
+ "lat_guong_cung_ket_qua": 0.931,
+ "dung_test_goc": 0.726,
+ "dung_test_lat": 0.742,
+ "efficientnet-b3": {
+  "test": {
+   "tat_ca": {
+    "n": 248,
+    "accuracy": 0.726,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.734,
+    "macro_f1_ci95": [
+     0.63,
+     0.804
+    ],
+    "coverage": 0.879
+   },
+   "chinh_dien": {
+    "n": 38,
+    "accuracy": 0.737,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.767,
+    "macro_f1_ci95": [
+     0.593,
+     0.891
+    ],
+    "coverage": 0.921
+   },
+   "khong_thay_mat": {
+    "n": 191,
+    "accuracy": 0.733,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.745,
+    "macro_f1_ci95": [
+     0.645,
+     0.817
+    ],
+    "coverage": 0.864
+   },
+   "nghieng": {
+    "n": 19,
+    "accuracy": 0.632,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.619,
+    "macro_f1_ci95": [
+     0.36,
+     0.844
+    ],
+    "coverage": 0.947
+   },
+   "phai": {
+    "n": 6,
+    "accuracy": 0.833,
+    "classes": [],
+    "macro_f1": null,
+    "macro_f1_ci95": null,
+    "coverage": 1.0
+   },
+   "trai": {
+    "n": 13,
+    "accuracy": 0.538,
+    "classes": [
+     "khac"
+    ],
+    "macro_f1": 0.615,
+    "macro_f1_ci95": [
+     0.2,
+     0.857
+    ],
+    "coverage": 0.923
+   }
+  },
+  "val+test": {
+   "tat_ca": {
+    "n": 506,
+    "accuracy": 0.759,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.668,
+    "macro_f1_ci95": [
+     0.596,
+     0.731
+    ],
+    "coverage": 0.905
+   },
+   "chinh_dien": {
+    "n": 67,
+    "accuracy": 0.716,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.732,
+    "macro_f1_ci95": [
+     0.609,
+     0.839
+    ],
+    "coverage": 0.925
+   },
+   "khong_thay_mat": {
+    "n": 413,
+    "accuracy": 0.772,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.682,
+    "macro_f1_ci95": [
+     0.611,
+     0.746
+    ],
+    "coverage": 0.901
+   },
+   "nghieng": {
+    "n": 26,
+    "accuracy": 0.654,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.633,
+    "macro_f1_ci95": [
+     0.4,
+     0.824
+    ],
+    "coverage": 0.923
+   },
+   "phai": {
+    "n": 10,
+    "accuracy": 0.8,
+    "classes": [
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.909,
+    "macro_f1_ci95": [
+     0.667,
+     1.0
+    ],
+    "coverage": 1.0
+   },
+   "trai": {
+    "n": 16,
+    "accuracy": 0.562,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.512,
+    "macro_f1_ci95": [
+     0.224,
+     0.75
+    ],
+    "coverage": 0.875
+   }
+  }
+ },
+ "dinov2-base": {
+  "test": {
+   "tat_ca": {
+    "n": 248,
+    "accuracy": 0.79,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.755,
+    "macro_f1_ci95": [
+     0.652,
+     0.826
+    ],
+    "coverage": null
+   },
+   "chinh_dien": {
+    "n": 38,
+    "accuracy": 0.816,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.808,
+    "macro_f1_ci95": [
+     0.658,
+     0.924
+    ],
+    "coverage": null
+   },
+   "khong_thay_mat": {
+    "n": 191,
+    "accuracy": 0.791,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.753,
+    "macro_f1_ci95": [
+     0.643,
+     0.829
+    ],
+    "coverage": null
+   },
+   "nghieng": {
+    "n": 19,
+    "accuracy": 0.737,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.769,
+    "macro_f1_ci95": [
+     0.533,
+     0.94
+    ],
+    "coverage": null
+   },
+   "phai": {
+    "n": 6,
+    "accuracy": 0.833,
+    "classes": [],
+    "macro_f1": null,
+    "macro_f1_ci95": null,
+    "coverage": null
+   },
+   "trai": {
+    "n": 13,
+    "accuracy": 0.692,
+    "classes": [
+     "khac"
+    ],
+    "macro_f1": 0.769,
+    "macro_f1_ci95": [
+     0.444,
+     1.0
+    ],
+    "coverage": null
+   }
+  },
+  "val+test": {
+   "tat_ca": {
+    "n": 506,
+    "accuracy": 0.812,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.71,
+    "macro_f1_ci95": [
+     0.623,
+     0.774
+    ],
+    "coverage": null
+   },
+   "chinh_dien": {
+    "n": 67,
+    "accuracy": 0.776,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.762,
+    "macro_f1_ci95": [
+     0.653,
+     0.861
+    ],
+    "coverage": null
+   },
+   "khong_thay_mat": {
+    "n": 413,
+    "accuracy": 0.823,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.721,
+    "macro_f1_ci95": [
+     0.628,
+     0.787
+    ],
+    "coverage": null
+   },
+   "nghieng": {
+    "n": 26,
+    "accuracy": 0.731,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.79,
+    "macro_f1_ci95": [
+     0.596,
+     0.92
+    ],
+    "coverage": null
+   }
+  }
+ },
+ "clip-vit-b32": {
+  "test": {
+   "tat_ca": {
+    "n": 248,
+    "accuracy": 0.794,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.74,
+    "macro_f1_ci95": [
+     0.642,
+     0.817
+    ],
+    "coverage": null
+   },
+   "chinh_dien": {
+    "n": 38,
+    "accuracy": 0.868,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.857,
+    "macro_f1_ci95": [
+     0.726,
+     0.953
+    ],
+    "coverage": null
+   },
+   "khong_thay_mat": {
+    "n": 191,
+    "accuracy": 0.775,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.727,
+    "macro_f1_ci95": [
+     0.622,
+     0.802
+    ],
+    "coverage": null
+   },
+   "nghieng": {
+    "n": 19,
+    "accuracy": 0.842,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.867,
+    "macro_f1_ci95": [
+     0.667,
+     1.0
+    ],
+    "coverage": null
+   },
+   "phai": {
+    "n": 6,
+    "accuracy": 0.833,
+    "classes": [],
+    "macro_f1": null,
+    "macro_f1_ci95": null,
+    "coverage": null
+   },
+   "trai": {
+    "n": 13,
+    "accuracy": 0.846,
+    "classes": [
+     "khac"
+    ],
+    "macro_f1": 0.857,
+    "macro_f1_ci95": [
+     0.545,
+     1.0
+    ],
+    "coverage": null
+   }
+  },
+  "val+test": {
+   "tat_ca": {
+    "n": 506,
+    "accuracy": 0.781,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.681,
+    "macro_f1_ci95": [
+     0.592,
+     0.747
+    ],
+    "coverage": null
+   },
+   "chinh_dien": {
+    "n": 67,
+    "accuracy": 0.776,
+    "classes": [
+     "khac",
+     "mun_trung_ca",
+     "rosacea"
+    ],
+    "macro_f1": 0.775,
+    "macro_f1_ci95": [
+     0.662,
+     0.871
+    ],
+    "coverage": null
+   },
+   "khong_thay_mat": {
+    "n": 413,
+    "accuracy": 0.782,
+    "classes": [
+     "khac",
+     "mun_coc",
+     "mun_ke",
+     "mun_thit",
+     "mun_trung_ca",
+     "rosacea",
+     "viem_nang_long"
+    ],
+    "macro_f1": 0.686,
+    "macro_f1_ci95": [
+     0.595,
+     0.761
+    ],
+    "coverage": null
+   },
+   "nghieng": {
+    "n": 26,
+    "accuracy": 0.769,
+    "classes": [
+     "khac",
+     "mun_trung_ca"
+    ],
+    "macro_f1": 0.779,
+    "macro_f1_ci95": [
+     0.58,
+     0.937
+    ],
+    "coverage": null
+   }
+  }
+ }
+}

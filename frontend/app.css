@@ -860,3 +860,51 @@ select,
   overflow-wrap: anywhere;
   background: #eff8f3;
 }
+
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 14px;
+}
+.view-tabs button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: 650;
+  color: var(--primary);
+  background: white;
+  border: 1px solid #b4ccbf;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.view-tabs button[aria-pressed='true'] {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.view-tabs button:disabled {
+  opacity: 0.6;
+}
+.preview img.side-guide {
+  opacity: 0.12;
+}
+.setup .flip-photo,
+.setup .add-view {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.setup .flip-photo {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+}

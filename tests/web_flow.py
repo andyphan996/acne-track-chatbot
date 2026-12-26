@@ -43,6 +43,18 @@ def run(page):
             expect(page.get_by_role("alert")).to_contain_text("JPEG")
             click("Dùng ảnh mẫu")
         expect(page.get_by_text("Ảnh đạt yêu cầu")).to_be_visible()
+        if not index:
+            # Ảnh nhìn thẳng không được nhận làm ảnh má trái, và bỏ qua được bước này.
+            click("ảnh má trái")
+            expect(page.get_by_text("Quay mặt sang bên phải của bạn")).to_be_visible()
+            page.locator("input[type=file]").set_input_files(ROOT / "frontend/public/guide.png")
+            expect(page.get_by_text("Mặt chưa quay đủ")).to_be_visible()
+            click("Lật ảnh (nếu ảnh selfie bị lật gương)")
+            expect(page.get_by_role("button", name="Bỏ lật ảnh")).to_be_visible()
+            expect(page.get_by_text("Mặt chưa quay đủ")).to_be_visible()
+            click("Chọn ảnh khác")
+            click("Bỏ qua ảnh này")
+            expect(page.get_by_text("Ảnh đạt yêu cầu")).to_be_visible()
         expect(page.get_by_role("button", name="Lưu và trò chuyện")).to_be_disabled()
         page.get_by_role("checkbox", name="Tôi đồng ý").check()
         expect(page.locator(".consent").last).to_contain_text("cookie")

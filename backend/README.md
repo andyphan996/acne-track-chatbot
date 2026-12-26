@@ -68,11 +68,11 @@ Dùng `ACNE_COOKIE_SECURE=1` khi triển khai HTTPS và giới hạn proxy tin c
 | POST | `/api/session` | Mở phiên trình duyệt |
 | POST | `/api/recovery`, `/api/recover` | Tạo mã dùng một lần, hoặc gửi JSON `{"code":"…"}` trên một phiên trống để khôi phục |
 | DELETE | `/api/users/me` | Xóa toàn bộ ảnh và kết quả của người dùng |
-| POST | `/api/quality` | PH2: kiểm tra chất lượng ảnh (`image`), không lưu |
+| POST | `/api/quality` | PH2: kiểm tra chất lượng ảnh (`image`), không lưu. `view` tùy chọn: `chinh_dien` (mặc định), `trai` (thấy rõ má trái), `phai` |
 | POST | `/vision/predict` | Hợp đồng mục 3.1: M1 + M2 + M3, không lưu |
-| POST | `/api/scans` | `image`, `consent=true`, `on_treatment` và `treatment_start_date` tùy chọn, cổng chất lượng, rồi thị giác, rồi lưu. Ảnh không đạt thì trả 422 với `detail.issues` |
+| POST | `/api/scans` | `image` (chính diện), `image_left` và `image_right` tùy chọn (ảnh thấy rõ má trái / má phải của người chụp), `consent=true`, `on_treatment` và `treatment_start_date` tùy chọn, cổng chất lượng, rồi thị giác, rồi lưu. Ảnh không đạt thì trả 422 với `detail.issues`, kèm `detail.view` là góc bị lỗi |
 | GET | `/api/scans`, `/api/scans/{id}` | Danh sách / chi tiết lần chụp |
-| GET | `/api/scans/{id}/image` | Ảnh đã lưu (đã bỏ EXIF) |
+| GET | `/api/scans/{id}/image` | Ảnh đã lưu (đã bỏ EXIF). `?view=trai` hoặc `phai` cho ảnh bên |
 | DELETE | `/api/scans/{id}` | Xóa một lần chụp |
 | POST | `/api/scans/{id}/chat` | Gửi một lượt với `revision` hiện tại, nhận tin nhắn và trạng thái mới. Lượt trùng trả 409. |
 | POST | `/api/compare` | Nhận `base_id` và `new_id`. Hai lần chụp phải cùng chế độ và đúng thứ tự. Xem so sánh không làm đổi thông tin điều trị. |
@@ -137,3 +137,16 @@ $env:BROWSER_CHANNEL = ""
 ```
 
 Bộ kiểm thử đầy đủ yêu cầu thư viện trong `requirements.txt` ở gốc dự án. Dùng `python -m vision.e2e_backend` để kiểm tra với máy chủ có trọng số thật.
+
+## Chụp ba góc
+
+Quy tắc gộp ở `backend/views.py`, góc mặt ở `tracking/pose.py`.
+
+- Ảnh chính diện bắt buộc, hai ảnh bên tùy chọn. Tên góc theo **má nhìn rõ** của người được chụp, không phải hướng quay đầu.
+- Mỗi vùng mặt chỉ đếm trên một ảnh: má trái từ ảnh trái, má phải từ ảnh phải, còn lại từ ảnh chính diện. Thiếu ảnh bên nào thì má bên đó lấy từ ảnh chính diện.
+- `vision.lesions`, `dark_spots`, `image_size` vẫn là của ảnh chính diện. `vision.counts_by_type` và `counts_by_region` là số đã gộp. Kết quả từng ảnh bên nằm ở `vision.views.trai` và `vision.views.phai`.
+- Mức độ: đủ hai ảnh bên thì lấy bên nặng hơn (`severity_view` cho biết lấy từ ảnh nào), thiếu thì lấy ảnh nặng nhất trong các ảnh có.
+- Loại mụn (M3) lấy từ ảnh chính diện. Ảnh chính diện không có tổn thương thì lấy ảnh bên nhiều tổn thương nhất.
+- Theo dõi: chỉ so ảnh cùng góc. Hai lần chụp khác số góc thì kết quả có cảnh báo.
+- Ảnh phải không bị lật gương. Camera trong ứng dụng đã đúng chiều, ảnh selfie tải lên có nút "Lật ảnh".
+- Thời gian phân tích tăng theo số ảnh, vì các ảnh chạy lần lượt.

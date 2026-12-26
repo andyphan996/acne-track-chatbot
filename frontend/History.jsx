@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef, useId } from 'react'
 import { Camera, CalendarCheck, Printer, Trash2, ArrowRight } from 'lucide-react'
 import './history.css'
 import PhotoZoom from './PhotoZoom'
+import { VIEWS, ViewTabs, hasView, imagePath, total } from './views'
 import { nextReminder, readLocal, writeLocal } from './local'
 
 const statuses = {
@@ -13,8 +14,7 @@ const statuses = {
 const regions = { tran: 'Trán', ma_trai: 'Má trái', ma_phai: 'Má phải', mui: 'Mũi', cam: 'Cằm' }
 const levels = { nhe: 'Nhẹ', trung_binh: 'Trung bình', nang: 'Nặng', rat_nang: 'Rất nặng' }
 const path = (v) => '/api/scans/' + encodeURIComponent(v.id)
-const count = (v) =>
-  v.vision.lesions?.length ?? Object.values(v.vision.counts_by_type).reduce((a, b) => a + b, 0)
+const count = (v) => total(v.vision)
 const when = (v) =>
   new Date(v.created_at).toLocaleString('vi-VN', {
     day: '2-digit',
@@ -245,10 +245,10 @@ function Reminder() {
   )
 }
 
-function Photo({ visit, label }) {
+function Photo({ visit, label, view }) {
   return (
     <figure>
-      <PhotoZoom key={visit.id} src={path(visit) + '/image'} label={label} />
+      <PhotoZoom key={visit.id + view} src={imagePath(visit.id, view)} label={label} />
       <figcaption>
         <b>
           {label} · {count(visit)} tổn thương
@@ -389,6 +389,8 @@ function Detail({ visits, visit, api, navigate, remove, setAll }) {
   const [data, setData] = useState()
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [view, setView] = useState('chinh_dien')
+  const views = VIEWS.filter(([key]) => hasView(base, key) && hasView(visit, key))
   useEffect(() => {
     if (first) return
     const controller = new AbortController()
@@ -422,9 +424,10 @@ function Detail({ visits, visit, api, navigate, remove, setAll }) {
           <Printer size={17} /> In lần này
         </button>
       </div>
+      <ViewTabs views={views} value={view} onChange={setView} />
       <div className="vh-photos">
-        <Photo visit={base} label="Lần đầu" />
-        {!first && <Photo visit={visit} label="Đã chọn" />}
+        <Photo visit={base} label="Lần đầu" view={view} />
+        {!first && <Photo visit={visit} label="Đã chọn" view={view} />}
       </div>
       <Treatment {...{ visit, api, setAll }} />
       {first ? (

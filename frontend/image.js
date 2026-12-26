@@ -7,7 +7,7 @@ export function fit(width, height) {
   return [width, height].map((n) => Math.max(1, Math.round(n * scale)))
 }
 
-export async function prepareImage(file, signal) {
+export async function prepareImage(file, signal, mirror = false) {
   if (/heic|heif/i.test(file.type) || /[.]hei[cf]$/i.test(file.name)) throw Error(HEIC)
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
     throw Error('Hãy chọn ảnh JPG, PNG hoặc WebP.')
@@ -21,7 +21,12 @@ export async function prepareImage(file, signal) {
     })
     signal.throwIfAborted()
     const [width, height] = fit(image.naturalWidth, image.naturalHeight)
-    if (width === image.naturalWidth && height === image.naturalHeight && file.size <= LIMIT)
+    if (
+      !mirror &&
+      width === image.naturalWidth &&
+      height === image.naturalHeight &&
+      file.size <= LIMIT
+    )
       return file
     const canvas = document.createElement('canvas')
     canvas.width = width
@@ -30,6 +35,10 @@ export async function prepareImage(file, signal) {
     if (!ctx) throw Error('Không thu gọn được ảnh. Hãy chọn ảnh có kích thước nhỏ hơn.')
     ctx.fillStyle = '#fff'
     ctx.fillRect(0, 0, width, height)
+    if (mirror) {
+      ctx.translate(width, 0)
+      ctx.scale(-1, 1)
+    }
     ctx.drawImage(image, 0, 0, width, height)
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95))
     if (!blob || blob.size > LIMIT)

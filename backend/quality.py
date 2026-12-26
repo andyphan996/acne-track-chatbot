@@ -13,6 +13,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from tracking.landmarks import IDX, LandmarkModelMissing, detect_landmarks
+from tracking.pose import FRONTAL, LEFT, yaw_ratio
 
 from .config import MAX_IMAGE_BYTES as MAX_BYTES
 
@@ -25,7 +26,9 @@ THRESHOLDS = {
     "bright_frac": 0.25,  # tỉ lệ điểm ảnh cháy sáng (V >= 250) trong vùng mặt
     "face_min": 0.25,  # bề rộng mặt / bề rộng ảnh: nhỏ hơn là đứng quá xa
     "face_max": 0.95,  # lớn hơn là quá gần, mất một phần mặt
-    "yaw": 0.18,  # mũi lệch khỏi giữa hai má (tỉ lệ bề rộng mặt): lớn hơn là quay nghiêng
+    "yaw": 0.18,  # mũi lệch khỏi giữa hai má (tỉ lệ bề rộng mặt): lớn hơn là quay nghiêng (~14 độ)
+    "side_min": 0.25,  # ảnh má trái / phải: phải quay ít nhất chừng này (~19 độ)
+    "side_max": 0.95,  # quay quá mức này (~52 độ) thì nửa mặt bị khuất, điểm mốc kém tin cậy
     "roll": 18,  # độ nghiêng của đường nối hai mắt
 }
 MESSAGES = {
@@ -42,6 +45,10 @@ MESSAGES = {
     "too_far": "Mặt hơi nhỏ trong ảnh. Bạn đưa máy lại gần hơn.",
     "too_close": "Máy quá gần, mất một phần khuôn mặt. Bạn lùi ra một chút.",
     "turned": "Mặt đang quay nghiêng. Bạn nhìn thẳng vào máy.",
+    "no_side_face": "Không thấy khuôn mặt. Bạn quay mặt vừa phải (khoảng 45 độ), vẫn để thấy cả hai mắt.",
+    "not_turned": "Mặt chưa quay đủ. Bạn quay sang bên thêm một chút, khoảng 30-45 độ.",
+    "too_turned": "Mặt quay quá nhiều. Bạn quay lại một chút, vẫn để thấy cả hai mắt.",
+    "wrong_side": "Ảnh đang thấy má bên kia. Hãy quay mặt về phía ngược lại, hoặc chọn Lật ảnh nếu ảnh selfie bị lật gương.",
     "tilted": "Đầu đang nghiêng. Hãy giữ đầu và máy ảnh thẳng.",
 }
 
@@ -65,10 +72,11 @@ def _report(issues, metrics, detector="none"):
         add("light", "Ánh sáng", "dark", "bright")
         if "dark" not in codes:  # Ảnh tối làm sai số đo độ nét.
             add("sharpness", "Độ nét", "blurry")
-        add("face", "Khuôn mặt", "no_face", "detector_unavailable")
+        add("face", "Khuôn mặt", "no_face", "no_side_face", "detector_unavailable")
         if "face_ratio" in metrics:
             label = "Góc chụp và khoảng cách" if detector == "mediapipe" else "Khoảng cách"
-            add("framing", label, "too_close", "too_far", "turned", "tilted")
+            add("framing", label, "too_close", "too_far", "turned", "tilted",
+                "not_turned", "too_turned", "wrong_side")
     order = list(MESSAGES)
     issues.sort(key=lambda i: order.index(i["code"]))
     return {"ok": not issues, "issues": issues, "metrics": metrics, "checks": checks, "detector": detector}
@@ -93,8 +101,22 @@ def _resize(bgr):
     return cv2.resize(bgr, (round(w * s), round(h * s)), interpolation=cv2.INTER_AREA) if s < 1 else bgr
 
 
-def check(bgr: np.ndarray | None) -> dict:
-    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước."""
+def _pose_issue(t: float, view: str) -> str | None:
+    if view == FRONTAL:
+        return "turned" if round(abs(t), 3) > THRESHOLDS["yaw"] else None
+    toward = -t if view == LEFT else t  # dương: đúng phía được yêu cầu
+    if toward < -THRESHOLDS["yaw"]:
+        return "wrong_side"
+    if toward < THRESHOLDS["side_min"]:
+        return "not_turned"
+    return "too_turned" if toward > THRESHOLDS["side_max"] else None
+
+
+def check(bgr: np.ndarray | None, view: str = FRONTAL) -> dict:
+    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước.
+
+    `view`: góc người dùng được yêu cầu chụp (tracking.pose.VIEWS).
+    """
     if bgr is None:
         return _report([_issue("unreadable")], {})
     h0, w0 = bgr.shape[:2]
@@ -112,9 +134,9 @@ def check(bgr: np.ndarray | None) -> dict:
         pts = detect_landmarks(img)
     except (LandmarkModelMissing, ImportError, RuntimeError):
         pts = None
-        detector = "haar"
+        detector = "haar" if view == FRONTAL else "none"  # Haar chỉ dò được mặt chính diện
         try:
-            box = _haar(img)
+            box = _haar(img) if view == FRONTAL else None
         except (AttributeError, OSError, cv2.error):
             detector = "none"
     metrics["face_check"] = detector != "none"
@@ -122,16 +144,18 @@ def check(bgr: np.ndarray | None) -> dict:
         x0, y0 = np.maximum(pts.min(0), 0).astype(int)
         x1, y1 = np.minimum(pts.max(0), [w - 1, h - 1]).astype(int)
         box = x0, y0, x1, y1
-        right, left, nose = pts[IDX["face_side_r"]], pts[IDX["face_side_l"]], pts[IDX["nose_tip"]]
-        face_w = float(np.linalg.norm(left - right))
+        right, left = pts[IDX["face_side_r"]], pts[IDX["face_side_l"]]
+        # Mặt quay sang bên: hai điểm mép má gần nhau lại, nên đo bằng bề ngang khung mặt.
+        face_w = float(np.linalg.norm(left - right)) if view == FRONTAL else float(x1 - x0)
         metrics["face_ratio"] = round(face_w / w, 3)
         # Vị trí mũi giữa hai má (0,5 = chính diện).
-        t = float(np.dot(nose - right, left - right) / max(face_w ** 2, 1e-6))
-        metrics["yaw"] = round(abs(t - 0.5), 3)
+        t = yaw_ratio(pts)
+        metrics["yaw"] = round(abs(t), 3)
         dx, dy = pts[IDX["eye_outer_l"]] - pts[IDX["eye_outer_r"]]
         metrics["roll_degrees"] = round(abs(degrees(atan2(dy, dx))), 1)
-        if metrics["yaw"] > THRESHOLDS["yaw"]:
-            issues.append(_issue("turned"))
+        pose = _pose_issue(t, view)
+        if pose:
+            issues.append(_issue(pose))
         if metrics["roll_degrees"] > THRESHOLDS["roll"]:
             issues.append(_issue("tilted"))
     if box is not None:
@@ -145,7 +169,7 @@ def check(bgr: np.ndarray | None) -> dict:
         elif metrics["face_ratio"] < THRESHOLDS["face_min"]:
             issues.append(_issue("too_far"))
     else:
-        issues.append(_issue("no_face" if metrics["face_check"] else "detector_unavailable"))
+        issues.append(_issue(("no_face" if view == FRONTAL else "no_side_face") if metrics["face_check"] else "detector_unavailable"))
         roi = img
     if roi.size == 0:
         roi = img
@@ -191,10 +215,10 @@ def decode(data: bytes) -> np.ndarray | None:
     return _decode(data)[0]
 
 
-def inspect_upload(data: bytes) -> tuple[np.ndarray | None, dict]:
+def inspect_upload(data: bytes, view: str = FRONTAL) -> tuple[np.ndarray | None, dict]:
     """Giải mã một lần và trả cả lý do từ chối tệp cho giao diện."""
     bgr, error = _decode(data)
-    return bgr, _report([_issue(error)], {}) if error else check(bgr)
+    return bgr, _report([_issue(error)], {}) if error else check(bgr, view)
 
 
 def main(argv=sys.argv[1:]):

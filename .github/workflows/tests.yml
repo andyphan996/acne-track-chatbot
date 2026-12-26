@@ -21,7 +21,7 @@ jobs:
       - name: Kiểm tra quyền và các tệp cần thiết khi khởi động
         run: |
           docker run --rm --network none acne-dialogue:ci python -c 'import os, dialogue.cli; assert os.getuid() != 0'
-          docker run --rm --network none acne-app:ci python -c 'import os, backend.app, vision.service, vision.m3.service; assert os.getuid() != 0 and (backend.app.FRONTEND / "index.html").is_file()'
+          docker run --rm --network none acne-app:ci python -c 'import os, backend.app, vision.service, vision.m3.service, tracking.pose; tracking.pose._canonical(); assert os.getuid() != 0 and (backend.app.FRONTEND / "index.html").is_file()'
 
   test:
     runs-on: ubuntu-latest

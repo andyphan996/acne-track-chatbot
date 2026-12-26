@@ -3,9 +3,11 @@
 Dựng hệ toạ độ gắn với khuôn mặt: gốc ở giữa hai khóe mắt ngoài, trục u theo đường
 nối hai mắt (hướng về mắt TRÁI của người được chụp), trục v vuông góc hướng xuống,
 đơn vị = khoảng cách hai khóe mắt (IOD). Nhờ vậy luật chia vùng không phụ thuộc
-góc nghiêng, kích thước ảnh, hay ảnh có bị lật gương (selfie) hay không.
+độ nghiêng đầu hay kích thước ảnh. Mặt quay sang bên được đưa về chính diện trước (tracking.pose).
 
-"Má trái" = má trái của NGƯỜI ĐƯỢC CHỤP (không phải bên trái ảnh).
+"Má trái" = má trái của NGƯỜI ĐƯỢC CHỤP (không phải bên trái ảnh). Ảnh phải KHÔNG lật gương:
+MediaPipe không phân biệt được ảnh lật, nên ảnh selfie bị lật sẽ đổi chỗ hai má. Giao diện cho
+người dùng lật lại ảnh trước khi gửi.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import cv2
 import numpy as np
 
 from tracking.landmarks import IDX
+from tracking.pose import Frontalizer, _canonical, yaw_ratio
 
 REGION_COLORS = {
     "tran": (255, 180, 0),
@@ -22,6 +25,10 @@ REGION_COLORS = {
     "mui": (255, 0, 200),
     "cam": (80, 80, 255),
 }
+
+
+# Dưới mức này (khoảng 6 độ) luật chính diện đủ đúng, không cần đưa về khuôn mẫu.
+TURNED_YAW = 0.08
 
 
 class FaceFrame:
@@ -47,6 +54,9 @@ class FaceFrame:
         self.nose_u = p["nose_tip"][0]
         self.nose_half = abs(p["nostril_l"][0] - p["nostril_r"][0]) / 2 * 1.15
         self.mouth_half = abs(p["mouth_l"][0] - p["mouth_r"][0]) / 2 * 1.3
+        self._frontal = None
+        if abs(yaw_ratio(self.lm)) > TURNED_YAW:
+            self._frontal = Frontalizer(self.lm), FaceFrame(_canonical()[0])
 
     def to_uv(self, pts: np.ndarray) -> np.ndarray:
         d = np.asarray(pts, dtype=np.float64).reshape(-1, 2) - self.origin
@@ -58,6 +68,9 @@ class FaceFrame:
         return self.nose_half * (0.45 + 0.55 * t)
 
     def region_of(self, pt) -> str:
+        if self._frontal is not None:
+            to_frontal, frame = self._frontal
+            return frame.region_of(to_frontal(pt))
         u, v = self.to_uv(np.asarray(pt))[0]
         if v < self.brow_v:
             return "tran"

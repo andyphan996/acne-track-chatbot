@@ -13,6 +13,7 @@ from pydantic import BaseModel, SecretStr
 from dialogue import llm
 from tracking.api import MAX_IMAGE_BYTES as TRACKING_MAX_BYTES
 from . import config
+from .views import image_paths
 
 router = APIRouter()
 COOKIE = "acne_session"
@@ -134,7 +135,8 @@ def redeem_recovery(body: Recovery, request: Request, response: Response, uid: s
 @router.delete("/api/users/me")
 def delete_me(response: Response, request: Request, uid: str = Depends(user)):
     for path in request.app.state.db.delete_user(uid):
-        (config.DATA_DIR / path).unlink(missing_ok=True)
+        for name in image_paths(path):
+            (config.DATA_DIR / name).unlink(missing_ok=True)
     response.delete_cookie(
         COOKIE,
         secure=config.COOKIE_SECURE or request.url.scheme == "https",
@@ -187,7 +189,10 @@ class Limits:
             return await busy(scope, receive, send)
         # Chừa 1 MiB cho các trường và đường biên multipart.
         maximum = (
-            (2 * TRACKING_MAX_BYTES if path == "/tracking/compare" else config.MAX_IMAGE_BYTES)
+            {
+                "/tracking/compare": 2 * TRACKING_MAX_BYTES,
+                "/api/scans": 3 * config.MAX_IMAGE_BYTES,  # chính diện, má trái, má phải
+            }.get(path, config.MAX_IMAGE_BYTES)
             + 1024**2
             if image
             else 128 * 1024

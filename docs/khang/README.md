@@ -12,6 +12,7 @@ Báo cáo (KG9): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả train: [ket-q
 | KG4 – Đóng gói M3 | Xong: ONNX (khớp PyTorch) + `M3Service.predict` trả đúng JSON đã chốt | `vision/m3/weights/`, `vision/m3/service.py` |
 | KG5 – Bộ test ảnh điện thoại | Có công cụ (ẩn danh, kiểm tra phiếu đồng ý, mẫu nhãn, độ đồng thuận); **chưa thu ảnh** | `realset/`, `docs/khang/phieu-dong-y*` |
 | KG6 – Căn chỉnh, chia vùng | Xong, đã đo thêm trên 117 ảnh val ACNE04 | `tracking/`, [ket-qua/kg6_alignment.md](ket-qua/kg6_alignment.md), [ket-qua/kg6_acne04_val.md](ket-qua/kg6_acne04_val.md) |
+| Chụp ba góc (chính diện, má trái, má phải) | Xong phần ứng dụng; đã đo M1, M2, M3 theo góc; **chưa thử trên người thật, chưa có số đo M1/M2 cho ảnh chính diện** | `tracking/pose.py`, `backend/views.py`, [ket-qua/m12_theo_goc.md](ket-qua/m12_theo_goc.md), [ket-qua/m3_theo_goc.md](ket-qua/m3_theo_goc.md) |
 | KG7 – So sánh diễn tiến | Xong, đánh giá trên box thật ACNE04-v2; đã ghép với M1 thật (TH12 của Thọ) | `tracking/`, [ket-qua/kg7_acne04v2.md](ket-qua/kg7_acne04v2.md) |
 | KG8 – Đánh giá trên ảnh thật | Sẵn sàng: đã ghép M1/M2 của Thọ, diễn tập đủ chuỗi; **chỉ còn chờ ảnh KG5** | `vision/predict_folder.py`, `realset/evaluate.py` |
 | KG9 – Báo cáo | Có số liệu thật cho dữ liệu, M3, module theo dõi | [bao-cao-nhap.md](bao-cao-nhap.md) |
