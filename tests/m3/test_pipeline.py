@@ -359,9 +359,62 @@ def test_ensemble_export_averages_members(tmp_path):
     svc = M3Service(tmp_path / "m3.onnx")
     assert 0 < svc.skin_score(img) < 1 and np.abs(want - svc.probs([img])[0]).max() < 1e-4
 
+    # Head None: thành viên cuối chỉ tính `skin`, xác suất loại mụn là của riêng mô hình đầu.
+    export(*ensemble_model([(net, cfg, heads[0]), (net, cfg2, None)], text), None, tmp_path, "tiny", outputs=("probs", "skin"))
+    alone = M3Service(tmp_path / "m3.onnx")
+    with torch.inference_mode():
+        first = full_model(net, head_module(heads[0]))(torch.from_numpy(preprocess(img, cfg)[None])).numpy()[0]
+    assert np.abs(first - alone.probs([img])[0]).max() < 1e-4 and abs(alone.skin_score(img) - svc.skin_score(img)) < 1e-4
+
     heads[1].classes = heads[1].classes[::-1]
     with pytest.raises(ValueError, match="cùng danh sách lớp"):
         ensemble_model([(net, cfg, heads[0]), (net, cfg2, heads[1])])
+
+
+def test_vit_layer_learning_rates():
+    """Khi tinh chỉnh ViT, lớp gần đầu vào phải học chậm hơn lớp gần đầu ra."""
+    from vision.m3.train_vit import MODELS, layer_of
+
+    names = ["embeddings.cls_token", "encoder.layer.0.attention.query.weight", "encoder.layer.11.mlp.fc1.weight", "layernorm.weight"]
+    assert [layer_of(n, 12) for n in names] == [-1, 0, 11, 12]
+    assert all(cfg.size % 14 == 0 or cfg.size % 16 == 0 for _, _, cfg in MODELS.values())
+
+
+def test_average_states():
+    """Trung bình trọng số: số thực lấy trung bình, số nguyên (bộ đếm) giữ nguyên."""
+    torch = pytest.importorskip("torch")
+    from vision.m3.train_vit import average_states
+
+    got = average_states([{"w": torch.tensor([1.0, 3.0]), "n": torch.tensor(2)}, {"w": torch.tensor([3.0, 5.0]), "n": torch.tensor(2)}])
+    assert got["w"].tolist() == [2.0, 4.0] and got["n"].item() == 2
+
+
+def test_mix_onnx_averages_two_models(tmp_path):
+    """Trộn hai file ONNX: xác suất là trung bình có trọng số, `skin` giữ nguyên của bản gốc."""
+    pytest.importorskip("torch")
+    pytest.importorskip("onnxruntime")
+    from vision.m3.backbone import build_feature_net
+    from vision.m3.conformal import Conformal
+    from vision.m3.export_ensemble import ensemble_model
+    from vision.m3.export_onnx import export
+    from vision.m3.mix_onnx import mix
+    from vision.m3.service import M3Service
+    from vision.m3.train_head import Head
+
+    net, cfg = build_feature_net("tiny-random")
+    k, rng = len(C.train_classes()), np.random.default_rng(0)
+    for name in ("a", "b"):
+        head = Head([rng.normal(0, 3, (k, 32))], [rng.normal(0, 0.1, k)], C.train_classes())
+        model = ensemble_model([(net, cfg, head)], rng.normal(0, 0.01, (18, 32)))
+        export(*model, None, tmp_path / name, name, outputs=("probs", "skin"))
+    mix(tmp_path / "a", tmp_path / "b", tmp_path / "c", Conformal("aps", 0.1, 0.6), weight=0.25)
+    a, b, c = (M3Service(tmp_path / n / "m3.onnx") for n in "abc")
+    img = tmp_path / "face.png"
+    _pattern_image(img, 3, size=120)
+    assert np.abs(c.probs([img]) - (0.75 * a.probs([img]) + 0.25 * b.probs([img]))).max() < 1e-5
+    assert c.skin_score(img) == pytest.approx(a.skin_score(img)) and c.conformal.qhat == 0.6
+    with pytest.raises(ValueError, match="phải khác"):
+        mix(tmp_path / "a", tmp_path / "b", tmp_path / "a", Conformal("aps", 0.1, 0.6))
 
 
 def test_compress_keeps_predictions(tmp_path):

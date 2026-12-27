@@ -32,7 +32,7 @@ python -m pytest                     # toàn bộ test, ~2–3 phút trên CPU
 
 ## Dùng mô hình M3 đã train
 
-**Từ 26/12/2026 ưu tiên M3 kết hợp DINOv2 + CLIP** (test: đúng 0,827, macro-F1 0,781; [ket-qua/m3_ket_hop.md](ket-qua/m3_ket_hop.md)), đặt ở `models/m3_ket_hop/`, 189 MB nên không có trên GitHub. Tạo lại: `python -m vision.m3.export_ensemble`. Không có thư mục này thì tự dùng bản dự phòng dưới đây.
+**Từ 27/12/2026 ưu tiên M3 trộn: DINOv2 + CLIP và DINOv2 tinh chỉnh** (test: đúng 0,847, macro-F1 0,818; [ket-qua/m3_tinh_chinh.md](ket-qua/m3_tinh_chinh.md)), đặt ở `models/m3_ket_hop/`, 281 MB nên không có trên GitHub: chép từ Khang, hoặc tạo lại theo cuối file kết quả đó. Không có thư mục này thì tự dùng bản dự phòng dưới đây.
 
 Bản dự phòng có sẵn trong repo: **EfficientNet-B3 fine-tune**, macro-F1 trên test 0,629, độ phủ conformal 0,903 ([ket-qua/m3_efficientnet-b3.md](ket-qua/m3_efficientnet-b3.md)).
 `vision/m3/weights/` có sẵn `m3.onnx` (43 MB), `m3_meta.json` và `conformal.json`, dùng được ngay không cần tạo lại.

@@ -69,6 +69,7 @@ def skin_text() -> np.ndarray:
 def ensemble_model(members: list[tuple], text: np.ndarray | None = None):
     """members: [(mạng đặc trưng, Preprocess, Head)] -> (mô hình, Preprocess của đầu vào, tên lớp).
 
+    Head là None: thành viên đó không tham gia phân loại, chỉ dùng cho đầu ra `skin`.
     `text`: đặc trưng chữ của skin_text(); có thì mô hình trả thêm xác suất ảnh chụp da, tính từ đặc trưng
     ảnh của thành viên cuối (CLIP).
     """
@@ -79,13 +80,13 @@ def ensemble_model(members: list[tuple], text: np.ndarray | None = None):
     for _, cfg, head in members:
         if (cfg.size, cfg.resize) != (base.size, base.resize):
             raise ValueError("Các mô hình kết hợp phải dùng chung kích thước ảnh.")
-        if head.classes != classes:
+        if head is not None and head.classes != classes:
             raise ValueError("Các head phải có cùng danh sách lớp, cùng thứ tự.")
 
     class Ensemble(nn.Module):
         def __init__(self):
             super().__init__()
-            self.nets = nn.ModuleList([full_model(net, head_module(head)) for net, _, head in members])
+            self.nets = nn.ModuleList([full_model(net, None if head is None else head_module(head)) for net, _, head in members])
             if text is not None:
                 self.register_buffer("text", torch.tensor(text.T, dtype=torch.float32))
             for i, (_, cfg, _) in enumerate(members):
@@ -99,7 +100,8 @@ def ensemble_model(members: list[tuple], text: np.ndarray | None = None):
             p = []
             for i, net in enumerate(self.nets):
                 f = net.features(pixel_values * getattr(self, f"scale{i}") + getattr(self, f"shift{i}"))
-                p.append(torch.softmax(net.classifier(f), dim=-1))
+                if net.classifier is not None:
+                    p.append(torch.softmax(net.classifier(f), dim=-1))
             p = torch.stack(p).mean(0)
             if text is None:
                 return p
