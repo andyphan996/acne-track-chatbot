@@ -24,6 +24,8 @@ Kiểm định chéo, mỗi ảnh xem một lần:
 | DINOv2-base, ảnh 336 px | 0,863 / 0,835 |
 | SigLIP2-base | 0,856 / 0,820 |
 | DINOv2-base có registers | 0,839 / 0,803 |
+| DINOv2-large | 0,874 / 0,840, nặng khoảng 3,5 lần bản base; hơn bản dùng thật −0,008 đến +0,024 |
+| Bản dùng thật + DINOv2-large (ba phần bằng nhau) | 0,884 / 0,853; hơn bản dùng thật +0,007 đến +0,030, chưa đo test và tốc độ |
 | Trung bình trọng số 4 lần train | 0,853 / 0,804 (từng lần: 0,860–0,872) |
 | Ghép 224 px + 336 px + SigLIP2 | 0,882 / 0,852, chậm hơn nhiều lần; hơn DINOv2-base −0,001 đến +0,021 |
 
