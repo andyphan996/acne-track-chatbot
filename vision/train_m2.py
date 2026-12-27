@@ -3,6 +3,8 @@ kèm hiệu chỉnh Conformal Prediction (độ phủ 90%) cho tập mức độ
 
 Chạy: uv run python -m vision.train_m2
       uv run python -m vision.train_m2 --eval-only   # đánh giá lại, ghi runs/m2/m2_repeat.json
+      uv run python -m vision.train_m2 --aug phone_far --seed 43 --out runs/m2_thu/xa_43
+                                                      # thử công thức khác, không đụng models/
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import torch
 import torch.nn as nn
 from PIL import Image, ImageOps
 from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix, f1_score
+from timm.utils import ModelEmaV2
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision.transforms import v2 as T
 
@@ -33,6 +36,7 @@ from vision.conformal import (
     ordinal_calibrate,
     ordinal_sets,
 )
+from vision.eval_robust import load_images, robust_report, torch_predictor
 
 CACHE_LONG_SIDE = 768  # ảnh gốc ~3000px, thu nhỏ một lần cho nhanh
 
@@ -52,7 +56,65 @@ def build_cache(df: pd.DataFrame, cfg: dict) -> Path:
     return dst
 
 
-def transforms(size: int, train: bool):
+class FarFace:
+    """Đôi khi đẩy mặt ra xa (chiếm 50-95% khung), như selfie cầm máy xa."""
+
+    def __init__(self, p: float = 0.35, low: float = 0.5, high: float = 0.95):
+        self.p, self.low, self.high = p, low, high
+
+    def __call__(self, im: Image.Image) -> Image.Image:
+        from vision.eval_robust import put_far
+
+        r = torch.rand(4).tolist()
+        if r[0] >= self.p:
+            return im
+        k = self.low + (self.high - self.low) * r[1]
+        return Image.fromarray(put_far(np.asarray(im), k, r[2], r[3]))
+
+
+class PhonePhoto:
+    """Phần ánh sáng, nhiễu, mờ, nén của TH3 (vision.augment), dùng chung với M1 và M3."""
+
+    def __init__(self):
+        import albumentations as A
+
+        from vision.augment import photometric_transforms
+
+        self.aug = A.Compose(photometric_transforms())
+
+    def seed(self, seed: int) -> None:
+        self.aug.set_random_seed(seed)
+
+    def __call__(self, im: Image.Image) -> Image.Image:
+        return Image.fromarray(self.aug(image=np.asarray(im))["image"])
+
+
+def phone_transforms(size: int, far: bool):
+    return T.Compose(
+        [
+            *([FarFace()] if far else []),
+            T.RandomResizedCrop(size, scale=(0.7, 1.0), ratio=(0.85, 1.15), antialias=True),
+            T.RandomHorizontalFlip(),
+            T.RandomRotation(12),
+            PhonePhoto(),
+            T.ToImage(),
+            T.ToDtype(torch.float32, scale=True),
+            T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
+        ]
+    )
+
+
+def seed_worker(_worker_id: int) -> None:
+    """Mỗi tiến trình đọc ảnh một chuỗi ngẫu nhiên riêng, lặp lại được theo seed."""
+    info = torch.utils.data.get_worker_info()
+    for t in getattr(info.dataset.tf, "transforms", []):
+        if isinstance(t, PhonePhoto):
+            t.seed(info.seed % 2**32)
+
+
+def transforms(size: int, train: bool, aug: str = "basic"):
+    if train and aug != "basic":
+        return phone_transforms(size, far=aug == "phone_far")
     norm = T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225))
     if not train:
         return T.Compose(
@@ -128,10 +190,24 @@ def main() -> None:
         action="store_true",
         help="không train: đánh giá lại trọng số trong models/, so với kết quả đã lưu (TH10)",
     )
+    ap.add_argument(
+        "--rescore",
+        action="store_true",
+        help="không train: ghi lại kết quả và conformal cho trọng số vừa cài vào models/",
+    )
+    ap.add_argument("--aug", choices=["basic", "phone", "phone_far"], help="ghi đè m2.augment")
+    ap.add_argument("--seed", type=int, help="ghi đè seed (đo độ dao động)")
+    ap.add_argument("--ema", type=float, help="ghi đè m2.ema (0 = tắt)")
+    ap.add_argument("--out", type=Path, help="thư mục riêng cho lần thử: chỉ báo số trên val")
     args = ap.parse_args()
-    smoke = bool(args.epochs or args.limit)
+    smoke = bool(args.epochs or args.limit) and not args.out
     cfg = load_config()
     m2 = dict(cfg["m2"])
+    m2["augment"] = args.aug or m2.get("augment", "basic")
+    if args.ema is not None:
+        m2["ema"] = args.ema
+    if args.seed is not None:
+        cfg["seed"] = args.seed
     if args.epochs:
         m2["epochs"] = args.epochs
         m2["warmup_epochs"] = min(m2["warmup_epochs"], args.epochs)
@@ -149,7 +225,8 @@ def main() -> None:
         }
     print({s: len(p) for s, p in parts.items()})
 
-    train_ds = GradeDataset(parts["train"], img_dir, transforms(m2["img_size"], True))
+    train_tf = transforms(m2["img_size"], True, m2["augment"])
+    train_ds = GradeDataset(parts["train"], img_dir, train_tf)
     if m2["balanced_sampler"]:
         counts = parts["train"]["level"].value_counts().sort_index().values
         w = (1.0 / counts)[parts["train"]["level"].values]
@@ -165,6 +242,7 @@ def main() -> None:
         sampler=sampler,
         shuffle=sampler is None,
         drop_last=True,
+        worker_init_fn=seed_worker,
         **kw,
     )
     eval_dl = {
@@ -191,16 +269,21 @@ def main() -> None:
     )
     crit = nn.CrossEntropyLoss(label_smoothing=m2["label_smoothing"])
     scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
+    # ema > 0: lấy trọng số trung bình trượt của epoch CUỐI, val không dùng để chọn epoch
+    ema = ModelEmaV2(model, decay=m2["ema"]) if m2.get("ema") else None
 
     models_dir = resolve(cfg, "models")
     if smoke:  # chạy thử không ghi đè trọng số / kết quả thật
         models_dir = resolve(cfg, "runs") / "m2_smoke"
+    if args.out:
+        models_dir = args.out
     models_dir.mkdir(parents=True, exist_ok=True)
     best_path = models_dir / "m2_grade_convnext_t.pth"
-    run_dir = resolve(cfg, "runs") / ("m2_smoke" if smoke else "m2")
+    run_dir = args.out or resolve(cfg, "runs") / ("m2_smoke" if smoke else "m2")
     run_dir.mkdir(parents=True, exist_ok=True)
     history, best_score, bad = [], -1.0, 0
-    for epoch in range(1, (0 if args.eval_only else m2["epochs"]) + 1):
+    no_train = args.eval_only or args.rescore
+    for epoch in range(1, (0 if no_train else m2["epochs"]) + 1):
         model.train()
         t0, tot, n = time.time(), 0.0, 0
         for x, y in train_dl:
@@ -214,9 +297,12 @@ def main() -> None:
             scaler.step(opt)
             scaler.update()
             sched.step()
+            if ema:
+                ema.update(model)
             tot += loss.item() * len(y)
             n += len(y)
-        vp, vy = predict(model, eval_dl["val"], device)
+        current = ema.module if ema else model
+        vp, vy = predict(current, eval_dl["val"], device)
         vm = metrics(vp, vy)
         history.append(
             {"epoch": epoch, "loss": tot / n, **{k: v for k, v in vm.items() if k != "confusion"}}
@@ -225,13 +311,13 @@ def main() -> None:
             f"ep {epoch:02d} loss {tot / n:.4f} val acc {vm['accuracy']:.3f} "
             f"qwk {vm['qwk']:.3f} f1 {vm['macro_f1']:.3f} ({time.time() - t0:.0f}s)"
         )
-        if vm["qwk"] > best_score:
+        if ema or vm["qwk"] > best_score:
             best_score, bad = vm["qwk"], 0
             torch.save(
                 {
                     "model": m2["model"],
                     "img_size": m2["img_size"],
-                    "state_dict": model.state_dict(),
+                    "state_dict": current.state_dict(),
                 },
                 best_path,
             )
@@ -245,6 +331,14 @@ def main() -> None:
 
     model.load_state_dict(torch.load(best_path, map_location=device)["state_dict"])
     vp, vy = predict(model, eval_dl["val"], device)
+    if args.out:  # lần thử: chỉ nhìn val, không chạm test
+        images = load_images(parts["val"]["file_name"], img_dir)
+        rep = robust_report(torch_predictor(model, m2["img_size"], device), images, vy)
+        recipe = {k: m2.get(k) for k in ("augment", "epochs", "ema", "lr", "batch")}
+        rep = {"recipe": recipe, "seed": cfg["seed"], "val": metrics(vp, vy), "robust_val": rep}
+        save_json(rep, run_dir / "thu.json")
+        print(json.dumps(rep, ensure_ascii=False))
+        return
     tp, ty = predict(model, eval_dl["test"], device)
     if args.eval_only:
         cols = [f"p{k}" for k in range(4)]
@@ -275,7 +369,7 @@ def main() -> None:
             "lac": {"qhat": q_lac, **evaluate_sets(lac_sets(tp, q_lac), ty)},
             "ordinal": {"qhat": q_ord, **evaluate_sets(sets_ord, ty)},
             "ordinal_aps": {"qhat": q_aps, **evaluate_sets(ordinal_aps_sets(tp, q_aps), ty)},
-            "note": "Hiệu chỉnh trên tập val (cũng dùng chọn epoch).",
+            "note": "Hiệu chỉnh trên tập val" + ("." if ema else " (cũng dùng chọn epoch)."),
         },
     }
     save_json(report, run_dir / "m2_eval.json")

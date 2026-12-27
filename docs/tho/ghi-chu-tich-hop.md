@@ -35,6 +35,32 @@ Lệnh: `python -m vision.e2e_backend --url http://127.0.0.1:8000`. Kết quả:
 - **ruff:** cấu hình ruff ở `pyproject.toml` chỉ áp cho phần của Thọ, nên đã loại thêm `backend/`, `dialogue/`, `frontend/`, `tests/backend/`
   (trước đó báo 300 lỗi kiểu, đa số là dòng dài). Đã thêm `uvicorn` vào `requirements.txt` để chạy backend không cần docker.
 
+## Nâng cấp M1/M2 (27/12/2026)
+
+- **Mọi người:** khi Thọ báo đã cập nhật gói trọng số, tải lại rồi chạy `python -m vision.install_models --from-dir models`. JSON của `predict()` không đổi khóa nào.
+- **Phúc:** đã thêm `vision/face_window.py` vào dòng COPY trong `backend/Dockerfile`; thiếu file này thì image không nạp được M1/M2.
+  Nên đổi `self.m12.predict(blank)` trong `Vision.warm_up` thành `self.m12.warm_up()`. Backend từ chối ảnh trên 16 triệu điểm ảnh, kể cả một số ảnh ACNE04 (4912 x 3264);
+  người dùng web không gặp vì giao diện đã thu ảnh về 2048 px.
+- **Khang:** số M1/M2 trong `m12_theo_goc.md`, `nhan_moi_anh.md` và mốc `kg8_reference.json` là của bản cũ. Trước khi đo lại, xóa
+  `runs/m12_theo_goc/predictions.jsonl` hoặc dùng `--out` thư mục mới, vì script đọc lại kết quả cũ. Ảnh nhỏ hơn 1024 px đang được phóng hai lần
+  (backend lên 1024, rồi `max_upscale` trong `vision/config.yaml` thêm tối đa 2 lần); chưa đo tác động.
+- **Trả lời `docs/ban-giao-mo-hinh.md`:** train M2 với ảnh điện thoại giả lập đã xong. Tách đốm thâm khỏi số đếm dùng phân mức, hiệu chỉnh ngoài mẫu và thay pickle bằng JSON
+  chưa làm, để sau bán kết.
+- Chi tiết: [nang-cap-truoc-ban-ket.md](nang-cap-truoc-ban-ket.md).
+
+## Đổi sang M3 EfficientNet-B3 của Khang (23/12/2026)
+
+Từ 26/12/2026 bản dùng thật là M3 kết hợp DINOv2 + CLIP (`models/m3_ket_hop/`); EfficientNet-B3 là bản dự phòng. Các kết quả dưới đây chưa chạy lại với bản kết hợp.
+
+- **Lỗi:** Khang train lại M3 ngày 22/12 (EfficientNet-B3, ảnh 300px), nhưng `models/m3.onnx` và gói Kaggle `acne-track-models` vẫn là bản cũ
+  (DINOv2, 224px). Code mới từ chối file cũ nên backend chuyển M3 sang bản giả. Lệnh `install_models --from-dir` còn chép bản cũ đè lên bản
+  trong repo.
+- **Sửa:** `--from-dir` luôn lấy `vision/m3/weights/m3.onnx` trong repo; `--m3` từ chối file sai cỡ ảnh trước khi ghi; `install_models` cảnh báo
+  khi `models/m3.onnx` khác bản trong repo.
+- **Máy đã cài bản cũ:** `git pull`, rồi `python -m vision.install_models --m3 vision/m3/weights/m3.onnx`.
+- **Chạy lại cả sản phẩm:** 22/22 với EfficientNet-B3 ([th12_e2e_m3moi.json](ket-qua/th12_e2e_m3moi.json)), chạy bằng `uvicorn`, không bật model đọc chữ.
+  Các kết quả docker ở dưới đo ngày 22/12, chưa chạy lại với EfficientNet-B3.
+
 ## Đã chạy được
 
 - Gộp `{**VisionService().predict(anh), **M3Service().predict(anh)}` ra đủ 7 trường hợp đồng, không trường nào bị ghi đè.
@@ -57,7 +83,7 @@ Cần gói trọng số của Thọ trong `models/`; `vision/m3/weights/m3.onnx`
 - **Dùng mốc [kg8_reference.json](ket-qua/kg8_reference.json), không dùng `m12_test_metrics.json`.** KG8 cộng `counts_by_type`, không gồm đốm thâm,
   nên MAE mốc là **9,29**. Số 8,05 của TH10 có gồm đốm thâm; so với số đó thì M1 sẽ bị tính là kém đi dù không phải.
 - MAE còn phụ thuộc số mụn mỗi ảnh. Ảnh điện thoại ít mụn hơn sẽ có MAE nhỏ hơn mà không có nghĩa là M1 tốt hơn; nên ghi kèm số tổn thương trung bình.
-- **M3 trên ACNE04:** 222/292 ảnh (76%) có lớp cao nhất là mụn trứng cá, 62 ảnh ra "khác"; tập conformal chứa mụn trứng cá ở 91,4% ảnh.
+- **M3 cũ (DINOv2) trên ACNE04**, chưa đo lại với EfficientNet-B3 (dự phòng) và M3 kết hợp (dùng thật): 222/292 ảnh (76%) có lớp cao nhất là mụn trứng cá, 62 ảnh ra "khác"; tập conformal chứa mụn trứng cá ở 91,4% ảnh.
 
 ## Module theo dõi sau khi Khang sửa
 

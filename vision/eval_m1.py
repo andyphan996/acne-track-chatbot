@@ -29,6 +29,7 @@ from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix,
 from ultralytics import YOLO
 
 from vision.common import fit_hayashi_bounds, hayashi_grade, load_config, resolve, save_json
+from vision.face_window import crop_to_face, find_landmarks, open_like_server
 from vision.m1_infer import detect_raw
 from vision.tiling import nms
 
@@ -41,11 +42,14 @@ def detect_subset(model, df: pd.DataFrame, cfg: dict) -> dict[float, list[np.nda
     """IoU gộp ô -> điểm confidence của các box còn lại, cho từng ảnh.
 
     NMS giữ box điểm cao trước, nên lọc conf sau NMS cho kết quả y như lọc trước.
+    Đi đúng đường dịch vụ dùng: tìm mặt, cắt khung quanh mặt (face_margin.m1) rồi mới phát hiện.
     """
     img_dir = resolve(cfg, "images")
     scores = {iou: [] for iou in IOU_GRID}
     for i, name in enumerate(df["file_name"], 1):
-        raw = detect_raw(model, img_dir / name, cfg["m1"], conf=SCAN_CONF)
+        im = open_like_server(img_dir / name)
+        im, _ = crop_to_face(im, find_landmarks(np.asarray(im)), cfg["face_margin"]["m1"])
+        raw = detect_raw(model, im, cfg["m1"], conf=SCAN_CONF)
         for iou in IOU_GRID:
             scores[iou].append(raw.scores[nms(raw.boxes, raw.scores, iou)])
         if i % 50 == 0:

@@ -43,12 +43,17 @@ def classify_lesions(run, im: Image.Image, boxes: np.ndarray, batch: int = 64) -
     return e / e.sum(1, keepdims=True)
 
 
-def assign_types(p: np.ndarray, nodule_min_prob: float = 0.0) -> np.ndarray:
-    """Chỉ số loại của từng tổn thương; nốt/nang phải đạt ngưỡng, nếu không thì lấy loại đứng kế.
+def assign_types(
+    p: np.ndarray, nodule_min_prob: float = 0.0, dark_min_prob: float = 0.0
+) -> np.ndarray:
+    """Chỉ số loại của từng tổn thương; nốt/nang và đốm thâm phải đạt ngưỡng riêng, nếu không thì
+    lấy loại đứng kế.
 
-    Module theo dõi báo "xấu đi" ngay khi có một nốt mới, nên một nốt giả rất đắt.
+    Module theo dõi báo "xấu đi" ngay khi có một nốt mới, nên một nốt giả rất đắt. Gọi nhầm mụn
+    thành đốm thâm thì mụn đó biến mất khỏi số đếm.
     """
-    nodule = TYPES.index("nodule")
     q = np.array(p, dtype=np.float64)
-    q[q[:, nodule] < nodule_min_prob, nodule] = -1.0
+    for name, low in (("nodule", nodule_min_prob), (DARK_SPOT, dark_min_prob)):
+        k = TYPES.index(name)
+        q[q[:, k] < low, k] = -1.0
     return q.argmax(1)

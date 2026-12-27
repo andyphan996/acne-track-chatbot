@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from collections.abc import Sequence
@@ -22,6 +23,16 @@ def load_config(path: Path | str = CONFIG_PATH) -> dict:
 def resolve(cfg: dict, key: str) -> Path:
     """Đường dẫn trong cfg['paths'] tính từ gốc repo."""
     return ROOT / cfg["paths"][key]
+
+
+def stale_weights(models: Path, expected: dict[str, str]) -> list[str]:
+    """Các file khác bản đi cùng code (weights_sha256 trong config.yaml). Bỏ qua file thiếu."""
+    return [
+        name
+        for name, digest in expected.items()
+        if (models / name).is_file()
+        and not hashlib.sha256((models / name).read_bytes()).hexdigest().startswith(digest)
+    ]
 
 
 def seed_everything(seed: int) -> None:

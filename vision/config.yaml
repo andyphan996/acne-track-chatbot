@@ -42,12 +42,21 @@ m1:
   # suy luận theo ô trên ảnh nguyên
   conf: 0.15        # chọn trên val (vision.eval_m1); models/m1_postprocess.json ghi đè nếu có
   iou_merge: 0.3
+  max_upscale: 2.0  # ảnh nhỏ hơn 2048 px được phóng tối đa 2 lần; chọn trên val (vision.eval_face_window)
+
+# Phân tích trong khung vuông = margin x cỡ khuôn mặt (vision.face_window), 0 = cả ảnh.
+# Chọn trên val bằng vision.eval_face_window
+face_margin:
+  m1: 1.6
+  m2: 1.8
 
 m2:
   model: convnext_tiny.fb_in22k_ft_in1k
   img_size: 448
   batch: 16
-  epochs: 40
+  epochs: 20
+  augment: phone_far  # ảnh điện thoại xấu + mặt ở xa; chọn trên val (vision.kaggle_m2.chon)
+  ema: 0.99           # lấy trọng số trung bình ở epoch cuối, không dùng val để chọn epoch
   lr: 2.0e-4
   weight_decay: 0.05
   warmup_epochs: 2
@@ -72,4 +81,14 @@ types:
   # mô hình nào học từ nguồn này (vision.train_types --audit-labels)
   excluded_sources: [det6]
   nodule_min_prob: 0.7    # chọn trên val (vision.eval_revisit)
+  dark_min_prob: 0.7      # dưới ngưỡng thì không gọi là đốm thâm; chọn trên val (vision.eval_dark_spot)
   detector_epochs: 50     # YOLO 5 lớp, chỉ để báo mAP@0.5 theo từng loại (TH4)
+
+# 16 ký tự đầu SHA-256 của trọng số đi cùng cấu hình này. Lệch thì service ghi cảnh báo: code mới chạy với
+# M2 cũ vẫn ra kết quả nhưng không đúng như số đã báo. Train lại M2 hoặc fit lại bản kết hợp thì cập nhật các dòng này.
+weights_sha256:
+  m2_grade_convnext_t.onnx: '9ceff195489b09f1'
+  m2_grade_convnext_t.pth: '10ece3167a111cb1'
+  m2_conformal.json: '14152bfd7ba49395'
+  grade_fusion_logreg.pkl: 'bd4f4c5a0981d04d'
+  grade_fusion_conformal.json: '0ad9dbacfe453079'

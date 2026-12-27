@@ -1,0 +1,11 @@
+{
+  "tap": "val, 117 ảnh; kết hợp đo bằng kiểm định chéo 5 phần lặp 30 lần vì LogReg fit trên chính val",
+  "m2_rieng": {
+    "accuracy": 0.8803418803418803,
+    "qwk": 0.9265339074273412
+  },
+  "ket_hop": {
+    "accuracy": 0.8649572649572653,
+    "qwk": 0.8732907498170194
+  }
+}
