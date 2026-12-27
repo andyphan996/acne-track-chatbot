@@ -29,7 +29,7 @@
 
 | Thành viên | Tệp cần đặt vào `models/` | Nguồn / SHA-256 kỳ vọng | Ghi chú tích hợp |
 |---|---|---|---|
-| **Thọ** | `models/m1_lesion_yolo11s.onnx`<br>`models/m1_postprocess.json`<br>`models/m1_hayashi.json`<br>`models/lesion_type_convnext_t.onnx`<br>`models/m2_grade_convnext_t.onnx`<br>`models/m2_conformal.json`<br>`models/grade_fusion_logreg.pkl`<br>`models/grade_fusion_conformal.json` | Kaggle `tranminhtho/acne-track-models` (hoặc `tho-models.zip`)<br>Prefix SHA-256 trong `vision/config.yaml`:<br>- `m2_grade_convnext_t.onnx`: `9ceff195489b09f1`<br>- `m2_conformal.json`: `14152bfd7ba49395`<br>- `grade_fusion_logreg.pkl`: `bd4f4c5a0981d04d`<br>- `grade_fusion_conformal.json`: `0ad9dbacfe453079` | Backend chế độ `real` từ chối khởi động nếu thiếu `grade_fusion_logreg.pkl` hoặc lệch `weights_sha256`. |
+| **Thọ** | `models/m1_lesion_yolo11s.onnx`<br>`models/m1_postprocess.json`<br>`models/m1_hayashi.json`<br>`models/lesion_type_convnext_t.onnx`<br>`models/m2_grade_convnext_t.onnx`<br>`models/m2_conformal.json`<br>`models/grade_fusion_logreg.json`<br>`models/grade_fusion_conformal.json` | Kaggle [`tranminhtho/acne-track-models`](https://www.kaggle.com/datasets/tranminhtho/acne-track-models)<br>Prefix SHA-256 trong `vision/config.yaml`:<br>- `m2_grade_convnext_t.onnx`: `9ceff195489b09f1`<br>- `m2_conformal.json`: `25638e9fbd26c939`<br>- `m1_hayashi.json`: `b500e5decafd81a5`<br>- `grade_fusion_logreg.json`: `ca64135d4041d32a`<br>- `grade_fusion_conformal.json`: `dc15053cf5222c8d` | Backend chế độ `real` từ chối khởi động nếu thiếu `grade_fusion_logreg.json` hoặc lệch `weights_sha256`. |
 | **Khang** | `models/m3_ket_hop/m3.onnx` (~281 MB INT8)<br>`models/m3_ket_hop/m3_meta.json` | Bản xuất 27/12/2026 (trộn 50/50 DINOv2+CLIP & DINOv2 tinh chỉnh)<br>SHA-256 `m3.onnx`:<br>`68cff292a376dc655f6d6806f1aad3a15534e3dbb1adf1afa7c109e328827bcb` | **Bắt buộc đủ cả 2 tệp trong cùng thư mục `models/m3_ket_hop/`**. Thiếu `m3_meta.json` sẽ fallback sang meta cũ `300 px` → lỗi nạp `224 px` và mất lọc da CLIP `skin`. |
 | **Khoa** | `models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf` (~2,5 GB) | Kaggle `phannhatdangkhoa/acne-reader-qwen3-4b-model` | Cần máy/VPS `>= 8 GB RAM` khi bật cùng M3 mới. Nếu không bật `reader`, web vẫn hoạt động bình thường với nút chọn đáp án và RAG. |
 | **Phúc** *(tùy chọn)* | `models/face_recognition_sface_2021dec.onnx` (~36 MB) | Chạy `.venv\Scripts\python.exe -m backend.download_sface` | Tăng độ chính xác xác minh cùng khuôn mặt cho Smart Batch 3 góc (thiếu tệp vẫn tự fallback về MediaPipe + Lab). |
@@ -39,6 +39,8 @@
 ## 2. Phần A — Yêu cầu cho Thọ (`vision/`)
 
 ### Danh sách đầu việc cho Agent của Thọ
+
+> **Cập nhật 28/12/2026 (Thọ):** TH-W1 đến TH-W6 đã xong, số đo và giới hạn ở [tho/hoan-thanh-th-w.md](tho/hoan-thanh-th-w.md). Trọng số: https://www.kaggle.com/datasets/tranminhtho/acne-track-models
 
 | Mã | Mức độ | Tệp liên quan | Yêu cầu cụ thể | Tiêu chí đạt (Acceptance Criteria) |
 |---|---|---|---|---|

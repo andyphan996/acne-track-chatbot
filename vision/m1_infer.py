@@ -24,19 +24,45 @@ class LesionResult:
         return len(self.boxes)
 
 
+def upscale_limits(m1_cfg: dict, image_size: tuple[int, int]) -> dict:
+    """Cấu hình M1 cho một ảnh, theo cỡ ảnh ĐẦY ĐỦ (trước khi cắt khung mặt).
+
+    Ảnh có cạnh dài không quá small_image_side thường đã được máy chủ phóng lên cỡ đó. Phóng tiếp
+    lên 2048 px không thêm chi tiết: dừng ở small_image_upscale_side, ngưỡng small_image_conf.
+    """
+    if max(image_size) > m1_cfg.get("small_image_side", 0):
+        return m1_cfg
+    return {
+        **m1_cfg,
+        "upscale_side": m1_cfg["small_image_upscale_side"],
+        "conf": m1_cfg["small_image_conf"],
+    }
+
+
+def upscaled_size(size: tuple[int, int], m1_cfg: dict) -> tuple[int, int]:
+    """Cỡ ảnh mà M1 thật sự nhìn: thu về resize_long_side, hoặc phóng ảnh nhỏ trong giới hạn."""
+    s = _scale(size, m1_cfg)
+    return round(size[0] * s), round(size[1] * s)
+
+
+def _scale(size: tuple[int, int], m1_cfg: dict) -> float:
+    # M1 học trên ảnh cạnh dài 2048 px. Ảnh nhỏ hơn được phóng lên (tối đa max_upscale lần) để
+    # tổn thương có cỡ như lúc train; dữ liệu train thì không phóng (vision.tiling.resize_scale).
+    s = resize_scale(*size, m1_cfg["resize_long_side"])
+    if s != 1:
+        return s
+    limit = m1_cfg.get("upscale_side") or m1_cfg["resize_long_side"]
+    return max(1.0, min(m1_cfg.get("max_upscale", 1.0), limit / max(size)))
+
+
 def detect_raw(model, image: Image.Image | str, m1_cfg: dict, conf: float):
     """Hộp của mọi ô, đã đổi về pixel ảnh gốc, CHƯA gộp. model: ultralytics.YOLO của M1."""
     if not isinstance(image, Image.Image):
         image = Image.open(image)
     im = ImageOps.exif_transpose(image).convert("RGB")
-    # M1 học trên ảnh cạnh dài 2048 px. Ảnh nhỏ hơn được phóng lên (tối đa max_upscale lần) để
-    # tổn thương có cỡ như lúc train; dữ liệu train thì không phóng (vision.tiling.resize_scale).
-    s = resize_scale(im.width, im.height, m1_cfg["resize_long_side"])
-    if s == 1:
-        up = m1_cfg.get("max_upscale", 1.0)
-        s = max(1.0, min(up, m1_cfg["resize_long_side"] / max(im.size)))
+    s = _scale(im.size, m1_cfg)
     if s != 1:
-        im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        im = im.resize(upscaled_size(im.size, m1_cfg), Image.LANCZOS)
     tiles = tile_grid(im.width, im.height, m1_cfg["tile"], m1_cfg["overlap"])
     crops = [np.asarray(im.crop(t))[:, :, ::-1] for t in tiles]  # BGR cho ultralytics
     all_b, all_s = [], []

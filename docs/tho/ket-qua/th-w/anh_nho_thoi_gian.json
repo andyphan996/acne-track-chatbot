@@ -1,0 +1,12 @@
+{
+  "n_images": 12,
+  "note": "ảnh gốc 400 px, máy chủ phóng lên 1024; ONNX, CPU",
+  "cu": {
+    "median_s": 1.79,
+    "max_s": 2.34
+  },
+  "moi": {
+    "median_s": 1.05,
+    "max_s": 1.67
+  }
+}

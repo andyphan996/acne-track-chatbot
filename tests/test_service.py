@@ -1,6 +1,7 @@
 """TH9 - Kiểm thử dịch vụ M1 + M2 (phần cần trọng số tự skip nếu chưa có models/)."""
 
 import io
+import json
 from pathlib import Path
 
 import numpy as np
@@ -118,10 +119,80 @@ def test_onnx_only_without_optional_types(tmp_path, monkeypatch, prefer_onnx):
     assert service.types_run is None
 
 
+def test_fusion_is_read_from_json_not_pickle(tmp_path, monkeypatch, caplog):
+    from unittest.mock import Mock
+
+    from vision.common import GradeFusion
+    from vision.service import VisionService
+
+    ort = pytest.importorskip("onnxruntime")
+    for name in ("m1_lesion_yolo11s.onnx", "m2_grade_convnext_t.onnx"):
+        (tmp_path / name).touch()
+    session = Mock()
+    session.return_value.get_inputs.return_value = [Mock()]
+    monkeypatch.setattr("ultralytics.YOLO", Mock())
+    monkeypatch.setattr(ort, "InferenceSession", session)
+    (tmp_path / "grade_fusion_logreg.pkl").write_bytes(b"khong duoc doc")
+    assert VisionService(tmp_path).fusion is None  # gói cũ: chỉ dùng M2, có cảnh báo
+    assert "grade_fusion_logreg.pkl" in caplog.text
+    spec = {"version": 1, "classes_": [0, 1, 2, 3], "coef_": [[0] * 5] * 4, "intercept_": [0] * 4}
+    (tmp_path / "grade_fusion_logreg.json").write_text(json.dumps(spec), encoding="utf-8")
+    assert isinstance(VisionService(tmp_path).fusion, GradeFusion)
+
+
 def test_huge_image_raises_value_error(monkeypatch):
     monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 5000)  # quá 2 lần ngưỡng thì PIL từ chối
     with pytest.raises(ValueError, match="quá lớn"):
         open_image(_encoded(Image.new("RGB", (200, 200))))
+
+
+# ---------- phân độ chỉ dùng tổn thương đang hoạt động: không cần trọng số ----------
+def _stub_service(kinds: list[str], p_m2: list[float]):
+    """VisionService thật, chỉ thay M1, bộ phân loại loại và M2 bằng kết quả cho sẵn."""
+    from vision.common import load_config
+    from vision.service import VisionService
+
+    class Fusion:
+        seen = []
+
+        def predict_proba(self, p, active):
+            self.seen.append(list(active))
+            return np.asarray(p, dtype=float)
+
+    svc = VisionService.__new__(VisionService)
+    svc.cfg = load_config()
+    svc.types_run, svc.hayashi_bounds, svc.qhat = object(), [5, 20, 50], [0.9] * 4
+    svc.fusion = Fusion()
+    svc.m2_probs = lambda im: np.array(p_m2)
+    n = len(kinds)
+    boxes = np.tile([10.0, 10.0, 30.0, 30.0], (n, 1)).reshape(n, 4)
+    svc.find_lesions = lambda im, lm: (boxes, np.full(n, 0.5), kinds, np.full(n, 0.9))
+    return svc
+
+
+SEVERE = [0.02, 0.03, 0.25, 0.70]
+
+
+def test_only_dark_spots_is_never_severe():
+    svc = _stub_service([DARK_SPOT] * 60, SEVERE)
+    out = svc.predict(Image.new("RGB", (300, 300)))
+    assert len(out["dark_spots"]) == 60 and out["lesions"] == []
+    assert sum(out["counts_by_type"].values()) == 0
+    assert out["severity"] in {"nhe", "trung_binh"} and out["severity_hayashi"] == "nhe"
+    assert out["severity"] in out["severity_set"]
+    assert not {"nang", "rat_nang"} & set(out["severity_set"])
+    assert out["severity_probs"]["nang"] == out["severity_probs"]["rat_nang"] == 0
+
+
+@pytest.mark.parametrize("dark", [0, 7, 300])
+def test_grading_uses_exactly_the_counts_shown(dark):
+    kinds = ["papule"] * 8 + ["pustule"] * 4 + [DARK_SPOT] * dark
+    svc = _stub_service(kinds, SEVERE)
+    out = svc.predict(Image.new("RGB", (300, 300)))
+    assert sum(out["counts_by_type"].values()) == 12
+    assert svc.fusion.seen[-1] == [12]  # đốm thâm không lọt vào bản kết hợp
+    assert out["severity_hayashi"] == "trung_binh"  # luật Hayashi trên 12, không phải 12 + dark
+    assert out["severity"] == "rat_nang" and len(out["dark_spots"]) == dark
 
 
 # ---------- cần trọng số ----------
@@ -159,6 +230,8 @@ def _check(out: dict) -> None:
 def test_predict_schema(svc):
     out = svc.predict(_sample_image())
     _check(out)
+    fused = (MODELS / "grade_fusion_logreg.json").exists()
+    assert out["severity_source"].startswith("fusion_logreg" if fused else "m2")
     assert svc.predict(_sample_image().read_bytes())["lesions"] == out["lesions"]
 
 

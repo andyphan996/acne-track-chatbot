@@ -2,8 +2,8 @@
 
 Trả về các trường của Thọ trong hợp đồng JSON (docs/phan-cong-va-du-lieu.md, mục 3.1):
 lesions, counts_by_type, counts_by_region, severity, severity_set (+ vài trường phụ).
-Đốm thâm sau mụn nằm riêng ở dark_spots, không tính vào counts_*. Mức độ vẫn dùng tổng số M1 đếm
-được (gồm cả đốm thâm), đúng như lúc fit mô hình kết hợp.
+Đốm thâm sau mụn nằm riêng ở dark_spots, không tính vào counts_* và không dùng để phân độ: mức độ
+tính từ đúng sum(counts_by_type). Ảnh chỉ có đốm thâm thì cao nhất là Trung bình.
 Các trường acne_type_* là của M3 (Khang), backend tự gộp.
 
     from vision.service import VisionService
@@ -24,7 +24,6 @@ import hashlib
 import io
 import json
 import logging
-import pickle
 import sys
 import time
 from pathlib import Path
@@ -32,7 +31,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from vision.common import hayashi_grade, load_config, resolve, stale_weights
+from vision.common import (
+    MAX_GRADE_WITHOUT_ACTIVE,
+    GradeFusion,
+    hayashi_grade,
+    limit_without_active,
+    load_config,
+    resolve,
+    stale_weights,
+)
 from vision.conformal import ordinal_sets
 from vision.face_window import crop_to_face, find_landmarks
 from vision.lesion_types import (
@@ -44,7 +51,7 @@ from vision.lesion_types import (
     assign_types,
     classify_lesions,
 )
-from vision.m1_infer import detect_lesions
+from vision.m1_infer import detect_lesions, upscale_limits
 
 SEVERITY_KEYS = ["nhe", "trung_binh", "nang", "rat_nang"]
 REGIONS = ["tran", "ma_trai", "ma_phai", "mui", "cam"]
@@ -142,8 +149,12 @@ class VisionService:
             if hay.exists()
             else self.cfg["hayashi"]["upper_bounds"]
         )
-        fusion = d / "grade_fusion_logreg.pkl"
-        self.fusion = pickle.loads(fusion.read_bytes()) if fusion.exists() else None
+        fusion = d / "grade_fusion_logreg.json"
+        self.fusion = GradeFusion.load(fusion) if fusion.exists() else None
+        if self.fusion is None and (d / "grade_fusion_logreg.pkl").exists():
+            logging.getLogger(__name__).warning(
+                "Gói trọng số cũ (grade_fusion_logreg.pkl): chỉ phân độ bằng M2. Hãy tải gói mới."
+            )
         conf_file = d / ("grade_fusion_conformal.json" if self.fusion else "m2_conformal.json")
         self.qhat = json.loads(conf_file.read_text("utf-8"))["qhat"] if conf_file.exists() else None
         self.version = self._version([m1, post] + ([type_path] if self.types_run else []))
@@ -182,7 +193,7 @@ class VisionService:
         import torch
 
         device = "cuda" if torch.cuda.is_available() else "cpu"
-        ckpt = torch.load(path, map_location="cpu")
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
         n = ckpt["state_dict"]["head.fc.weight"].shape[0]
         net = timm.create_model(ckpt["model"], pretrained=False, num_classes=n)
         net.load_state_dict(ckpt["state_dict"])
@@ -243,6 +254,23 @@ class VisionService:
         # ultralytics chỉ nạp torchvision khi một lượt có trên 128 hộp
         import torchvision  # noqa: F401
 
+    # ---------- tổn thương ----------
+    def find_lesions(self, im: Image.Image, landmarks: np.ndarray | None):
+        """(hộp theo pixel ảnh gốc, điểm M1, tên loại, điểm loại) của mọi tổn thương M1 thấy.
+
+        Bản kết hợp phân độ được fit trên số đếm từ chính hàm này (vision.service_counts).
+        """
+        margin = self.cfg.get("face_margin", {}).get("m1", 0)
+        face, (dx, dy) = crop_to_face(im, landmarks, margin)
+        res = detect_lesions(self.m1, face, upscale_limits(self.m1_cfg, im.size))
+        boxes = res.boxes + [dx, dy, dx, dy]
+        if self.types_run is None:
+            return boxes, res.scores, ["lesion"] * res.count, [None] * res.count
+        p = classify_lesions(self.types_run, face, res.boxes)
+        t = self.cfg["types"]
+        kinds = assign_types(p, t["nodule_min_prob"], t.get("dark_min_prob", 0.0))
+        return boxes, res.scores, [TYPES[k] for k in kinds], p[np.arange(len(kinds)), kinds]
+
     # ---------- predict ----------
     def predict(self, image: Image.Image | np.ndarray | bytes | str | Path) -> dict:
         t0 = time.perf_counter()
@@ -251,22 +279,10 @@ class VisionService:
         landmarks, margin = find_landmarks(rgb), self.cfg.get("face_margin", {})
         region_fn, region_method = self._region_function(rgb, landmarks)
 
-        face, (dx, dy) = crop_to_face(im, landmarks, margin.get("m1", 0))
-        res = detect_lesions(self.m1, face, self.m1_cfg)
-        if self.types_run is not None:
-            p_type = classify_lesions(self.types_run, face, res.boxes)
-            t = self.cfg["types"]
-            kinds = assign_types(p_type, t["nodule_min_prob"], t.get("dark_min_prob", 0.0))
-            names = [TYPES[k] for k in kinds]
-            type_scores = p_type[np.arange(len(kinds)), kinds]
-            by_type = dict.fromkeys(COUNT_TYPES, 0)
-        else:
-            names, type_scores = ["lesion"] * res.count, [None] * res.count
-            by_type = {"lesion": 0}
+        boxes, scores, names, type_scores = self.find_lesions(im, landmarks)
+        by_type = dict.fromkeys(COUNT_TYPES if self.types_run else ["lesion"], 0)
         lesions, dark_spots, by_region = [], [], dict.fromkeys(REGIONS, 0)
-        for (x0, y0, x1, y1), sc, name, ts in zip(
-            res.boxes + [dx, dy, dx, dy], res.scores, names, type_scores, strict=True
-        ):
+        for (x0, y0, x1, y1), sc, name, ts in zip(boxes, scores, names, type_scores, strict=True):
             r = region_fn((x0 + x1) / 2, (y0 + y1) / 2)
             item = {
                 "box": [round(float(v)) for v in (x0, y0, x1, y1)],
@@ -283,15 +299,20 @@ class VisionService:
             lesions.append(item)
 
         p_m2 = self.m2_probs(crop_to_face(im, landmarks, margin.get("m2", 0))[0])
-        hay = hayashi_grade(res.count, self.hayashi_bounds)
+        active = len(lesions)  # = sum(counts_by_type), số người dùng thấy
+        hay = hayashi_grade(active, self.hayashi_bounds)
         if self.fusion is not None:
-            feats = np.concatenate([p_m2, [np.log1p(res.count)]])[None]
-            probs = self.fusion.predict_proba(feats)[0]
+            probs = self.fusion.predict_proba(p_m2[None], [active])[0]
             source = "fusion_logreg(m1_count, m2_probs)"
         else:
             probs, source = p_m2, "m2"
+        only_marks = active == 0 and bool(dark_spots)
+        if only_marks:
+            probs = limit_without_active(probs)
         sev = int(probs.argmax())
         sev_set = ordinal_sets(probs[None], self.qhat)[0] if self.qhat is not None else [sev]
+        if only_marks:
+            sev_set = [k for k in sev_set if k <= MAX_GRADE_WITHOUT_ACTIVE]
         return {
             "lesions": lesions,
             "dark_spots": dark_spots,

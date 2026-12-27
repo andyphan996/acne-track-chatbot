@@ -5,8 +5,9 @@ python -m vision.kaggle_m2.chon runs/kaggle/ketqua --deploy   # thay mô hình n
 Sau khi đã thay, robust_val.json là điểm của chính mô hình mới: muốn lặp lại quyết định cũ thì thêm
 --current runs/m2/robust_val_cu.json.
 Công thức "basic" chỉ là đối chứng (1 seed) nên không được chọn.
-Sau --deploy phải chạy: eval_robust -> train_m2 --rescore -> m2_service_probs -> fuse_grade
--> export_onnx -> benchmark.
+Sau --deploy phải: sửa m2 trong vision/config.yaml theo công thức mới -> eval_robust
+-> train_m2 --rescore -> train_m2 --fold 0 (đến 4) -> m2_service_probs -> fuse_grade -> export_onnx
+-> cập nhật weights_sha256 -> benchmark.
 """
 
 from __future__ import annotations

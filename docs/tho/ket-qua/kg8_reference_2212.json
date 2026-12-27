@@ -1,0 +1,20 @@
+{
+  "count_mae": 9.294117647058824,
+  "qwk": 0.8626230457440649,
+  "severity_coverage": 0.9143835616438356,
+  "note": "mốc cho KG8: 292 ảnh test ACNE04 chạy qua vision.predict_folder (ONNX, CPU) rồi realset.evaluate score. count_mae tính như KG8, không gồm đốm thâm; m12_test_metrics.json (TH10) có gồm.",
+  "count_images": 238,
+  "count_mae_with_dark_spots": 8.067226890756302,
+  "onnx_cpu_vs_pytorch_gpu_counts": {
+    "images": 292,
+    "same": 283,
+    "max_abs_diff": 1
+  },
+  "m3_top_class_on_acne04": {
+    "mun_trung_ca": 222,
+    "khac": 62,
+    "viem_nang_long": 5,
+    "rosacea": 3
+  },
+  "m3_set_contains_mun_trung_ca": 0.9143835616438356
+}

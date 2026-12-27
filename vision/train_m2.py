@@ -5,11 +5,13 @@ Chạy: uv run python -m vision.train_m2
       uv run python -m vision.train_m2 --eval-only   # đánh giá lại, ghi runs/m2/m2_repeat.json
       uv run python -m vision.train_m2 --aug phone_far --seed 43 --out runs/m2_thu/xa_43
                                                       # thử công thức khác, không đụng models/
+      uv run python -m vision.train_m2 --fold 0       # train không có phần 0 -> runs/m2_oof/0
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import time
@@ -22,6 +24,7 @@ import torch
 import torch.nn as nn
 from PIL import Image, ImageOps
 from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix, f1_score
+from sklearn.model_selection import StratifiedKFold
 from timm.utils import ModelEmaV2
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 from torchvision.transforms import v2 as T
@@ -141,6 +144,34 @@ def transforms(size: int, train: bool, aug: str = "basic"):
     )
 
 
+def fold_ids(levels: pd.Series, folds: int, seed: int) -> np.ndarray:
+    """Phần (0..folds-1) của từng ảnh train, phân tầng theo mức độ.
+
+    ACNE04 không công bố mã người nên không chia theo người được, giống cách chia train/test gốc.
+    """
+    out = np.empty(len(levels), dtype=int)
+    split = StratifiedKFold(folds, shuffle=True, random_state=seed)
+    for k, (_, held) in enumerate(split.split(levels, levels)):
+        out[held] = k
+    return out
+
+
+def fold_record(cfg: dict, seed: int, fold: int, names: pd.Series, ids: np.ndarray) -> dict:
+    """Dấu của một mô hình phụ: bỏ những ảnh nào, train theo công thức nào.
+
+    vision.m2_service_probs so lại, để không ảnh nào bị dự đoán bởi mô hình đã học chính nó.
+    """
+    held = "\n".join(sorted(names[ids == fold]))
+    keys = ("model", "img_size", "augment", "epochs", "ema", "lr", "batch", "oof_folds")
+    return {
+        "fold": fold,
+        "seed": seed,
+        "n_train": int((ids != fold).sum()),
+        "held_out_sha256": hashlib.sha256(held.encode()).hexdigest(),
+        "recipe": {k: cfg["m2"].get(k) for k in keys},
+    }
+
+
 class GradeDataset(Dataset):
     def __init__(self, df: pd.DataFrame, img_dir: Path, tf):
         self.names = df["file_name"].tolist()
@@ -199,10 +230,21 @@ def main() -> None:
     ap.add_argument("--seed", type=int, help="ghi đè seed (đo độ dao động)")
     ap.add_argument("--ema", type=float, help="ghi đè m2.ema (0 = tắt)")
     ap.add_argument("--out", type=Path, help="thư mục riêng cho lần thử: chỉ báo số trên val")
+    ap.add_argument("--fold", type=int, help="bỏ phần này của tập train (dự đoán K-fold, TH-W6)")
     args = ap.parse_args()
-    smoke = bool(args.epochs or args.limit) and not args.out
     cfg = load_config()
     m2 = dict(cfg["m2"])
+    split_seed = cfg["seed"]  # --seed chỉ đổi khởi tạo và tăng cường, không đổi cách chia phần
+    if args.fold is not None:
+        if not 0 <= args.fold < m2["oof_folds"]:
+            ap.error(f"--fold phải từ 0 đến {m2['oof_folds'] - 1}")
+        if args.rescore or args.eval_only:
+            ap.error("--fold luôn train mô hình phụ, không đi cùng --rescore hoặc --eval-only")
+        trial = args.epochs or args.limit  # chạy thử thì không ghi đè mô hình phụ thật
+        args.out = args.out or resolve(cfg, "runs") / (
+            "m2_smoke" if trial else f"m2_oof/{args.fold}"
+        )
+    smoke = bool(args.epochs or args.limit) and not args.out
     m2["augment"] = args.aug or m2.get("augment", "basic")
     if args.ema is not None:
         m2["ema"] = args.ema
@@ -218,6 +260,11 @@ def main() -> None:
     meta = pd.read_csv(resolve(cfg, "metadata"))
     img_dir = build_cache(meta, cfg)
     parts = {s: meta[meta["subset"] == s].reset_index(drop=True) for s in ("train", "val", "test")}
+    if args.fold is not None:
+        ids = fold_ids(parts["train"]["level"], m2["oof_folds"], split_seed)
+        used = {**cfg, "m2": m2}
+        record = fold_record(used, cfg["seed"], args.fold, parts["train"]["file_name"], ids)
+        parts["train"] = parts["train"][ids != args.fold].reset_index(drop=True)
     if args.limit:
         parts = {
             s: p.sample(min(args.limit, len(p)), random_state=cfg["seed"]).reset_index(drop=True)
@@ -281,6 +328,9 @@ def main() -> None:
     best_path = models_dir / "m2_grade_convnext_t.pth"
     run_dir = args.out or resolve(cfg, "runs") / ("m2_smoke" if smoke else "m2")
     run_dir.mkdir(parents=True, exist_ok=True)
+    mark = run_dir / "fold.json"  # chỉ có khi train xong: bị ngắt giữa chừng thì không được dùng
+    if args.fold is not None:
+        mark.unlink(missing_ok=True)
     history, best_score, bad = [], -1.0, 0
     no_train = args.eval_only or args.rescore
     for epoch in range(1, (0 if no_train else m2["epochs"]) + 1):
@@ -331,6 +381,10 @@ def main() -> None:
 
     model.load_state_dict(torch.load(best_path, map_location=device)["state_dict"])
     vp, vy = predict(model, eval_dl["val"], device)
+    if args.fold is not None:  # mô hình phụ, chỉ để dự đoán phần bị bỏ (vision.m2_service_probs)
+        sha = hashlib.sha256(best_path.read_bytes()).hexdigest()
+        save_json({**record, "n_train": len(parts["train"]), "weights_sha256": sha}, mark)
+        return
     if args.out:  # lần thử: chỉ nhìn val, không chạm test
         images = load_images(parts["val"]["file_name"], img_dir)
         rep = robust_report(torch_predictor(model, m2["img_size"], device), images, vy)

@@ -1,4 +1,4 @@
-"""Tiện ích dùng chung: đọc cấu hình, cố định seed, luật Hayashi."""
+"""Tiện ích dùng chung: đọc cấu hình, cố định seed, luật Hayashi, kết hợp M1 + M2."""
 
 from __future__ import annotations
 
@@ -56,6 +56,53 @@ def hayashi_grade(count: int | float, upper_bounds: Sequence[float]) -> int:
         if count <= ub:
             return grade
     return len(upper_bounds)
+
+
+class GradeFusion:
+    """Bản kết hợp phân độ (hồi quy logistic nhiều lớp), đọc từ JSON và tính bằng NumPy.
+
+    Đặc trưng: 4 xác suất của M2 và log(1 + số tổn thương đang hoạt động), không gồm đốm thâm.
+    vision.fuse_grade fit hệ số bằng scikit-learn; lúc chạy sản phẩm không cần scikit-learn, pickle.
+    """
+
+    VERSION = 1
+
+    def __init__(self, spec: dict):
+        if spec.get("version") != self.VERSION:
+            raise ValueError(f"grade_fusion_logreg.json phiên bản {spec.get('version')}, cần 1")
+        self.coef = np.asarray(spec["coef_"], dtype=np.float64)
+        self.intercept = np.asarray(spec["intercept_"], dtype=np.float64)
+        if spec["classes_"] != [0, 1, 2, 3] or self.coef.shape != (4, 5):
+            raise ValueError("grade_fusion_logreg.json phải có 4 mức độ và 5 đặc trưng")
+        if self.intercept.shape != (4,):
+            raise ValueError("grade_fusion_logreg.json: intercept_ phải có 4 số")
+
+    @classmethod
+    def load(cls, path: Path) -> GradeFusion:
+        return cls(json.loads(path.read_text("utf-8")))
+
+    @staticmethod
+    def features(p_m2: np.ndarray, active: np.ndarray) -> np.ndarray:
+        return np.column_stack([p_m2, np.log1p(np.asarray(active, dtype=np.float64))])
+
+    def predict_proba(self, p_m2: np.ndarray, active: np.ndarray) -> np.ndarray:
+        """p_m2 (n, 4), active (n,) -> xác suất 4 mức độ (n, 4)."""
+        z = self.features(p_m2, active) @ self.coef.T + self.intercept
+        e = np.exp(z - z.max(axis=1, keepdims=True))
+        return e / e.sum(axis=1, keepdims=True)
+
+
+# Ảnh chỉ có đốm thâm (không còn mụn đang hoạt động) thì cao nhất là mức này (Trung bình)
+MAX_GRADE_WITHOUT_ACTIVE = 1
+
+
+def limit_without_active(probs: np.ndarray) -> np.ndarray:
+    """Bỏ xác suất mức Nặng và Rất nặng rồi chia lại, dùng cho ảnh chỉ có đốm thâm."""
+    p = np.array(probs, dtype=np.float64)
+    p[MAX_GRADE_WITHOUT_ACTIVE + 1 :] = 0.0
+    if p.sum() <= 0:  # M2 dồn hết vào hai mức trên
+        p[MAX_GRADE_WITHOUT_ACTIVE] = 1.0
+    return p / p.sum()
 
 
 def fit_hayashi_bounds(counts: Sequence[float], levels: Sequence[int], n_levels: int = 4) -> list:

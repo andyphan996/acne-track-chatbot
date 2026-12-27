@@ -10,15 +10,15 @@ M1 dùng YOLO11s để phát hiện tổn thương. Bộ phân loại ConvNeXt-T
 
 | Đại lượng | Tập đánh giá | Kết quả đã ghi nhận | Cách diễn giải |
 |---|---|---|---|
-| Sai số tuyệt đối trung bình khi đếm | 238 ảnh có nhãn đếm | 9,29 tổn thương mỗi ảnh | Mốc KG8 loại vết thâm. Nếu tính cả vết thâm, chỉ số là 8,07. |
-| Đồng thuận phân độ | 292 ảnh kiểm thử ACNE04 | QWK 0,863 cho bản kết hợp và 0,872 cho M2 riêng | QWK phạt sai lệch nhiều mức nặng hơn sai lệch một mức. Bản kết hợp chưa cho thấy lợi thế về QWK. |
-| Độ phủ tập mức độ | 292 ảnh kiểm thử ACNE04 | 91,4% chung và 80,8% ở mức rất nặng | 5 trong 26 ảnh rất nặng có nhãn đúng nằm ngoài tập dự đoán. |
+| Sai số tuyệt đối trung bình khi đếm | 238 ảnh có nhãn đếm | 8,34 tổn thương mỗi ảnh | Mốc KG8 loại vết thâm, đo lại 28/12/2026. Nếu tính cả vết thâm, chỉ số là 8,01. Bản đã nộp là 9,29 và 8,07. |
+| Đồng thuận phân độ | 292 ảnh kiểm thử ACNE04 | QWK 0,904 cho bản kết hợp và 0,891 cho M2 riêng (28/12/2026) | QWK phạt sai lệch nhiều mức nặng hơn sai lệch một mức. Bản kết hợp cao hơn M2 riêng nhưng chênh lệch còn trong mức dao động. Bản đã nộp là 0,863. |
+| Độ phủ tập mức độ | 292 ảnh kiểm thử ACNE04 | 91,1% chung; nhẹ 87,4%, trung bình 95,3%, nặng 83,3%, rất nặng 96,2%; trung bình 1,27 mức mỗi tập | 1 trong 26 ảnh rất nặng có nhãn đúng nằm ngoài tập dự đoán. Bản đã nộp có 5 ảnh (80,8%). Ngưỡng của mức này chỉ dựa trên 10 ảnh xác thực nên con số còn dao động. Mức nhẹ và nặng dưới mục tiêu 90%. |
 | Phân loại M3 | 248 ảnh kiểm thử | Macro-F1 0,629 với EfficientNet-B3 và 0,742 với DINOv2-base | Nhóm chọn EfficientNet-B3 theo tập xác thực. Cần tập độc lập để so sánh lại. |
 | Độ phủ tập nhãn M3 | EfficientNet-B3 | 86,7% với lần chia cố định và 90,3% trung bình qua 500 lần chia lại | Ngưỡng triển khai đã dùng cả 506 ảnh xác thực và kiểm thử, cần đánh giá độc lập. |
 
-Nguồn đối chiếu gồm [mốc KG8](tho/ket-qua/kg8_reference.json), [báo cáo thị giác mục 3–5](tho/bao-cao-nhap.md), [bảng EfficientNet-B3](khang/ket-qua/m3_efficientnet-b3.md) và [bảng DINOv2-base](khang/ket-qua/m3_dinov2-base.md).
+Nguồn đối chiếu gồm [kết quả phân độ ngày 28/12/2026](tho/hoan-thanh-th-w.md), [mốc KG8](tho/ket-qua/kg8_reference.json), [báo cáo thị giác mục 3–5](tho/bao-cao-nhap.md), [bảng EfficientNet-B3](khang/ket-qua/m3_efficientnet-b3.md) và [bảng DINOv2-base](khang/ket-qua/m3_dinov2-base.md).
 
-**Hai lý do cần đo lại trước khi suy rộng.** Thứ nhất, nhóm đã dùng 117 ảnh xác thực cho cả việc khớp bộ kết hợp và hiệu chỉnh tập dự đoán mức độ. Thứ hai, sau khi duyệt 2.059 ảnh, bộ M3 còn 1.712 ảnh nhưng bốn lớp chỉ có một nguồn mỗi lớp. Mụn kê, mụn thịt và viêm nang lông có lần lượt 49, 44 và 26 ảnh từ Fitzpatrick17k. Cả 87 ảnh mụn cóc đều từ DermNet. Vì vậy cần tách người tham gia và nguồn ảnh khi đánh giá lại, đồng thời xem xét ảnh hưởng của dấu bản quyền. Xem [kiểm kê dữ liệu](khang/ket-qua/kg1_stats.md) và [báo cáo của Khang](khang/bao-cao-nhap.md).
+**Hai lý do cần đo lại trước khi suy rộng.** Thứ nhất, 117 ảnh xác thực vừa hiệu chỉnh tập dự đoán, vừa từng dùng để chọn ngưỡng của M1 và công thức huấn luyện M2, và ACNE04 chia theo ảnh, không theo người. Từ 28/12/2026, bộ kết hợp không còn được khớp trên 117 ảnh này mà trên 1.033 ảnh huấn luyện bằng dự đoán chéo. Thứ hai, sau khi duyệt 2.059 ảnh, bộ M3 còn 1.712 ảnh nhưng bốn lớp chỉ có một nguồn mỗi lớp. Mụn kê, mụn thịt và viêm nang lông có lần lượt 49, 44 và 26 ảnh từ Fitzpatrick17k. Cả 87 ảnh mụn cóc đều từ DermNet. Vì vậy cần tách người tham gia và nguồn ảnh khi đánh giá lại, đồng thời xem xét ảnh hưởng của dấu bản quyền. Xem [kiểm kê dữ liệu](khang/ket-qua/kg1_stats.md) và [báo cáo của Khang](khang/bao-cao-nhap.md).
 
 ## 2. Hội thoại và an toàn của Khoa · KH9
 

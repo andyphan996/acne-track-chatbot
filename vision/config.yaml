@@ -43,6 +43,11 @@ m1:
   conf: 0.15        # chọn trên val (vision.eval_m1); models/m1_postprocess.json ghi đè nếu có
   iou_merge: 0.3
   max_upscale: 2.0  # ảnh nhỏ hơn 2048 px được phóng tối đa 2 lần; chọn trên val (vision.eval_face_window)
+  # Ảnh cạnh dài <= 1024 px (máy chủ đã phóng lên 1024): M1 chỉ phóng tiếp tới 1280 px thay vì 2048, kèm
+  # ngưỡng tin cậy riêng để không đếm thiếu. Chọn trên val (vision.eval_upscale)
+  small_image_side: 1024
+  small_image_upscale_side: 1280
+  small_image_conf: 0.13
 
 # Phân tích trong khung vuông = margin x cỡ khuôn mặt (vision.face_window), 0 = cả ảnh.
 # Chọn trên val bằng vision.eval_face_window
@@ -64,6 +69,7 @@ m2:
   balanced_sampler: true
   workers: 4
   patience: 10
+  oof_folds: 5        # số phần khi dự đoán chéo tập train để fit bản kết hợp (vision.fuse_grade)
   # Conformal Prediction (split conformal, LAC) cho đầu ra mức độ
   conformal_alpha: 0.1     # độ phủ mục tiêu 90%
 
@@ -89,6 +95,7 @@ types:
 weights_sha256:
   m2_grade_convnext_t.onnx: '9ceff195489b09f1'
   m2_grade_convnext_t.pth: '10ece3167a111cb1'
-  m2_conformal.json: '14152bfd7ba49395'
-  grade_fusion_logreg.pkl: 'bd4f4c5a0981d04d'
-  grade_fusion_conformal.json: '0ad9dbacfe453079'
+  m2_conformal.json: '25638e9fbd26c939'
+  m1_hayashi.json: 'b500e5decafd81a5'
+  grade_fusion_logreg.json: 'ca64135d4041d32a'
+  grade_fusion_conformal.json: 'dc15053cf5222c8d'

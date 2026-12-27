@@ -36,9 +36,11 @@ python -m vision.train_types --detector              # TH4, YOLO 5 lớp chỉ d
 python -m vision.train_types --sources hf scu        # loại tổn thương (det6 hỏng nhãn, không dùng)
 python -m vision.train_types --deploy                # chọn theo val, chép sang models/
 python -m vision.train_m2          # train M2 + conformal -> runs/m2/m2_eval.json
-python -m vision.m2_service_probs  # xác suất M2 theo đúng đường dịch vụ (cắt khung quanh mặt)
+python -m vision.train_m2 --fold 0 # chạy lần lượt 0 đến 4: 5 mô hình phụ để dự đoán chéo tập train
+python -m vision.m2_service_probs  # xác suất M2 theo đúng đường dịch vụ (cắt khung quanh mặt), train là dự đoán chéo
 python -m vision.eval_revisit      # hai lần chụp cùng mặt: chọn ngưỡng nốt/nang trên val
-python -m vision.fuse_grade        # (chạy sau eval_m1 và m2_service_probs) so sánh Hayashi / M2 / kết hợp -> runs/grade_fusion_eval.json
+python -m vision.service_counts    # số tổn thương đang hoạt động (bỏ đốm thâm) theo đúng đường dịch vụ
+python -m vision.fuse_grade        # (chạy sau các lệnh trên) fit trên train, hiệu chỉnh trên val, báo số trên test -> runs/grade_fusion_eval.json
 python -m vision.export_onnx       # xuất ONNX, kiểm tra khớp PyTorch -> runs/onnx_parity.json
 python -m vision.benchmark --n 20  # đo thời gian predict
 python -m vision.service anh.jpg   # chạy predict(image) trên một ảnh, in JSON
@@ -60,14 +62,14 @@ svc.predict(
 
 Trọng số không nằm trong git (nặng, và ACNE04 chỉ dùng cho học thuật). Cần thư mục `models/` gồm
 `m1_lesion_yolo11s.onnx` (hoặc `.pt`), `m1_postprocess.json`, `m1_hayashi.json`, `m2_grade_convnext_t.onnx`
-(hoặc `.pth`), `lesion_type_convnext_t.onnx` (hoặc `.pth`), `m2_conformal.json`, `grade_fusion_logreg.pkl`, `grade_fusion_conformal.json`, và
-`face_landmarker.task` (`python -m tracking.download_models`). Xin Thọ bản nén, hoặc tự chạy lại các lệnh ở trên.
+(hoặc `.pth`), `lesion_type_convnext_t.onnx` (hoặc `.pth`), `m2_conformal.json`, `grade_fusion_logreg.json`, `grade_fusion_conformal.json`, và
+`face_landmarker.task` (`python -m tracking.download_models`). Tải ở https://www.kaggle.com/datasets/tranminhtho/acne-track-models, hoặc tự chạy lại các lệnh ở trên.
 Kết quả và cách đọc: [docs/tho/](../docs/tho/README.md).
 
 ## Chia dữ liệu
 
 - Tập test là **fold 0 của bài báo ACNE04**, gồm 292 ảnh, để kết quả so sánh được với các bài báo khác.
-- Tập val là 10% tập train, chia phân tầng theo mức độ. Tập này dùng để chọn epoch, hiệu chỉnh ngưỡng Hayashi và conformal, và fit Logistic Regression.
+- Tập val là 10% tập train, chia phân tầng theo mức độ. Tập này dùng để chọn ngưỡng, hiệu chỉnh ngưỡng Hayashi và conformal. Logistic Regression fit trên tập train, bằng dự đoán chéo của M2.
 - M1 dùng nhãn **Acne04-v2** (1.204 ảnh, nhãn hình tròn đổi thành hộp). Ảnh không có trong v2 bị loại khỏi M1, M2 dùng 1.442 ảnh (1.457 trừ 15 ảnh trùng).
 
 ## Giới hạn hiện tại

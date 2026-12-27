@@ -177,7 +177,7 @@ class Run:
         self.check(
             "kiểm tra hàng loạt /api/quality/batch phân loại chính diện",
             batch.status_code == 200 and bj.get("ok") and "chinh_dien" in bj.get("views", {}),
-            bj.get("views", {}).keys() if batch.status_code == 200 else batch.status_code,
+            list(bj.get("views", {})) if batch.status_code == 200 else batch.status_code,
         )
 
         # Kiểm thử chụp 3 góc: ảnh chính diện gửi vào ô má trái phải bị chặn not_turned.

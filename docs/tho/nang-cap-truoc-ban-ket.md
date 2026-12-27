@@ -1,5 +1,7 @@
 # Nâng cấp phần Thọ trước bán kết (26–27/12/2026)
 
+> Mọi số ở đây, kể cả phần hỏi đáp và giới hạn, là của bản 27/12. Bản đang dùng (28/12) ở [hoan-thanh-th-w.md](hoan-thanh-th-w.md).
+
 Mọi lựa chọn chỉ dựa trên tập val. Quy tắc được viết trước khi chạy, trừ một chỗ sửa sau khi xem số val: M2 dùng khung mặt riêng 1,8 thay vì chung 1,6 với M1.
 Tập test không dùng để chọn; nó đã được đo một lần ở cấu hình trung gian (M2 cũ, khung 1,6) trước khi train lại M2. "Ảnh xấu" và "chụp xa" là ảnh
 ACNE04 được làm xấu bằng máy, **không phải ảnh điện thoại thật**. Hiệu in đậm là hiệu có khoảng 95% không chứa 0 (bootstrap ghép cặp 4.000 lần).
@@ -70,6 +72,7 @@ Báo nhầm "xấu đi" khi da không đổi: 40 xuống 35 trên 234 lượt va
   không quá 10 nốt ở 75,6% ảnh. Chỉ 4 ảnh mức Rất nặng có nhãn đếm, nên con số này không đại diện cho mức đó. [moc_dem_test.json](ket-qua/nang-cap/moc_dem_test.json)
 - **Kết hợp M1 + M2 có hơn M2 đứng riêng không?** Với M2 mới thì không thấy: trên val, M2 riêng đúng 88,0%, QWK 0,927; kết hợp (kiểm định chéo) 86,5%, QWK 0,873. Chênh lệch chưa chắc chắn.
   Giữ bản kết hợp cho bán kết, sau đó cân nhắc dùng M2 riêng. [m2_rieng_val.json](ket-qua/nang-cap/m2_rieng_val.json)
+  **Bản 28/12:** trên test, kết hợp QWK 0,904, M2 riêng 0,891, chênh lệch chưa chắc chắn; trên val hai bản ngang nhau (0,926 và 0,927).
 - **Ảnh test có lộ trong tập train không?** Không có ảnh trùng từng byte (đã loại lúc chuẩn bị dữ liệu). Nhưng cách chia của ACNE04 không tách theo người: xem 8 cặp test/train giống nhau nhất thì cả 8 đều có vẻ
   cùng một người (chụp má bên kia hoặc lần khác). Nửa ảnh test giống tập train nhiều hơn được M2 đoán đúng 84,9%, nửa còn lại 79,5% (hiệu +5,5 điểm %, khoảng 95% −2,7 đến +14,4),
   nên kết quả test có thể hơi đẹp hơn khi gặp người lạ. [gan_trung.json](ket-qua/nang-cap/gan_trung.json)
@@ -80,7 +83,7 @@ Báo nhầm "xấu đi" khi da không đổi: 40 xuống 35 trên 234 lượt va
 - Bản web trên máy Thọ (báo khi đếm 0 nốt mà ảnh giống mức nặng, khi hai ảnh khác phiên bản) chưa đưa lên `main`.
 - Chưa có ảnh điện thoại thật có nhãn (KG5), nên lợi ích trên ảnh xấu mới là giả lập.
 - Khi M1 không thấy hộp nào, bản kết hợp không ra được mức Nặng (M2 chắc 90% là Nặng vẫn thành Nhẹ), chỉ ra Rất nặng khi M2 rất chắc.
-  Dữ liệu fit không có ảnh nào 0 hộp, nên phần này chưa được kiểm chứng.
-- `kg8_reference.json`, [m12_theo_goc.md](../khang/ket-qua/m12_theo_goc.md) của Khang, báo cáo và README vẫn là số của bản đã nộp, chưa đo lại bằng bản mới.
+  Dữ liệu fit không có ảnh nào 0 hộp, nên phần này chưa được kiểm chứng. **Bản 28/12:** M2 chắc 90% là Nặng thì kết quả vẫn là Nặng.
+- [m12_theo_goc.md](../khang/ket-qua/m12_theo_goc.md) của Khang và [bao-cao-nhap.md](bao-cao-nhap.md) vẫn là số của bản đã nộp. `kg8_reference.json` và README đã cập nhật ngày 28/12.
 - Xem lại quyết định chọn M2: `python -m vision.kaggle_m2.chon runs/m2_thu --current runs/m2/robust_val_cu.json`. Muốn train lại từ đầu thì đổi tên
   `runs/m2_thu` trước (lần nào đã có kết quả sẽ được bỏ qua), rồi chạy `python -m vision.kaggle_m2.tren_may`. Bản cũ còn lưu trên máy Thọ.

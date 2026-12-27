@@ -11,9 +11,9 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | TH3 – Augmentation điện thoại | Xong, đã xem bằng mắt; Khang dùng được cho M3 | `vision/augment.py` |
 | TH4 – Train M1 | Xong: YOLO11s ô 640, mAP@0.5 test 0,514. [YOLO 5 lớp chỉ để đánh giá](ket-qua/types_det_eval.json) đạt mAP@0,5 val/test 0,243 / 0,242. Bộ phân loại 5 loại tổn thương có macro-F1 test 0,63 (hf) / 0,76 (AcneSCU) | `vision/train_m1.py`, `vision/train_types.py` |
 | TH5 – Chốt M1 | Xong: so với YOLOv8s-P2 (mAP val 0,511 < 0,540) → giữ YOLO11s; conf 0,15 và NMS IoU 0,3 chọn trên val | `vision/eval_m1.py` |
-| TH6 – Train M2 | Xong: ConvNeXt-T, QWK test **0,872** (đoán mức phổ biến: 0) | `vision/train_m2.py` |
-| TH7 – Kết hợp Hayashi + M2 | Xong: so sánh 3 cách; LogReg chỉ fit trên val | `vision/fuse_grade.py` |
-| TH8 – Conformal mức độ | Xong: độ phủ test 0,914 (mức rất nặng chỉ 0,81), 100% tập liền nhau | `vision/conformal.py` |
+| TH6 – Train M2 | Xong: ConvNeXt-T, QWK test **0,891** (bản đã nộp 0,872; đoán mức phổ biến: 0) | `vision/train_m2.py` |
+| TH7 – Kết hợp Hayashi + M2 | Xong: so sánh 3 cách; LogReg fit trên train bằng dự đoán chéo, chỉ tính tổn thương đang hoạt động | `vision/fuse_grade.py` |
+| TH8 – Conformal mức độ | Xong: hiệu chỉnh trên val, độ phủ test 0,911 (mức rất nặng 0,96, mức nặng 0,83), 100% tập liền nhau | `vision/conformal.py` |
 | TH9 – Đóng gói | Xong: ONNX khớp PyTorch, `VisionService.predict` trả JSON đúng khóa hợp đồng, 1,6–2,2 s/ảnh | `vision/service.py`, `vision/export_onnx.py`, `vision/benchmark.py` |
 | TH10 – Đánh giá test ACNE04 | Xong, đánh giá lại trên cùng trọng số cho kết quả trùng khớp | `runs/*_eval.json`, [ket-qua/](ket-qua/) |
 | TH11 – Báo cáo | Xong, đủ số liệu và giới hạn; chờ gộp vào báo cáo chung (KH9) | [bao-cao-nhap.md](bao-cao-nhap.md) |
@@ -21,16 +21,22 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 
 ## Kết quả chính (test ACNE04 fold 0)
 
-| | Chỉ số |
-|---|---|
-| M1 phát hiện | mAP@0.5 0,514 · MAE số đếm 8,05 tổn thương/ảnh · Pearson r 0,854 |
-| Phân độ (kết hợp, triển khai) | Accuracy 0,798 · QWK 0,863 · Macro-F1 0,785 |
-| Conformal 90% | Độ phủ 0,914 · cỡ tập TB 1,33 · 100% liền nhau |
+| | Bản đã nộp (22/12) | Bản 27/12 | **Bản đang dùng (28/12)** |
+|---|---|---|---|
+| M1 phát hiện, mAP@0.5 | 0,514 | 0,514 | 0,514 |
+| M1 sai số đếm, nốt/ảnh | 8,05 | 8,11 | 8,16 |
+| Phân độ, Accuracy | 0,798 | 0,812 | **0,839** |
+| Phân độ, QWK | 0,863 | 0,875 | **0,904** |
+| Phân độ, Macro-F1 | 0,785 | 0,777 | **0,819** |
+| Độ phủ (mục tiêu 90%) | 0,914 | 0,894 | 0,911 |
+| Độ phủ mức Rất nặng (26 ảnh) | 0,808 | 0,846 | **0,962** |
+| Số mức trung bình trong tập | 1,33 | 1,20 | 1,27 |
 
-Bảng trên là **bản đã nộp (22/12/2026)**. Bản đang có trong code từ 27/12/2026: Accuracy 0,812 · QWK 0,875 · độ phủ 0,894 · MAE 8,11; ảnh chụp xấu giả lập đúng hơn rõ (75,2% lên 80,8%).
-Bảng so sánh, điểm kém đi và file chứng minh: [nang-cap-truoc-ban-ket.md](nang-cap-truoc-ban-ket.md).
+- Bản 28/12, gồm cả điểm kém đi và giới hạn: [hoan-thanh-th-w.md](hoan-thanh-th-w.md).
+- Bản 27/12 (ảnh chụp xấu giả lập đúng hơn rõ, 75,2% lên 80,8%): [nang-cap-truoc-ban-ket.md](nang-cap-truoc-ban-ket.md).
 
-**Cần trọng số mới** (dataset Kaggle riêng tư `acne-track-models`, chờ Thọ tải bản 27/12/2026 lên). Code mới chạy với trọng số cũ sẽ in cảnh báo "Trọng số không cùng phiên bản với code".
+**Trọng số:** https://www.kaggle.com/datasets/tranminhtho/acne-track-models (đang mở công khai, bản 28/12/2026). Code mới chạy với trọng số cũ sẽ in cảnh báo
+"Trọng số không cùng phiên bản với code"; ở `ACNE_MODE=real` backend từ chối chạy.
 
 ## JSON của `predict(image)` (gửi Phúc)
 
@@ -57,7 +63,7 @@ Ví dụ minh họa với đủ trọng số, tọa độ tính theo pixel.
 
 `box` tính theo pixel ảnh gốc. `ma_trai`/`ma_phai` là má trái/phải **của người trong ảnh** (giống `tracking.regions`).
 `severity_set` luôn là các mức liền nhau theo thứ tự nhẹ → rất nặng.
-`counts_by_type` và `counts_by_region` chỉ đếm `lesions`, không gồm `dark_spots` (đốm thâm sau mụn). Ảnh hỏng hoặc cạnh ngắn dưới 64 px
+`counts_by_type` và `counts_by_region` chỉ đếm `lesions`, không gồm `dark_spots` (đốm thâm sau mụn). Mức độ cũng chỉ tính `lesions`. Ảnh hỏng hoặc cạnh ngắn dưới 64 px
 thì `predict` ném `ValueError`: backend nên trả HTTP 400 kèm nội dung lỗi.
 
 **Cho Khang (KG8):** `python -m realset.evaluate score --reference-m12 docs/tho/ket-qua/kg8_reference.json` (đã là mặc định).

@@ -7,6 +7,7 @@ khung chính là cả ảnh, và khung co dần khi mặt nhỏ dần (không c�
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -14,20 +15,35 @@ import numpy as np
 from PIL import Image, ImageOps
 
 Box = tuple[int, int, int, int]
-SERVER_LONG_SIDE = (
-    2048  # backend.config.STORE_MAX_SIDE: máy chủ thu ảnh về cỡ này rồi mới phân tích
-)
+# backend.config.STORE_MAX_SIDE và UPSCALE_SIDE: máy chủ đưa cạnh dài về trong khoảng này
+SERVER_LONG_SIDE = 2048
+SERVER_UPSCALE_SIDE = 1024
+
+
+def fit_like_server(im: Image.Image) -> Image.Image:
+    """Đổi cỡ như fit_size của backend/app.py: thu bằng INTER_AREA, phóng bằng INTER_CUBIC."""
+    long = max(im.size)
+    side = min(max(long, SERVER_UPSCALE_SIDE), SERVER_LONG_SIDE)
+    if side == long:
+        return im
+    s = side / long
+    size = (max(1, round(im.width * s)), max(1, round(im.height * s)))
+    how = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
+    return Image.fromarray(cv2.resize(np.asarray(im), size, interpolation=how))
 
 
 def open_like_server(path: Path | str) -> Image.Image:
-    """Mở ảnh như backend/scans.py: xoay theo EXIF, thu cạnh dài về 2048 px (INTER_AREA)."""
+    """Mở ảnh như máy chủ: xoay theo EXIF rồi đổi cỡ (fit_like_server)."""
     with Image.open(path) as src:
-        a = np.asarray(ImageOps.exif_transpose(src).convert("RGB"))
-    s = SERVER_LONG_SIDE / max(a.shape[:2])
-    if s < 1:
-        size = (max(1, round(a.shape[1] * s)), max(1, round(a.shape[0] * s)))
-        a = cv2.resize(a, size, interpolation=cv2.INTER_AREA)
-    return Image.fromarray(a)
+        im = ImageOps.exif_transpose(src).convert("RGB")
+    return fit_like_server(im)
+
+
+def read_ahead(paths: list, workers: int = 3, block: int = 8):
+    """Mở ảnh trước bằng vài luồng, từng nhóm nhỏ để không đầy RAM."""
+    with ThreadPoolExecutor(workers) as ex:
+        for i in range(0, len(paths), block):
+            yield from ex.map(open_like_server, paths[i : i + block])
 
 
 def find_landmarks(rgb: np.ndarray) -> np.ndarray | None:

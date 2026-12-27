@@ -8,7 +8,8 @@
   hiệu chỉnh trên tập val).
 
 Với mô hình chính (mặc định), ghi thêm cho dịch vụ dùng:
-models/m1_postprocess.json (conf, iou_merge), models/m1_hayashi.json, runs/m1_{val,test}_counts.csv.
+models/m1_postprocess.json (conf, iou_merge), runs/m1_{val,test}_counts.csv. Số đếm ở đây gồm cả đốm
+thâm vì nhãn Acne04-v2 không tách; models/m1_hayashi.json do vision.fuse_grade ghi (bỏ đốm thâm).
 
 Chạy: python -m vision.eval_m1
       python -m vision.eval_m1 --weights runs/m1_p2/weights/best.pt --tag m1_p2   # so sánh
@@ -30,7 +31,7 @@ from ultralytics import YOLO
 
 from vision.common import fit_hayashi_bounds, hayashi_grade, load_config, resolve, save_json
 from vision.face_window import crop_to_face, find_landmarks, open_like_server
-from vision.m1_infer import detect_raw
+from vision.m1_infer import detect_raw, upscale_limits
 from vision.tiling import nms
 
 SCAN_CONF = 0.05  # phát hiện ở ngưỡng thấp một lần, rồi lọc lại theo từng ngưỡng ứng viên
@@ -48,10 +49,14 @@ def detect_subset(model, df: pd.DataFrame, cfg: dict) -> dict[float, list[np.nda
     scores = {iou: [] for iou in IOU_GRID}
     for i, name in enumerate(df["file_name"], 1):
         im = open_like_server(img_dir / name)
+        limits = upscale_limits(cfg["m1"], im.size)
         im, _ = crop_to_face(im, find_landmarks(np.asarray(im)), cfg["face_margin"]["m1"])
-        raw = detect_raw(model, im, cfg["m1"], conf=SCAN_CONF)
+        raw = detect_raw(model, im, limits, conf=SCAN_CONF)
         for iou in IOU_GRID:
-            scores[iou].append(raw.scores[nms(raw.boxes, raw.scores, iou)])
+            kept = raw.scores[nms(raw.boxes, raw.scores, iou)]
+            if limits is not cfg["m1"]:  # ảnh nhỏ có ngưỡng riêng, không tham gia chọn conf
+                kept = np.where(kept >= limits["conf"], 1.0, 0.0)
+            scores[iou].append(kept)
         if i % 50 == 0:
             print(f"    {i}/{len(df)}")
     return scores
@@ -150,7 +155,7 @@ def main() -> None:
 
     paper = cfg["hayashi"]["upper_bounds"]
     fitted = fit_hayashi_bounds(val["pred_count"], val["level"])
-    print(f"   Ngưỡng Hayashi hiệu chỉnh trên val: {fitted} (bài báo: {paper})")
+    print(f"   Ngưỡng Hayashi trên val, tính cả đốm thâm: {fitted} (bài báo: {paper})")
     for tag, bounds in (("paper_bounds", paper), ("fitted_bounds", fitted)):
         pred = test["pred_count"].map(lambda c, b=bounds: hayashi_grade(c, b))
         report[f"grade_test_{tag}"] = {
@@ -169,10 +174,6 @@ def main() -> None:
                 "source": "chọn trên tập val theo MAE số đếm",
             },
             models_dir / "m1_postprocess.json",
-        )
-        save_json(
-            {"upper_bounds": fitted, "source": "fit trên tập val, đếm bằng M1", "paper": paper},
-            models_dir / "m1_hayashi.json",
         )
         test.to_csv(runs / "m1_test_counts.csv", index=False)
         val.to_csv(runs / "m1_val_counts.csv", index=False)

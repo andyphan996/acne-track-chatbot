@@ -72,8 +72,10 @@ Có thể dùng `pip install -r requirements.txt` thay cho uv. Cách tải dữ 
 
 ## Chạy test trên máy khác
 
-Code ở GitHub. Trọng số **không** ở GitHub: file nặng, và ACNE04 chỉ dùng cho học thuật. Nhóm để trọng số ở 2 dataset Kaggle
-**riêng tư**; chủ dataset thêm tài khoản Kaggle của thành viên vào mục Sharing.
+Code ở GitHub. Trọng số **không** ở GitHub vì file nặng. Nhóm để ở 2 dataset Kaggle, chỉ dùng cho học thuật (mô hình học từ ACNE04), không dùng thương mại:
+
+- **M1, M2, loại tổn thương, M3, MediaPipe:** https://www.kaggle.com/datasets/tranminhtho/acne-track-models (Thọ quản lý, đang mở công khai)
+- **Model đọc chữ:** https://www.kaggle.com/datasets/phannhatdangkhoa/acne-reader-qwen3-4b-model (Khoa quản lý, riêng tư: xin Khoa thêm tài khoản Kaggle vào mục Sharing)
 
 1. Cài môi trường như mục trên. Máy không có GPU: bỏ dòng `--extra-index-url ...cu128` trong `requirements.txt` trước khi cài.
 2. Tạo token ở kaggle.com → Settings → API Tokens → Generate New Token, lưu token vào `%USERPROFILE%\.kaggle\access_token`.

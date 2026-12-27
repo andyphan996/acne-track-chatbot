@@ -1,0 +1,47 @@
+{
+  "n": 292,
+  "pipeline": "VisionService ONNX, CPU, ảnh đổi cỡ như máy chủ",
+  "accuracy": 0.839041095890411,
+  "qwk": 0.9037236579959032,
+  "macro_f1": 0.8186067506433103,
+  "mae_grade": 0.16095890410958905,
+  "confusion": [
+    [
+      90,
+      13,
+      0,
+      0
+    ],
+    [
+      11,
+      106,
+      10,
+      0
+    ],
+    [
+      0,
+      5,
+      27,
+      4
+    ],
+    [
+      0,
+      0,
+      4,
+      22
+    ]
+  ],
+  "coverage": 0.910958904109589,
+  "coverage_by_level": {
+    "0": 0.8737864077669902,
+    "1": 0.952755905511811,
+    "2": 0.8333333333333334,
+    "3": 0.9615384615384616
+  },
+  "avg_set_size": 1.273972602739726,
+  "same_active_count_as_gpu": 282,
+  "max_active_count_diff": 1,
+  "severity_in_set": true,
+  "only_dark_spots": 1,
+  "median_ms": 3021.0
+}

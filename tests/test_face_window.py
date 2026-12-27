@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from vision.common import stale_weights
-from vision.face_window import crop_to_face, face_window
+from vision.face_window import crop_to_face, face_window, fit_like_server
 from vision.lesion_types import TYPES, assign_types
 
 
@@ -97,6 +97,61 @@ def test_large_image_is_never_upscaled():
     cfg = dict(resize_long_side=640, tile=640, overlap=128, imgsz=640, max_upscale=2.0)
     detect_raw(fake, Image.new("RGB", (1280, 640)), cfg, 0.1)
     assert fake.tiles == [(320, 640, 3)]  # thu nhỏ như lúc train
+
+
+@pytest.mark.parametrize("side", [400, 700, 1024])
+def test_small_photo_is_not_upscaled_twice(side):
+    """Ảnh nhỏ: máy chủ phóng lên 1024, M1 dừng ở 1280 chứ không lên 2048 (5,12 lần)."""
+    pytest.importorskip("torch")
+    from vision.common import load_config
+    from vision.m1_infer import detect_lesions, upscale_limits, upscaled_size
+
+    served = fit_like_server(Image.new("RGB", (side, side * 3 // 4)))
+    assert max(served.size) == 1024
+    m1 = load_config()["m1"]
+    limits = upscale_limits(m1, served.size)
+    assert max(upscaled_size(served.size, limits)) == 1280
+    assert max(upscaled_size((500, 600), limits)) <= 1280  # sau khi cắt khung mặt
+    fake = _FakeYolo()
+    detect_lesions(fake, served, limits)
+    small = len(fake.tiles)
+    fake.tiles.clear()
+    detect_lesions(fake, served, m1)
+    assert small <= len(fake.tiles) / 2
+
+
+def test_service_applies_the_small_photo_limit():
+    """Chính VisionService phải dùng giới hạn này, theo cỡ ảnh đầy đủ chứ không theo khung mặt."""
+    pytest.importorskip("ultralytics")
+    from vision.common import load_config
+    from vision.service import VisionService
+
+    svc = VisionService.__new__(VisionService)
+    svc.cfg = load_config()
+    svc.m1, svc.m1_cfg, svc.types_run = _FakeYolo(), svc.cfg["m1"], None
+    a = np.zeros((300, 400, 3), dtype=np.uint8)
+    a[100:110, 200:220] = 255
+    boxes, scores, names, _ = svc.find_lesions(fit_like_server(Image.fromarray(a)), None)
+    assert len(svc.m1.tiles) == 6  # 1280 x 960; phóng lên 2048 x 1536 thì là 12 ô
+    assert names == ["lesion"] * len(boxes) and len(scores) == len(boxes) >= 1
+    assert np.allclose(boxes[scores.argmax()], [512, 256, 563, 282], atol=4)  # pixel ảnh 1024
+
+
+def test_larger_photo_keeps_the_old_path():
+    pytest.importorskip("torch")
+    from vision.common import load_config
+    from vision.m1_infer import upscale_limits, upscaled_size
+
+    m1 = load_config()["m1"]
+    assert upscale_limits(m1, (1025, 700)) is m1
+    assert upscaled_size((1280, 960), m1) == (2048, 1536)
+
+
+@pytest.mark.parametrize("size", [(400, 300), (1024, 768), (900, 1500), (3000, 4000), (301, 777)])
+def test_fit_like_server_matches_the_backend(size):
+    app = pytest.importorskip("backend.app")
+    a = np.random.default_rng(0).integers(0, 255, (size[1], size[0], 3), dtype=np.uint8)
+    assert np.array_equal(np.asarray(fit_like_server(Image.fromarray(a))), app.fit_size(a))
 
 
 def test_dark_spot_needs_confidence():

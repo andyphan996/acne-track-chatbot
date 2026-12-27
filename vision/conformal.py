@@ -5,6 +5,8 @@
   Điểm của nhãn y = 1 - min(max_{k<=y} p_k, max_{k>=y} p_k), liên tục nên độ phủ sát
   mục tiêu, kết quả xác định (không ngẫu nhiên). Tập luôn liền nhau, ví dụ
   {Trung bình, Nặng}, không bao giờ là {Nhẹ, Nặng}.
+  qhat có thể là một số chung, hoặc mỗi mức độ một số (hiệu chỉnh theo nhóm mức độ, để mức hiếm như
+  Rất nặng cũng đạt độ phủ mục tiêu chứ không chỉ đạt trung bình).
 - Ordinal APS (Lu et al., 2022), bản không ngẫu nhiên: mở rộng đoạn từ mode sang bên kề có
   p lớn hơn. Cũng liền nhau nhưng thường phủ thừa; giữ lại để so sánh.
 
@@ -18,14 +20,22 @@ import math
 import numpy as np
 
 
-def _quantile_level(n: int, alpha: float) -> float:
-    return min(1.0, math.ceil((n + 1) * (1 - alpha)) / n)
+def _quantile(scores: np.ndarray, alpha: float) -> float:
+    """Điểm nhỏ thứ ceil((n + 1)(1 - alpha)), đúng công thức split conformal.
+
+    Không dùng np.quantile(..., method="higher"): hàm đó lấy lệch lên một bậc nên tập kết quả
+    rộng hơn cần thiết. Nhóm từ 18 ảnh trở xuống (alpha 0,1) thì công thức đúng cũng ra điểm
+    lớn nhất.
+    """
+    n = len(scores)
+    k = min(n, math.ceil((n + 1) * (1 - alpha) - 1e-9))
+    return float(np.sort(scores)[k - 1])
 
 
 # ---------- LAC ----------
 def lac_calibrate(probs: np.ndarray, y: np.ndarray, alpha: float) -> float:
     scores = 1.0 - probs[np.arange(len(y)), y]
-    return float(np.quantile(scores, _quantile_level(len(y), alpha), method="higher"))
+    return _quantile(scores, alpha)
 
 
 def lac_sets(probs: np.ndarray, qhat: float) -> list[list[int]]:
@@ -65,7 +75,7 @@ def ordinal_aps_scores(probs: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 def ordinal_aps_calibrate(probs: np.ndarray, y: np.ndarray, alpha: float) -> float:
     s = ordinal_aps_scores(probs, y)
-    return float(np.quantile(s, _quantile_level(len(y), alpha), method="higher"))
+    return _quantile(s, alpha)
 
 
 def ordinal_aps_sets(probs: np.ndarray, qhat: float) -> list[list[int]]:
@@ -88,13 +98,36 @@ def ordinal_scores(probs: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 def ordinal_calibrate(probs: np.ndarray, y: np.ndarray, alpha: float) -> float:
     s = ordinal_scores(probs, np.asarray(y, dtype=int))
-    return float(np.quantile(s, _quantile_level(len(y), alpha), method="higher"))
+    return _quantile(s, alpha)
 
 
-def ordinal_sets(probs: np.ndarray, qhat: float) -> list[list[int]]:
+def ordinal_calibrate_groups(
+    probs: np.ndarray, y: np.ndarray, alpha: float, groups: list[list[int]]
+) -> list[float]:
+    """Một qhat cho mỗi mức độ, tính riêng trong từng nhóm mức độ (Mondrian).
+
+    Nhóm cần ít nhất ceil(1/alpha) - 1 ảnh (9 ảnh với alpha 0,1), ít hơn thì không đảm bảo độ phủ.
+    """
+    y = np.asarray(y, dtype=int)
+    q = np.full(probs.shape[1], np.nan)
+    for g in groups:
+        m = np.isin(y, g)
+        if m.sum() < math.ceil(1 / alpha) - 1:
+            raise ValueError(f"nhóm mức độ {g} chỉ có {int(m.sum())} ảnh hiệu chỉnh")
+        q[g] = ordinal_calibrate(probs[m], y[m], alpha)
+    if np.isnan(q).any():
+        raise ValueError("groups phải gồm đủ các mức độ")
+    return q.tolist()
+
+
+def ordinal_sets(probs: np.ndarray, qhat: float | list[float]) -> list[list[int]]:
+    """qhat: một số chung hoặc một số cho mỗi mức độ."""
+    probs = np.asarray(probs)
+    n, k = probs.shape
+    scores = np.stack([ordinal_scores(probs, np.full(n, j)) for j in range(k)], axis=1)
     out = []
-    for p in probs:
-        keep = np.where((1.0 - p) <= qhat + 1e-9)[0].tolist() + [int(p.argmax())]
+    for p, s in zip(probs, scores, strict=True):
+        keep = np.flatnonzero(s <= np.asarray(qhat) + 1e-9).tolist() + [int(p.argmax())]
         out.append(list(range(min(keep), max(keep) + 1)))
     return out
 

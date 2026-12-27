@@ -35,17 +35,27 @@ Lệnh: `python -m vision.e2e_backend --url http://127.0.0.1:8000`. Kết quả:
 - **ruff:** cấu hình ruff ở `pyproject.toml` chỉ áp cho phần của Thọ, nên đã loại thêm `backend/`, `dialogue/`, `frontend/`, `tests/backend/`
   (trước đó báo 300 lỗi kiểu, đa số là dòng dài). Đã thêm `uvicorn` vào `requirements.txt` để chạy backend không cần docker.
 
+## Bản 28/12/2026: làm xong TH-W1 đến TH-W6
+
+- **Mọi người:** `git pull`, tải lại https://www.kaggle.com/datasets/tranminhtho/acne-track-models rồi chạy `python -m vision.install_models --from-dir models`.
+  `grade_fusion_logreg.pkl` được thay bằng `grade_fusion_logreg.json`; có thể xóa file `.pkl` cũ. JSON của `predict()` không đổi khóa nào.
+- **Phúc:** `scikit-learn` đã bỏ khỏi `backend/requirements.txt` vì khi chạy không còn cần. Dockerfile không phải sửa.
+  Còn một mục e2e chưa đạt (25/26): ảnh 40 x 40 trả 503 thay vì 422, vì `backend/app.py` báo "chưa xác định điểm mốc mặt" trước khi xét `q["ok"]`.
+- **Khang:** mức độ và số đếm đổi so với bản 27/12, nên đo lại KG8, KG10 bằng gói mới. [kg8_reference.json](ket-qua/kg8_reference.json) đã tính lại;
+  số 9,29 / 0,863 / 0,914 trong `docs/khang/` ứng với bản đã nộp, nay lưu ở [kg8_reference_2212.json](ket-qua/kg8_reference_2212.json).
+  `m12_theo_goc.md` và `bao-cao-nhap.md` của Khang nên trỏ sang file đó.
+- Kết quả và giới hạn: [hoan-thanh-th-w.md](hoan-thanh-th-w.md).
+
 ## Nâng cấp M1/M2 (27/12/2026)
 
 - **Mọi người:** khi Thọ báo đã cập nhật gói trọng số, tải lại rồi chạy `python -m vision.install_models --from-dir models`. JSON của `predict()` không đổi khóa nào.
 - **Phúc:** đã thêm `vision/face_window.py` vào dòng COPY trong `backend/Dockerfile`; thiếu file này thì image không nạp được M1/M2.
-  Nên đổi `self.m12.predict(blank)` trong `Vision.warm_up` thành `self.m12.warm_up()`. Backend từ chối ảnh trên 16 triệu điểm ảnh, kể cả một số ảnh ACNE04 (4912 x 3264);
+  `Vision.warm_up` đã gọi `VisionService.warm_up()` từ `d3fb81f`. Backend từ chối ảnh trên 16 triệu điểm ảnh, kể cả một số ảnh ACNE04 (4912 x 3264);
   người dùng web không gặp vì giao diện đã thu ảnh về 2048 px.
-- **Khang:** số M1/M2 trong `m12_theo_goc.md`, `nhan_moi_anh.md` và mốc `kg8_reference.json` là của bản cũ. Trước khi đo lại, xóa
-  `runs/m12_theo_goc/predictions.jsonl` hoặc dùng `--out` thư mục mới, vì script đọc lại kết quả cũ. Ảnh nhỏ hơn 1024 px đang được phóng hai lần
-  (backend lên 1024, rồi `max_upscale` trong `vision/config.yaml` thêm tối đa 2 lần); chưa đo tác động.
+- **Khang:** số M1/M2 trong `m12_theo_goc.md` và `nhan_moi_anh.md` là của bản cũ. Trước khi đo lại, xóa
+  `runs/m12_theo_goc/predictions.jsonl` hoặc dùng `--out` thư mục mới, vì script đọc lại kết quả cũ. Ảnh nhỏ bị phóng hai lần: đã sửa ở bản 28/12.
 - **Trả lời `docs/ban-giao-mo-hinh.md`:** train M2 với ảnh điện thoại giả lập đã xong. Tách đốm thâm khỏi số đếm dùng phân mức, hiệu chỉnh ngoài mẫu và thay pickle bằng JSON
-  chưa làm, để sau bán kết.
+  đã xong ở bản 28/12.
 - Chi tiết: [nang-cap-truoc-ban-ket.md](nang-cap-truoc-ban-ket.md).
 
 ## Đổi sang M3 EfficientNet-B3 của Khang (23/12/2026)
@@ -79,11 +89,12 @@ python -m realset.track_visits         # KG10: so các lần chụp của cùng 
 
 Cần gói trọng số của Thọ trong `models/`; `vision/m3/weights/m3.onnx` của Khang đã có sẵn trong repo (từ 22/12/2026). Trên CPU mất khoảng 2 giây mỗi ảnh.
 
-- **Đã diễn tập trên 292 ảnh test ACNE04:** QWK 0,863 và độ phủ 0,914 trùng TH10, tức là cùng cách tính.
+- **Đã diễn tập trên 292 ảnh test ACNE04** (28/12/2026): QWK 0,897, độ phủ 0,901. Hơi khác số đo theo đường máy chủ (0,904 và 0,911) vì
+  `predict_folder` đọc thẳng ảnh gốc, còn máy chủ đổi cỡ ảnh trước. Mức độ giống nhau ở 287/292 ảnh; số đếm lệch nhiều nhất ở ảnh rất nhỏ (cạnh dài dưới 600 px).
 - **Dùng mốc [kg8_reference.json](ket-qua/kg8_reference.json), không dùng `m12_test_metrics.json`.** KG8 cộng `counts_by_type`, không gồm đốm thâm,
-  nên MAE mốc là **9,29**. Số 8,05 của TH10 có gồm đốm thâm; so với số đó thì M1 sẽ bị tính là kém đi dù không phải.
+  nên MAE mốc là **8,34** (bản đã nộp: 9,29, lưu ở [kg8_reference_2212.json](ket-qua/kg8_reference_2212.json)). `m12_test_metrics.json` có gồm đốm thâm, không so trực tiếp được.
 - MAE còn phụ thuộc số mụn mỗi ảnh. Ảnh điện thoại ít mụn hơn sẽ có MAE nhỏ hơn mà không có nghĩa là M1 tốt hơn; nên ghi kèm số tổn thương trung bình.
-- **M3 cũ (DINOv2) trên ACNE04**, chưa đo lại với EfficientNet-B3 (dự phòng) và M3 kết hợp (dùng thật): 222/292 ảnh (76%) có lớp cao nhất là mụn trứng cá, 62 ảnh ra "khác"; tập conformal chứa mụn trứng cá ở 91,4% ảnh.
+- **M3 dự phòng (EfficientNet-B3) trên ACNE04:** 285/292 ảnh (98%) có lớp cao nhất là mụn trứng cá; tập conformal chứa mụn trứng cá ở 99,3% ảnh. Chưa đo M3 kết hợp (dùng thật) trên bộ này.
 
 ## Module theo dõi sau khi Khang sửa
 

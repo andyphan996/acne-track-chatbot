@@ -1,5 +1,8 @@
 # Chương: Mô hình phát hiện và phân độ mụn (phần của Thọ – TH11)
 
+> Chương này mô tả **bản đã nộp (22/12/2026)**. Mục 2 đến 6 và mục 8 đã có bản mới hơn: M2 train lại ([27/12](nang-cap-truoc-ban-ket.md)), cách kết hợp và hiệu chỉnh mới ([28/12](hoan-thanh-th-w.md)).
+> Khác biệt lớn nhất: mức độ không còn tính vết thâm (mục 6), và bản kết hợp fit trên train, không fit trên val (mục 4, 8).
+
 > Bản nháp, toàn bộ số liệu lấy từ lần chạy thật trên máy RTX 5060 Laptop (8 GB), seed 42.
 > [Kết quả gốc](ket-qua/) và [đối chiếu dữ liệu, ngưỡng, thời gian](ket-qua/data_audit.json). Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ da liễu.
 
@@ -209,7 +212,7 @@ APS thứ tự phủ quá mức (độ phủ 100%, trung bình 2,72 trên 4 mứ
 - M1, M2 và bộ phân loại loại tổn thương xuất ONNX (`vision/export_onnx.py`). So với PyTorch trên 10 ảnh test ở đúng ngưỡng
   triển khai: số đếm M1 lệch **0** (138 tổn thương), hộp lệch tối đa 0,1 px, xác suất M2 lệch tối đa **4,8 × 10⁻⁷**, xác suất loại
   tổn thương **1,5 × 10⁻⁶** (yêu cầu < 0,01). Trên cả 292 ảnh test, bản ONNX chạy CPU cho số đếm giống bản PyTorch chạy GPU ở 283 ảnh,
-  9 ảnh còn lại lệch 1; QWK và độ phủ giữ nguyên ([kg8_reference.json](ket-qua/kg8_reference.json)).
+  9 ảnh còn lại lệch 1; QWK và độ phủ giữ nguyên ([kg8_reference_2212.json](ket-qua/kg8_reference_2212.json)).
 - `VisionService.predict(image)` nhận đường dẫn, bytes, ảnh PIL hoặc mảng numpy, trả JSON: `lesions` (hộp, loại, vùng, điểm),
   `counts_by_type` (đúng 4 khóa: comedone, papule, pustule, nodule), `counts_by_region` (dùng chung định nghĩa vùng
   `tracking.regions` của Khang qua điểm mốc MediaPipe), `severity`, `severity_set`, `severity_probs`, `severity_hayashi`,
