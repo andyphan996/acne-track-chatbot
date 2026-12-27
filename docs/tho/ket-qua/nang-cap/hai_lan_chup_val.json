@@ -1,0 +1,78 @@
+{
+  "cu": [
+    {
+      "sang_hon": {
+        "revisits": 59,
+        "aligned": 50,
+        "false_worse": 9,
+        "false_worse_aligned": 7,
+        "base": 1238,
+        "persisted": 1053
+      },
+      "nho_hon": {
+        "revisits": 59,
+        "aligned": 51,
+        "false_worse": 13,
+        "false_worse_aligned": 11,
+        "base": 1238,
+        "persisted": 841
+      }
+    },
+    {
+      "sang_hon": {
+        "revisits": 58,
+        "aligned": 50,
+        "false_worse": 5,
+        "false_worse_aligned": 2,
+        "base": 1172,
+        "persisted": 1102
+      },
+      "nho_hon": {
+        "revisits": 58,
+        "aligned": 49,
+        "false_worse": 13,
+        "false_worse_aligned": 9,
+        "base": 1172,
+        "persisted": 953
+      }
+    }
+  ],
+  "moi": [
+    {
+      "sang_hon": {
+        "revisits": 59,
+        "aligned": 50,
+        "false_worse": 9,
+        "false_worse_aligned": 6,
+        "base": 1412,
+        "persisted": 1154
+      },
+      "nho_hon": {
+        "revisits": 59,
+        "aligned": 51,
+        "false_worse": 16,
+        "false_worse_aligned": 13,
+        "base": 1412,
+        "persisted": 1093
+      }
+    },
+    {
+      "sang_hon": {
+        "revisits": 58,
+        "aligned": 50,
+        "false_worse": 4,
+        "false_worse_aligned": 2,
+        "base": 1445,
+        "persisted": 1339
+      },
+      "nho_hon": {
+        "revisits": 58,
+        "aligned": 49,
+        "false_worse": 6,
+        "false_worse_aligned": 4,
+        "base": 1445,
+        "persisted": 1291
+      }
+    }
+  ]
+}

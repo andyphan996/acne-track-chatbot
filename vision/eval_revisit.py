@@ -30,6 +30,7 @@ from tracking.config import (
 from tracking.matching import match_lesions
 from tracking.status import StatusInput, decide_status
 from vision.common import load_config, resolve, save_json
+from vision.face_window import crop_to_face, find_landmarks
 from vision.lesion_types import COUNT_TYPES, DARK_SPOT, TYPES, assign_types, classify_lesions
 from vision.m1_infer import detect_lesions
 from vision.train_types import summary
@@ -76,12 +77,13 @@ def revisits(im: Image.Image):
     return _jpeg(im), [(k, _jpeg(v)) for k, v in again.items()]
 
 
-def revisit_pairs(run, det, m1_cfg: dict, files: list) -> list:
+def revisit_pairs(run, det, m1_cfg: dict, files: list, margin: float) -> list:
     """[(xác suất 1, xác suất 2, hộp 1, hộp 2 đã quy về ảnh 1, khoảng ghép tối đa)]."""
 
     def look(im):
+        im, (dx, dy) = crop_to_face(im, find_landmarks(np.asarray(im)), margin)
         b = np.asarray(detect_lesions(det, im, m1_cfg).boxes, dtype=float).reshape(-1, 4)
-        return classify_lesions(run, im, b), b
+        return classify_lesions(run, im, b), b + [dx, dy, dx, dy]
 
     out = []
     for path in files:
@@ -116,11 +118,11 @@ def through_tracking(svc, files: list) -> dict:
     return out
 
 
-def score(labelled: dict, pairs: list, threshold: float) -> dict:
-    by_source = {s: summary(p, y, threshold) for s, (p, y) in labelled.items()}
+def score(labelled: dict, pairs: list, threshold: float, dark: float = 0.0) -> dict:
+    by_source = {s: summary(p, y, threshold, dark) for s, (p, y) in labelled.items()}
     new_nodules, worse, nodules, total = 0, 0, 0, 0
     for pa, pb, a, b, max_dist in pairs:
-        ta, tb = assign_types(pa, threshold), assign_types(pb, threshold)
+        ta, tb = assign_types(pa, threshold, dark), assign_types(pb, threshold, dark)
         # đốm thâm nằm ở dark_spots, không vào module theo dõi
         a, ta, b, tb = a[ta != DARK], ta[ta != DARK], b[tb != DARK], tb[tb != DARK]
         m = match_lesions(a, b, max_dist)
@@ -161,20 +163,25 @@ def main() -> None:
         s: (
             labelled_probs(run, cfg, s),
             revisit_pairs(
-                run, det, svc.m1_cfg, [images / f for f in meta[meta["subset"] == s].file_name]
+                run,
+                det,
+                svc.m1_cfg,
+                [images / f for f in meta[meta["subset"] == s].file_name],
+                cfg["face_margin"]["m1"],
             ),
         )
         for s in ("val", "test")
     }
-    val = {t: score(*data["val"], t) for t in THRESHOLDS}
-    used = cfg["types"]["nodule_min_prob"]
+    dark, used = cfg["types"]["dark_min_prob"], cfg["types"]["nodule_min_prob"]
+    val = {t: score(*data["val"], t, dark) for t in THRESHOLDS}
     report = {
         "rule": f"macro-F1 val giảm không quá {F1_TOLERANCE}, rồi ít nốt/nang mới sai nhất",
         "tracking_thresholds": {"worsen_rel": WORSEN_REL, "min_abs_change": MIN_ABS_CHANGE},
         "best_on_val": pick(val),
         "in_config": used,
+        "dark_min_prob": dark,
         "val": {str(t): r for t, r in val.items()},
-        "test": {str(t): score(*data["test"], t) for t in (0.0, used)},
+        "test": {str(t): score(*data["test"], t, dark) for t in (0.0, used)},
     }
     for s in ("val", "test"):
         files = [images / f for f in meta[meta["subset"] == s]["file_name"]]

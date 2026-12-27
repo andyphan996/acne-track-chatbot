@@ -90,9 +90,11 @@ def predict(model, loader, device):
     return np.concatenate(out), np.concatenate(ys)
 
 
-def summary(p: np.ndarray, y: np.ndarray, nodule_min_prob: float = 0.0) -> dict:
+def summary(
+    p: np.ndarray, y: np.ndarray, nodule_min_prob: float = 0.0, dark_min_prob: float = 0.0
+) -> dict:
     pred, ids = (
-        assign_types(p, nodule_min_prob),
+        assign_types(p, nodule_min_prob, dark_min_prob),
         sorted(set(y.tolist())),
     )  # chỉ các loại có trong tập này
     rep = classification_report(

@@ -20,19 +20,21 @@ import os
 
 os.environ.setdefault("YOLO_AUTOINSTALL", "false")  # không để ultralytics tự cài gói
 
+import hashlib
 import io
 import json
+import logging
 import pickle
 import sys
 import time
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from vision.common import hayashi_grade, load_config, resolve
+from vision.common import hayashi_grade, load_config, resolve, stale_weights
 from vision.conformal import ordinal_sets
+from vision.face_window import crop_to_face, find_landmarks
 from vision.lesion_types import (
     COUNT_TYPES,
     DARK_SPOT,
@@ -112,6 +114,11 @@ class VisionService:
         self.m1_cfg = self.cfg["m1"]
         d = Path(models_dir) if models_dir else resolve(self.cfg, "models")
         self.models_dir = d
+        stale = stale_weights(d, self.cfg.get("weights_sha256") or {})
+        if stale:
+            logging.getLogger(__name__).warning(
+                "Trọng số không cùng phiên bản với code, hãy tải lại gói: %s", ", ".join(stale)
+            )
         from ultralytics import YOLO
 
         m1 = _weights(d / "m1_lesion_yolo11s", ".pt", prefer_onnx)
@@ -139,6 +146,22 @@ class VisionService:
         self.fusion = pickle.loads(fusion.read_bytes()) if fusion.exists() else None
         conf_file = d / ("grade_fusion_conformal.json" if self.fusion else "m2_conformal.json")
         self.qhat = json.loads(conf_file.read_text("utf-8"))["qhat"] if conf_file.exists() else None
+        self.version = self._version([m1, post] + ([type_path] if self.types_run else []))
+
+    def _version(self, files: list[Path]) -> str:
+        """Mã ngắn của phần đếm và gọi tên nốt (M1, loại): khác mã thì số nốt có thể lệch."""
+        h = hashlib.sha1(usedforsecurity=False)
+        used = [self.cfg["m1"], self.cfg["types"], self.cfg.get("face_margin", {}).get("m1")]
+        h.update(json.dumps(used, sort_keys=True).encode())
+        for path in files:
+            if not path.exists():
+                continue
+            with path.open("rb") as f:  # đọc rải rác: file nặng hàng trăm MB, cỡ thì luôn bằng nhau
+                size = path.stat().st_size
+                for at in range(0, size, max(1, size // 32)):
+                    f.seek(at)
+                    h.update(f.read(4096))
+        return h.hexdigest()[:10]
 
     @staticmethod
     def _classifier(path: Path):
@@ -192,23 +215,17 @@ class VisionService:
 
     # ---------- vùng mặt ----------
     @staticmethod
-    def _region_function(rgb: np.ndarray):
+    def _region_function(rgb: np.ndarray, landmarks: np.ndarray | None):
         """Ưu tiên điểm mốc MediaPipe (dùng chung tracking.regions của Khang, cùng định nghĩa
         vùng với module theo dõi); không thấy mặt / thiếu mediapipe thì chia thô theo khung ảnh."""
-        try:
-            from tracking.landmarks import detect_landmarks
-            from tracking.regions import FaceFrame
+        if landmarks is not None:
+            try:
+                from tracking.regions import FaceFrame
 
-            s = min(1.0, 1280 / max(rgb.shape[:2]))
-            small = (
-                cv2.resize(rgb, None, fx=s, fy=s, interpolation=cv2.INTER_AREA) if s < 1 else rgb
-            )
-            lm = detect_landmarks(np.ascontiguousarray(small[:, :, ::-1]))
-            if lm is not None:
-                frame = FaceFrame(lm / s)
+                frame = FaceFrame(landmarks)
                 return (lambda x, y: frame.region_of((x, y))), "landmarks"
-        except Exception:  # thiếu mediapipe / mô hình điểm mốc -> phương án dự phòng
-            pass
+            except (ImportError, ValueError):  # điểm mốc suy biến -> phương án dự phòng
+                pass
         h, w = rgb.shape[:2]
         try:
             from tracking.regions import region_without_landmarks
@@ -217,17 +234,29 @@ class VisionService:
         except ImportError:
             return (lambda x, y: region_of(x, y, (0, 0, w, h))), "image"
 
+    def warm_up(self) -> None:
+        """Chạy thử một ảnh giả qua cả ba mô hình, để ảnh đầu tiên của người dùng không bị chậm."""
+        im = Image.fromarray(np.random.default_rng(0).integers(0, 255, (640, 640, 3), np.uint8))
+        self.predict(im)
+        if self.types_run is not None:  # ảnh giả không có tổn thương nên chưa chạy tới bước này
+            classify_lesions(self.types_run, im, np.array([[300.0, 300.0, 330.0, 330.0]]))
+        # ultralytics chỉ nạp torchvision khi một lượt có trên 128 hộp
+        import torchvision  # noqa: F401
+
     # ---------- predict ----------
     def predict(self, image: Image.Image | np.ndarray | bytes | str | Path) -> dict:
         t0 = time.perf_counter()
         im = open_image(image)
         rgb = np.asarray(im)
-        region_fn, region_method = self._region_function(rgb)
+        landmarks, margin = find_landmarks(rgb), self.cfg.get("face_margin", {})
+        region_fn, region_method = self._region_function(rgb, landmarks)
 
-        res = detect_lesions(self.m1, im, self.m1_cfg)
+        face, (dx, dy) = crop_to_face(im, landmarks, margin.get("m1", 0))
+        res = detect_lesions(self.m1, face, self.m1_cfg)
         if self.types_run is not None:
-            p_type = classify_lesions(self.types_run, im, res.boxes)
-            kinds = assign_types(p_type, self.cfg["types"]["nodule_min_prob"])
+            p_type = classify_lesions(self.types_run, face, res.boxes)
+            t = self.cfg["types"]
+            kinds = assign_types(p_type, t["nodule_min_prob"], t.get("dark_min_prob", 0.0))
             names = [TYPES[k] for k in kinds]
             type_scores = p_type[np.arange(len(kinds)), kinds]
             by_type = dict.fromkeys(COUNT_TYPES, 0)
@@ -236,7 +265,7 @@ class VisionService:
             by_type = {"lesion": 0}
         lesions, dark_spots, by_region = [], [], dict.fromkeys(REGIONS, 0)
         for (x0, y0, x1, y1), sc, name, ts in zip(
-            res.boxes, res.scores, names, type_scores, strict=True
+            res.boxes + [dx, dy, dx, dy], res.scores, names, type_scores, strict=True
         ):
             r = region_fn((x0 + x1) / 2, (y0 + y1) / 2)
             item = {
@@ -253,7 +282,7 @@ class VisionService:
             by_type[name] += 1
             lesions.append(item)
 
-        p_m2 = self.m2_probs(im)
+        p_m2 = self.m2_probs(crop_to_face(im, landmarks, margin.get("m2", 0))[0])
         hay = hayashi_grade(res.count, self.hayashi_bounds)
         if self.fusion is not None:
             feats = np.concatenate([p_m2, [np.log1p(res.count)]])[None]

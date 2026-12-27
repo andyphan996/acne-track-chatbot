@@ -17,7 +17,7 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | TH9 – Đóng gói | Xong: ONNX khớp PyTorch, `VisionService.predict` trả JSON đúng khóa hợp đồng, 1,6–2,2 s/ảnh | `vision/service.py`, `vision/export_onnx.py`, `vision/benchmark.py` |
 | TH10 – Đánh giá test ACNE04 | Xong, đánh giá lại trên cùng trọng số cho kết quả trùng khớp | `runs/*_eval.json`, [ket-qua/](ket-qua/) |
 | TH11 – Báo cáo | Xong, đủ số liệu và giới hạn; chờ gộp vào báo cáo chung (KH9) | [bao-cao-nhap.md](bao-cao-nhap.md) |
-| TH12 – Kiểm thử end-to-end | Xong trên máy Thọ (22/12/2026): backend + giao diện của Phúc, M3 của Khang, hội thoại của Khoa, trọng số thật, [22/22 kiểm tra đạt](ket-qua/th12_e2e.json). Chưa thử model đọc chữ (GGUF) và docker. [Ghi chú cho cả nhóm](ghi-chu-tich-hop.md) | `vision/e2e_backend.py`, `tests/test_vision_integration.py`, `vision/eval_revisit.py` |
+| TH12 – Kiểm thử end-to-end | Xong trên máy Thọ (22/12/2026): backend + giao diện của Phúc, M3 của Khang, hội thoại của Khoa, trọng số thật, [22/22 kiểm tra đạt](ket-qua/th12_e2e.json). Đã chạy trong docker kèm model đọc chữ (22/22), và chạy lại với M3 EfficientNet-B3 của Khang ([22/22](ket-qua/th12_e2e_m3moi.json), 23/12/2026, chạy trực tiếp). [Ghi chú cho cả nhóm](ghi-chu-tich-hop.md) | `vision/e2e_backend.py`, `tests/test_vision_integration.py`, `vision/eval_revisit.py` |
 
 ## Kết quả chính (test ACNE04 fold 0)
 
@@ -26,6 +26,11 @@ Báo cáo (TH11): [bao-cao-nhap.md](bao-cao-nhap.md) · Kết quả gốc: [ket-
 | M1 phát hiện | mAP@0.5 0,514 · MAE số đếm 8,05 tổn thương/ảnh · Pearson r 0,854 |
 | Phân độ (kết hợp, triển khai) | Accuracy 0,798 · QWK 0,863 · Macro-F1 0,785 |
 | Conformal 90% | Độ phủ 0,914 · cỡ tập TB 1,33 · 100% liền nhau |
+
+Bảng trên là **bản đã nộp (22/12/2026)**. Bản đang có trong code từ 27/12/2026: Accuracy 0,812 · QWK 0,875 · độ phủ 0,894 · MAE 8,11; ảnh chụp xấu giả lập đúng hơn rõ (75,2% lên 80,8%).
+Bảng so sánh, điểm kém đi và file chứng minh: [nang-cap-truoc-ban-ket.md](nang-cap-truoc-ban-ket.md).
+
+**Cần trọng số mới** (dataset Kaggle riêng tư `acne-track-models`, chờ Thọ tải bản 27/12/2026 lên). Code mới chạy với trọng số cũ sẽ in cảnh báo "Trọng số không cùng phiên bản với code".
 
 ## JSON của `predict(image)` (gửi Phúc)
 

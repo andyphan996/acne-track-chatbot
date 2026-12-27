@@ -23,7 +23,7 @@ COPY backend/*.py ./backend/
 COPY dialogue/*.py ./dialogue/
 COPY dialogue/data/questions.json dialogue/data/knowledge.json ./dialogue/data/
 COPY tracking/*.py tracking/canonical_face.json ./tracking/
-COPY vision/__init__.py vision/common.py vision/config.yaml vision/conformal.py vision/lesion_types.py vision/m1_infer.py vision/service.py vision/tiling.py ./vision/
+COPY vision/__init__.py vision/common.py vision/config.yaml vision/conformal.py vision/face_window.py vision/lesion_types.py vision/m1_infer.py vision/service.py vision/tiling.py ./vision/
 COPY vision/m3/__init__.py vision/m3/backbone.py vision/m3/conformal.py vision/m3/service.py ./vision/m3/
 COPY vision/m3/weights/m3_meta.json ./vision/m3/weights/
 COPY --from=web /web/dist ./frontend/dist

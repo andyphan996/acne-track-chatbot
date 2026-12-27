@@ -2,7 +2,8 @@
 
 So sánh 3 cách trên tập test ACNE04: (1) luật Hayashi từ số đếm M1, (2) M2, (3) kết hợp.
 Logistic Regression CHỈ fit trên tập val (không đụng tập test). Cần chạy trước:
-vision.eval_m1 (ghi runs/m1_*_counts.csv) và vision.train_m2 (ghi runs/m2/m2_*_probs.csv).
+vision.eval_m1 (ghi runs/m1_*_counts.csv) và vision.m2_service_probs
+(ghi runs/m2/m2_*_service_probs.csv: xác suất M2 theo đúng đường dịch vụ, có cắt khung mặt).
 
 Chạy: python -m vision.fuse_grade
 """
@@ -19,6 +20,7 @@ from sklearn.metrics import accuracy_score, cohen_kappa_score, confusion_matrix,
 
 from vision.common import hayashi_grade, load_config, resolve, save_json
 from vision.conformal import evaluate_sets, ordinal_calibrate, ordinal_sets
+from vision.m2_service_probs import m2_stamp
 
 
 def features(df: pd.DataFrame) -> np.ndarray:
@@ -39,7 +41,8 @@ def score(y, pred) -> dict:
 
 def load(subset: str, runs) -> pd.DataFrame:
     c = pd.read_csv(runs / f"m1_{subset}_counts.csv")[["file_name", "level", "pred_count"]]
-    p = pd.read_csv(runs / "m2" / f"m2_{subset}_probs.csv").drop(columns=["level"])
+    probs = runs / "m2" / f"m2_{subset}_service_probs.csv"
+    p = pd.read_csv(probs).drop(columns=["level"])
     df = c.merge(p, on="file_name", how="inner", validate="one_to_one")
     assert len(df) == len(c), f"{subset}: lệch số ảnh giữa M1 và M2"
     return df
@@ -48,6 +51,12 @@ def load(subset: str, runs) -> pd.DataFrame:
 def main() -> None:
     cfg = load_config()
     runs, models_dir = resolve(cfg, "runs"), resolve(cfg, "models")
+    made = runs / "m2" / "m2_service_eval.json"
+    made = json.loads(made.read_text("utf-8")) if made.exists() else {}
+    if made.get("stamp") != m2_stamp(cfg) or not {"val", "test"} <= made.keys():
+        raise SystemExit(
+            "Xác suất M2 không khớp trọng số hiện tại: python -m vision.m2_service_probs"
+        )
     val, test = load("val", runs), load("test", runs)
     bounds = json.loads((models_dir / "m1_hayashi.json").read_text("utf-8"))["upper_bounds"]
 

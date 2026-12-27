@@ -1,0 +1,87 @@
+{
+  "note": "ảnh val nhiều tổn thương nhất; mỗi dòng là một tiến trình mới; ONNX trên CPU",
+  "cold": [
+    {
+      "startup_s": 3.16,
+      "first_s": 5.34,
+      "next_s": [
+        3.89,
+        3.62
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    },
+    {
+      "startup_s": 3.12,
+      "first_s": 12.42,
+      "next_s": [
+        3.5,
+        3.53
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    }
+  ],
+  "blank": [
+    {
+      "startup_s": 4.81,
+      "first_s": 4.69,
+      "next_s": [
+        3.59,
+        3.45
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    },
+    {
+      "startup_s": 12.24,
+      "first_s": 4.63,
+      "next_s": [
+        3.6,
+        3.47
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    }
+  ],
+  "full": [
+    {
+      "startup_s": 6.91,
+      "first_s": 3.44,
+      "next_s": [
+        3.8,
+        3.54
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    },
+    {
+      "startup_s": 14.47,
+      "first_s": 3.49,
+      "next_s": [
+        3.71,
+        3.48
+      ],
+      "modules": {
+        "m1_m2": "that",
+        "m3": "that",
+        "errors": {}
+      }
+    }
+  ]
+}

@@ -13,17 +13,22 @@ Gói Kaggle riêng tư của nhóm (cần được chia sẻ quyền xem và có
 - `--zip`: gói `tho-models.zip` của Thọ. Kiểm tra SHA-256 từng file theo `SHA256SUMS.txt` trong gói,
   rồi giải nén vào `models/`. File hỏng thì dừng, không ghi đè.
 - `--from-dir`: thư mục đã có các file và `SHA256SUMS.txt` (gói Kaggle). Kiểm tra SHA-256, rồi chép
-  `m3.onnx` (nếu có) sang `vision/m3/weights/`.
-- `--m3`: `m3.onnx` của Khang. Chép vào `vision/m3/weights/` (test và M3Service đọc ở đây) và
-  `models/` (docker compose đọc ở đây).
+  `m3.onnx` **trong repo** vào `models/`. Bản trong repo luôn đi cùng `m3_meta.json`, nên gói
+  Kaggle cũ không ghi đè được nó.
+- `--m3`: chỉ định một `m3.onnx` khác. Phải khớp cỡ ảnh ghi trong `m3_meta.json`, nếu không thì
+  dừng và không ghi gì. Chép vào `vision/m3/weights/` (test và M3Service đọc ở đây) và `models/`
+  (backend, docker compose đọc ở đây).
 """
 
 import argparse
 import hashlib
+import json
 import shutil
 import sys
 import zipfile
 from pathlib import Path
+
+from vision.common import load_config, stale_weights
 
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = ROOT / "models"
@@ -89,6 +94,9 @@ def verify_dir(folder: Path) -> list[str]:
     sums = read_sums((folder / "SHA256SUMS.txt").read_text(encoding="utf-8"))
     missing = [n for n in sums if not (folder / n).exists()]
     bad = [n for n in sums if n not in missing and sha256((folder / n).read_bytes()) != sums[n]]
+    # Gói cũ sau khi cài: models/m3.onnx đã được thay bằng bản trong repo, không phải file hỏng.
+    if "m3.onnx" in bad and same_file(folder / "m3.onnx", M3_DIR / "m3.onnx"):
+        bad.remove("m3.onnx")
     if missing or bad:
         raise ValueError(
             f"Thiếu: {missing or 'không'}; sai SHA-256: {bad or 'không'}. Tải lại gói."
@@ -96,7 +104,27 @@ def verify_dir(folder: Path) -> list[str]:
     return sorted(sums)
 
 
+def same_file(a: Path, b: Path) -> bool:
+    return a.exists() and b.exists() and sha256(a.read_bytes()) == sha256(b.read_bytes())
+
+
+def check_m3(path: Path) -> None:
+    """Báo lỗi nếu cỡ ảnh của file ONNX khác `m3_meta.json` trong repo (hai lần train khác nhau)."""
+    import onnxruntime as ort
+
+    size = json.loads((M3_DIR / "m3_meta.json").read_text(encoding="utf-8"))["preprocess"]["size"]
+    sess = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    got = sess.get_inputs()[0].shape[-1]
+    if isinstance(got, int) and got != size:
+        raise ValueError(
+            f"{path} nhận ảnh {got}px, còn m3_meta.json ghi {size}px: không cùng bản M3. "
+            "Dùng vision/m3/weights/m3.onnx có sẵn trong repo. M3 kết hợp thì đặt cả thư mục "
+            "models/m3_ket_hop/ (m3.onnx và m3_meta.json), không dùng --m3."
+        )
+
+
 def install_m3(path: Path) -> list[Path]:
+    check_m3(path)
     out = []
     for d in (M3_DIR, MODELS):
         d.mkdir(parents=True, exist_ok=True)
@@ -117,6 +145,22 @@ def report() -> int:
             print(f"BỎ QUA  {tests}\n        thiếu: {', '.join(missing)}")
         else:
             print(f"CHẠY    {tests}")
+    ensemble = (MODELS / "m3_ket_hop" / "m3.onnx").exists()  # backend ưu tiên bản này
+    if (
+        (MODELS / "m3.onnx").exists()
+        and not ensemble
+        and not same_file(MODELS / "m3.onnx", M3_DIR / "m3.onnx")
+    ):
+        print(
+            "CẢNH BÁO models/m3.onnx khác bản trong repo, backend có thể dùng dữ liệu giả.\n"
+            "         Sửa: python -m vision.install_models --m3 vision/m3/weights/m3.onnx"
+        )
+    stale = stale_weights(MODELS, load_config().get("weights_sha256") or {})
+    if stale:
+        print(
+            f"CẢNH BÁO trọng số không cùng phiên bản với code: {', '.join(stale)}.\n"
+            "         Tải lại gói acne-track-models mới nhất rồi chạy lại lệnh này."
+        )
     return skipped
 
 
@@ -128,15 +172,18 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if args.m3 and not args.m3.exists():
+        ap.error(f"không thấy file {args.m3}")
     if args.zip:
         names = install_zip(args.zip)
         print(f"Đã cài {len(names)} file vào models/ (SHA-256 khớp)")
     if args.from_dir:
         names = verify_dir(args.from_dir)
         print(f"{len(names)} file trong {args.from_dir} khớp SHA-256")
-        if (args.from_dir / "m3.onnx").exists() and not args.m3:
-            args.m3 = args.from_dir / "m3.onnx"
-    if args.m3:
+        if not args.m3:
+            in_repo = M3_DIR / "m3.onnx"
+            args.m3 = in_repo if in_repo.exists() else args.from_dir / "m3.onnx"
+    if args.m3 and args.m3.exists():
         for t in install_m3(args.m3):
             print(f"Đã chép m3.onnx -> {t.relative_to(ROOT).as_posix()}")
     skipped = report()
