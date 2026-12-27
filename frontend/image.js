@@ -1,4 +1,11 @@
 const LIMIT = 10 * 1024 ** 2
+const SUPPORTED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const EXT_TO_MIME = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+}
 const HEIC =
   'Ảnh HEIC hoặc HEIF chưa được hỗ trợ. Trên iPhone, vào Cài đặt → Camera → Định dạng → Tương thích nhất để chụp ảnh JPEG, hoặc xuất ảnh hiện tại dưới dạng JPEG.'
 
@@ -7,10 +14,17 @@ export function fit(width, height) {
   return [width, height].map((n) => Math.max(1, Math.round(n * scale)))
 }
 
+export function resolveImageMime(file) {
+  const type = (file?.type || '').trim().toLowerCase()
+  if (type) return SUPPORTED_MIME.has(type) ? type : ''
+  const match = /\.(jpe?g|png|webp)$/i.exec(file?.name || '')
+  return match ? EXT_TO_MIME[match[1].toLowerCase()] : ''
+}
+
 export async function prepareImage(file, signal, mirror = false) {
-  if (/heic|heif/i.test(file.type) || /[.]hei[cf]$/i.test(file.name)) throw Error(HEIC)
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type))
-    throw Error('Hãy chọn ảnh JPG, PNG hoặc WebP.')
+  if (/heic|heif/i.test(file.type || '') || /[.]hei[cf]$/i.test(file.name || '')) throw Error(HEIC)
+  const mime = resolveImageMime(file)
+  if (!mime) throw Error('Hãy chọn ảnh JPG, PNG hoặc WebP.')
   if (file.size > 50 * 1024 ** 2)
     throw Error('Hãy chọn ảnh nhỏ hơn 50 MB để trình duyệt có thể thu gọn ảnh.')
   const image = new Image()
@@ -19,15 +33,17 @@ export async function prepareImage(file, signal, mirror = false) {
     await image.decode().catch(() => {
       throw Error('Không đọc được ảnh. Hãy chọn ảnh tĩnh JPG, PNG hoặc WebP khác.')
     })
-    signal.throwIfAborted()
+    signal?.throwIfAborted()
     const [width, height] = fit(image.naturalWidth, image.naturalHeight)
     if (
       !mirror &&
       width === image.naturalWidth &&
       height === image.naturalHeight &&
       file.size <= LIMIT
-    )
-      return file
+    ) {
+      if (file.type) return file
+      return new File([file], file.name || 'anh.jpg', { type: mime })
+    }
     const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
@@ -43,7 +59,7 @@ export async function prepareImage(file, signal, mirror = false) {
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.95))
     if (!blob || blob.size > LIMIT)
       throw Error('Không thể thu gọn ảnh xuống 10 MB. Hãy chọn ảnh nhỏ hơn.')
-    signal.throwIfAborted()
+    signal?.throwIfAborted()
     return new File([blob], 'anh.jpg', { type: blob.type })
   } finally {
     URL.revokeObjectURL(image.src)

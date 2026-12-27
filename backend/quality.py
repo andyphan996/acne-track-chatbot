@@ -17,8 +17,9 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from tracking.landmarks import IDX, LandmarkModelMissing, detect_landmarks
-from tracking.pose import FRONTAL, LEFT, view_of, yaw_ratio
+from tracking.pose import FRONTAL, LEFT, RIGHT, view_of, yaw_ratio
 
+from . import identity, preprocess
 from .config import MAX_IMAGE_BYTES as MAX_BYTES
 
 MAX_PIXELS = 16_000_000
@@ -71,6 +72,13 @@ NOTES = {
 }
 
 
+VIEW_LABELS = {
+    FRONTAL: "Ảnh chính",
+    LEFT: "Má trái",
+    RIGHT: "Má phải",
+}
+
+
 def _issue(code, blocking=True):
     message = MESSAGES[code] if blocking else NOTES.get(code, MESSAGES[code])
     return {"code": code, "message": message, "blocking": blocking}
@@ -109,7 +117,16 @@ def _report(issues, metrics, detector="none"):
                 "not_turned", "too_turned", "wrong_side")
     order = list(MESSAGES)
     issues.sort(key=lambda i: (not i["blocking"], order.index(i["code"])))
-    return {"ok": not codes, "issues": issues, "metrics": metrics, "checks": checks, "detector": detector}
+    rep = {
+        "ok": not codes,
+        "issues": issues,
+        "metrics": metrics,
+        "checks": checks,
+        "detector": detector,
+        "detected_view": metrics.get("view"),
+    }
+    rep["readiness_score"] = preprocess.readiness_score(rep)
+    return rep
 
 
 def _haar(img):
@@ -142,23 +159,7 @@ def _pose_issue(t: float, view: str) -> str | None:
     return "too_turned" if toward > THRESHOLDS["side_max"] else None
 
 
-def check(bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None) -> dict:
-    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message, blocking}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước.
-
-    `view`: góc người dùng được yêu cầu chụp (tracking.pose.VIEWS). Ảnh chính nhận mọi góc; góc thật nằm ở
-    metrics["view"] (None nếu không thấy mặt). `looks_like_skin(bgr)`: chỉ gọi khi không thấy khuôn mặt.
-    """
-    if bgr is None:
-        return _report([_issue("unreadable")], {})
-    h0, w0 = bgr.shape[:2]
-    metrics = {"width": w0, "height": h0}
-    if min(h0, w0) < THRESHOLDS["min_side_block"]:
-        return _report([_issue("too_small")], metrics)
-    if w0 * h0 > MAX_PIXELS:
-        return _report([_issue("too_many_pixels")], metrics)
-    img = _resize(bgr)
-    h, w = img.shape[:2]
-    issues = [_issue("too_small", blocking=False)] if min(h0, w0) < THRESHOLDS["min_side"] else []
+def _detect_face(img: np.ndarray, view: str):
     box = None
     detector = "mediapipe"
     try:
@@ -170,6 +171,22 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None) -> 
             box = _haar(img) if view == FRONTAL else None
         except (AttributeError, OSError, cv2.error):
             detector = "none"
+    return pts, box, detector
+
+
+def _evaluate(
+    h0: int,
+    w0: int,
+    img: np.ndarray,
+    pts: np.ndarray | None,
+    box,
+    detector: str,
+    view: str,
+    looks_like_skin=None,
+) -> dict:
+    h, w = img.shape[:2]
+    metrics = {"width": w0, "height": h0}
+    issues = [_issue("too_small", blocking=False)] if min(h0, w0) < THRESHOLDS["min_side"] else []
     metrics["face_check"] = detector != "none"
     metrics["view"] = None if pts is None else view_of(pts)
     if pts is not None:
@@ -226,6 +243,42 @@ def check(bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None) -> 
     return _report(issues, metrics, detector)
 
 
+def _scale_landmarks(pts: np.ndarray | None, src_shape: tuple[int, int], dst_shape: tuple[int, int]) -> np.ndarray | None:
+    if pts is None:
+        return None
+    hs, ws = src_shape
+    hd, wd = dst_shape
+    if (hs, ws) == (hd, wd):
+        return pts
+    return np.asarray(pts, dtype=np.float64) * np.array([wd / ws, hd / hs], dtype=np.float64)
+
+
+def _check_with_landmarks(
+    bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None
+) -> tuple[dict, np.ndarray | None]:
+    if bgr is None:
+        return _report([_issue("unreadable")], {}), None
+    h0, w0 = bgr.shape[:2]
+    metrics = {"width": w0, "height": h0}
+    if min(h0, w0) < THRESHOLDS["min_side_block"]:
+        return _report([_issue("too_small")], metrics), None
+    if w0 * h0 > MAX_PIXELS:
+        return _report([_issue("too_many_pixels")], metrics), None
+    img = _resize(bgr)
+    pts, box, detector = _detect_face(img, view)
+    report = _evaluate(h0, w0, img, pts, box, detector, view, looks_like_skin)
+    return report, _scale_landmarks(pts, img.shape[:2], (h0, w0))
+
+
+def check(bgr: np.ndarray | None, view: str = FRONTAL, looks_like_skin=None) -> dict:
+    """Ảnh BGR (OpenCV) -> {ok, issues: [{code, message, blocking}], metrics}. Lỗi đầu tiên là lỗi nên sửa trước.
+
+    `view`: góc người dùng được yêu cầu chụp (tracking.pose.VIEWS). Ảnh chính nhận mọi góc; góc thật nằm ở
+    metrics["view"] (None nếu không thấy mặt). `looks_like_skin(bgr)`: chỉ gọi khi không thấy khuôn mặt.
+    """
+    return _check_with_landmarks(bgr, view, looks_like_skin)[0]
+
+
 def _decode(data: bytes) -> tuple[np.ndarray | None, str | None]:
     if len(data) > MAX_BYTES:
         return None, "too_large"
@@ -254,10 +307,138 @@ def decode(data: bytes) -> np.ndarray | None:
     return _decode(data)[0]
 
 
+def inspect_with_landmarks(
+    data: bytes, view: str = FRONTAL, looks_like_skin=None
+) -> tuple[np.ndarray | None, dict, np.ndarray | None]:
+    """Giải mã, cắt viền đen/trắng thừa (nếu có) và trả (bgr, report, landmarks)."""
+    bgr, error = _decode(data)
+    if error:
+        return None, _report([_issue(error)], {}), None
+    h0, w0 = bgr.shape[:2]
+    trimmed = False
+    if min(h0, w0) >= THRESHOLDS["min_side_block"] and w0 * h0 <= MAX_PIXELS:
+        bgr, trimmed = preprocess.trim_borders(bgr)
+    report, pts = _check_with_landmarks(bgr, view, looks_like_skin)
+    if trimmed:
+        report["border_trimmed"] = True
+    return bgr, report, pts
+
+
 def inspect_upload(data: bytes, view: str = FRONTAL, looks_like_skin=None) -> tuple[np.ndarray | None, dict]:
     """Giải mã một lần và trả cả lý do từ chối tệp cho giao diện."""
-    bgr, error = _decode(data)
-    return bgr, _report([_issue(error)], {}) if error else check(bgr, view, looks_like_skin)
+    bgr, report, _ = inspect_with_landmarks(data, view, looks_like_skin)
+    return bgr, report
+
+
+def auto_assign_batch(items: list[tuple[str, bytes]], looks_like_skin=None) -> dict:
+    """Nhận 1–3 ảnh (filename, bytes): cắt viền, tự phân loại góc, phát hiện trùng góc và đối chiếu cùng mặt."""
+    candidates: dict[str, list[dict]] = {FRONTAL: [], LEFT: [], RIGHT: []}
+    unassigned: list[dict] = []
+
+    for index, (filename, raw) in enumerate(items):
+        bgr, error = _decode(raw)
+        if error:
+            rep = _report([_issue(error)], {})
+            unassigned.append(
+                {
+                    "index": index,
+                    "filename": filename,
+                    "detected_view": None,
+                    "report": rep,
+                    "code": error,
+                    "reason": rep["issues"][0]["message"],
+                }
+            )
+            continue
+
+        h0, w0 = bgr.shape[:2]
+        if min(h0, w0) < THRESHOLDS["min_side_block"] or w0 * h0 > MAX_PIXELS:
+            rep, _ = _check_with_landmarks(bgr, FRONTAL, looks_like_skin)
+            unassigned.append(
+                {
+                    "index": index,
+                    "filename": filename,
+                    "detected_view": None,
+                    "report": rep,
+                    "code": rep["issues"][0]["code"],
+                    "reason": rep["issues"][0]["message"],
+                }
+            )
+            continue
+
+        bgr, trimmed = preprocess.trim_borders(bgr)
+        h0, w0 = bgr.shape[:2]
+        img = _resize(bgr)
+        pts, box, detector = _detect_face(img, FRONTAL)
+        if pts is not None:
+            t = yaw_ratio(pts)
+            detected_view = view_of(pts)
+            target_view = FRONTAL if abs(t) < THRESHOLDS["side_min"] else (RIGHT if t > 0 else LEFT)
+        else:
+            detected_view = None
+            target_view = FRONTAL
+
+        rep = _evaluate(h0, w0, img, pts, box, detector, target_view, looks_like_skin)
+        if trimmed:
+            rep["border_trimmed"] = True
+        pts_orig = _scale_landmarks(pts, img.shape[:2], (h0, w0))
+
+        entry = {
+            "index": index,
+            "filename": filename,
+            "detected_view": detected_view,
+            "report": rep,
+        }
+        if not rep["ok"]:
+            unassigned.append(
+                {
+                    **entry,
+                    "code": rep["issues"][0]["code"],
+                    "reason": rep["issues"][0]["message"],
+                }
+            )
+            continue
+        candidates[target_view].append({**entry, "bgr": bgr, "pts": pts_orig})
+
+    views_out: dict[str, dict] = {}
+    assigned_photos: dict[str, tuple[np.ndarray, np.ndarray | None]] = {}
+    for view_name in (FRONTAL, LEFT, RIGHT):
+        group = candidates[view_name]
+        if not group:
+            continue
+        group.sort(key=lambda item: (-item["report"]["readiness_score"], item["index"]))
+        winner = group[0]
+        views_out[view_name] = {
+            "index": winner["index"],
+            "filename": winner["filename"],
+            "detected_view": winner["detected_view"],
+            "report": winner["report"],
+        }
+        assigned_photos[view_name] = (winner["bgr"], winner["pts"])
+        for extra in group[1:]:
+            unassigned.append(
+                {
+                    "index": extra["index"],
+                    "filename": extra["filename"],
+                    "detected_view": extra["detected_view"],
+                    "report": extra["report"],
+                    "code": "duplicate_view",
+                    "reason": (
+                        f"Trùng góc chụp ({VIEW_LABELS[view_name]}). "
+                        "Hệ thống đã giữ ảnh có điểm chuẩn bị tốt hơn."
+                    ),
+                }
+            )
+
+    unassigned.sort(key=lambda item: item["index"])
+    ident = identity.verify_batch(assigned_photos)
+    ok = bool(views_out) and not unassigned and not ident["blocking"]
+    return {
+        "ok": ok,
+        "views": views_out,
+        "unassigned": unassigned,
+        "identity": ident,
+    }
 
 
 def main(argv=sys.argv[1:]):

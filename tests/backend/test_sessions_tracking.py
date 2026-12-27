@@ -18,8 +18,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend import app as web
-from backend import config, quality
+from backend import config, identity, quality
 from backend.services import MOCK_M3, mock_vision
+from tests.tracking.test_pose import turned
 from tracking.sim import template_landmarks
 
 SCANS = "/api/scans"
@@ -526,3 +527,265 @@ def test_zero_findings_report_and_undo(client, photo, monkeypatch):
 def test_tiny_demo_boxes_have_positive_area():
     for x1, y1, x2, y2 in (lesion["box"] for lesion in mock_vision(1, 1)["lesions"]):
         assert (x1, y1, x2, y2) == (0, 0, 1, 1)
+
+
+def _tagged_photo(tag: int, size=(700, 600), seed: int = 1):
+    tile = np.random.default_rng(seed).integers(70, 210, (20, 20, 3), dtype=np.uint8)
+    reps_y = (size[0] + 19) // 20
+    reps_x = (size[1] + 19) // 20
+    img = np.tile(tile, (reps_y, reps_x, 1))[: size[0], : size[1]].copy()
+    img[:40, :40] = tag
+    return ("a.png", cv2.imencode(".png", img)[1].tobytes(), "image/png")
+
+
+def _fake_3angle_landmarks(image):
+    tag = int(image[:40, :40].mean())
+    if tag > 200:
+        return template_landmarks()
+    return turned(-35 if tag > 100 else 35) * 0.13 + [300, 350]
+
+
+def test_quality_batch_endpoint_and_limits(client, monkeypatch):
+    client.post("/api/session")
+    monkeypatch.setattr(quality, "detect_landmarks", _fake_3angle_landmarks)
+    monkeypatch.setattr(identity, "_load_sface", lambda: None)
+
+    res = client.post(
+        "/api/quality/batch",
+        files=[
+            ("images", _tagged_photo(150)),
+            ("images", _tagged_photo(250)),
+            ("images", _tagged_photo(20)),
+        ],
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["ok"]
+    assert set(body["views"]) == {"chinh_dien", "trai", "phai"}
+    assert body["views"]["trai"]["index"] == 0
+    assert body["views"]["chinh_dien"]["index"] == 1
+    assert body["views"]["phai"]["index"] == 2
+    assert body["identity"]["status"] == "match"
+
+    # Vượt quá 3 ảnh -> 422.
+    too_many = client.post(
+        "/api/quality/batch",
+        files=[("images", _tagged_photo(250)) for _ in range(4)],
+    )
+    assert too_many.status_code == 422
+
+
+def test_scans_identity_mismatch_and_uncertain_confirm(client, tmp_path, monkeypatch):
+    client.post("/api/session")
+    monkeypatch.setattr(quality, "detect_landmarks", _fake_3angle_landmarks)
+    files = {"image": _tagged_photo(250), "image_left": _tagged_photo(150)}
+
+    # Mismatch -> chặn cứng 422, không lưu tệp nào.
+    monkeypatch.setattr(
+        identity,
+        "verify_batch",
+        lambda photos: {
+            "status": "mismatch",
+            "method": "sface",
+            "blocking": True,
+            "needs_confirm": False,
+            "pairs": [{"view": "trai", "score": 0.11, "status": "mismatch"}],
+            "message": "Khác người.",
+        },
+    )
+    r_mis = client.post(SCANS, files=files, data={"consent": "true", "same_person_confirmed": "true"})
+    assert r_mis.status_code == 422
+    assert r_mis.json()["detail"]["code"] == "identity_mismatch"
+    assert not list((tmp_path / "images").iterdir())
+
+    # Uncertain -> chặn 422 khi chưa xác nhận; cho lưu 201 khi same_person_confirmed=true.
+    monkeypatch.setattr(
+        identity,
+        "verify_batch",
+        lambda photos: {
+            "status": "uncertain",
+            "method": "mediapipe_fallback",
+            "blocking": False,
+            "needs_confirm": True,
+            "pairs": [{"view": "trai", "score": 0.58, "status": "uncertain"}],
+            "message": "Cần xác nhận cùng người.",
+        },
+    )
+    r_unc = client.post(SCANS, files=files, data={"consent": "true"})
+    assert r_unc.status_code == 422
+    assert r_unc.json()["detail"]["code"] == "identity_uncertain"
+    assert not list((tmp_path / "images").iterdir())
+
+    r_ok = client.post(SCANS, files=files, data={"consent": "true", "same_person_confirmed": "true"})
+    assert r_ok.status_code == 201, r_ok.text
+    saved = r_ok.json()
+    assert saved["quality"]["identity"]["status"] == "uncertain"
+    assert saved["quality"]["identity"]["confirmed"] is True
+    assert "preprocessing" in saved["quality"]
+
+
+def test_not_comparable_checks_side_views_and_hides_metrics(client, monkeypatch):
+    client.post("/api/session")
+    monkeypatch.setattr(quality, "detect_landmarks", _fake_3angle_landmarks)
+    monkeypatch.setattr(identity, "_load_sface", lambda: None)
+
+    # Lần 1: 3 góc đạt chuẩn. Lần 2: ảnh má trái nhỏ (320x320 -> too_small không chặn).
+    s1 = client.post(
+        SCANS,
+        files={"image": _tagged_photo(250), "image_left": _tagged_photo(150)},
+        data={"consent": "true"},
+    )
+    assert s1.status_code == 201, s1.text
+    s2 = client.post(
+        SCANS,
+        files={"image": _tagged_photo(250), "image_left": _tagged_photo(150, size=(320, 320))},
+        data={"consent": "true"},
+    )
+    assert s2.status_code == 201, s2.text
+    assert any(i["code"] == "too_small" for i in s2.json()["quality"]["views"]["trai"]["issues"])
+
+    spy_views = Mock(side_effect=AssertionError("Không được gọi compare_views khi not_comparable"))
+    monkeypatch.setattr(web, "compare_views", spy_views)
+    out = client.post("/api/compare", json={"base_id": s1.json()["id"], "new_id": s2.json()["id"]}).json()
+    spy_views.assert_not_called()
+    assert out["status"] is None
+    assert out["delta_total"] is None
+    assert out["area_change"] is None
+    assert out["redness_change"] is None
+    assert out["base_count"] is None and out["new_count"] is None
+    assert out["new"] is None and out["healed"] is None and out["persisted"] is None
+    assert out["by_region"] == {} and out["reasons"] == []
+    assert "mờ, quá nhỏ" in out["warnings"][0]
+
+
+def test_compare_against_previous_visit_does_not_overwrite_baseline_cache(client, photo, monkeypatch):
+    client.post("/api/session")
+    first, second, third = [create(client, photo) for _ in range(3)]
+    compare = Mock(return_value={"status": "on_dinh", "warnings": []})
+    monkeypatch.setattr(web, "compare", compare)
+
+    # Tính và lưu cache mốc đầu (first -> third).
+    assert client.post("/api/compare", json={"base_id": first, "new_id": third}).status_code == 200
+    assert compare.call_count == 1
+
+    # So với lần liền trước (second -> third): tính động nhưng KHÔNG ghi đè cache của mốc đầu.
+    assert client.post("/api/compare", json={"base_id": second, "new_id": third}).status_code == 200
+    assert compare.call_count == 2
+
+    # Gọi lại mốc đầu (first -> third): vẫn trúng cache (call_count giữ nguyên = 2)!
+    assert client.post("/api/compare", json={"base_id": first, "new_id": third}).status_code == 200
+    assert compare.call_count == 2
+
+
+def test_three_angle_zero_merged_lesions_clears_stray_boxes(client, monkeypatch):
+    client.post("/api/session")
+    monkeypatch.setattr(quality, "detect_landmarks", _fake_3angle_landmarks)
+    monkeypatch.setattr(identity, "_load_sface", lambda: None)
+
+    # Ảnh chính chỉ có 1 nốt ở ma_trai; ảnh má trái có 0 nốt -> tổng gộp = 0 tổn thương.
+    front_only_left = mock_vision(600, 700) | MOCK_M3
+    front_only_left.update(
+        lesions=[{"box": [400, 380, 412, 392], "type": "papule", "region": "ma_trai", "score": 0.9}],
+        counts_by_type={"comedone": 0, "papule": 1, "pustule": 0, "nodule": 0},
+        counts_by_region={"tran": 0, "ma_trai": 1, "ma_phai": 0, "mui": 0, "cam": 0},
+    )
+    empty_side = mock_vision(600, 700) | {"acne_type_probs": {}, "acne_type_set": []}
+    empty_side.update(
+        lesions=[],
+        counts_by_type={"comedone": 0, "papule": 0, "pustule": 0, "nodule": 0},
+        counts_by_region={"tran": 0, "ma_trai": 0, "ma_phai": 0, "mui": 0, "cam": 0},
+    )
+    calls = []
+
+    def fake_predict(bgr, need_m3=True):
+        calls.append(need_m3)
+        return front_only_left if len(calls) == 1 else empty_side
+
+    monkeypatch.setattr(web, "predict", fake_predict)
+    res = client.post(
+        SCANS,
+        files={"image": _tagged_photo(250), "image_left": _tagged_photo(150)},
+        data={"consent": "true"},
+    )
+    assert res.status_code == 201, res.text
+    vis = res.json()["vision"]
+    assert sum(vis["counts_by_type"].values()) == 0
+    assert vis["lesions"] == []
+    assert vis["views"]["trai"]["lesions"] == []
+    assert vis["severity"] is None
+    # P1-5: ảnh chính có nốt -> không gọi M3 thừa trên ảnh má trái.
+    assert calls == [True, False]
+
+
+def test_real_mode_checks_fusion_stale_warmup_skin_and_treatment_message(
+    services, monkeypatch, tmp_path, photo
+):
+    monkeypatch.setattr(config, "MODE", "real")
+    marker = tmp_path / "synthetic.task"
+    marker.touch()
+    monkeypatch.setenv("FACE_LANDMARKER_MODEL", str(marker))
+    service = services[0].return_value
+    m3_service = services[1].return_value
+    m3_service.sess.get_outputs.return_value = [
+        SimpleNamespace(name="probs"),
+        SimpleNamespace(name="skin"),
+    ]
+
+    v_ok = web.Vision()
+    assert v_ok.ready and v_ok.status()["m3_has_skin"] is True
+
+    # P1-4: thiếu fusion -> chặn real mode.
+    service.fusion = None
+    assert not web.Vision().ready
+    service.fusion = Mock()
+
+    # P1-4: trọng số lệch SHA-256 -> chặn real mode.
+    bad_file = tmp_path / "m2_grade_convnext_t.onnx"
+    bad_file.write_bytes(b"stale-weight")
+    service.models_dir = tmp_path
+    service.cfg = {"weights_sha256": {"m2_grade_convnext_t.onnx": "ffffffff"}}
+    assert not web.Vision().ready
+    service.cfg = {"weights_sha256": {}}
+
+    # P1-6: gọi đúng warm_up() của class thực tế thay vì predict(blank).
+    class FakeRealM12:
+        def __init__(self):
+            self.warmed = 0
+
+        def warm_up(self):
+            self.warmed += 1
+
+        def predict(self, _):
+            raise AssertionError("Không nên gọi predict() khi đã có warm_up()")
+
+    v_warm = web.Vision()
+    v_warm.m12 = FakeRealM12()
+    v_warm.warm_up()
+    assert v_warm.m12.warmed == 1
+
+    # P1-7: lỗi skin_score trong M3 tự fallback an toàn sang bộ lọc màu.
+    m3_service.skin_score.side_effect = RuntimeError("onnx failed")
+    img = np.full((64, 64, 3), 20, dtype=np.uint8)
+    assert isinstance(v_warm.looks_like_skin(img), bool)
+
+    # P2-3: treatment_date báo lỗi rõ khi on_treatment=False kèm ngày; delete_me chịu được OSError.
+    monkeypatch.setattr(config, "MOCK", True)
+    with TestClient(web.app) as c:
+        c.post("/api/session")
+        sid = create(c, photo)
+        bad_t = c.put(
+            f"{SCANS}/{sid}/treatment",
+            json={"on_treatment": False, "treatment_start_date": "2026-01-01"},
+        )
+        assert bad_t.status_code == 422
+        assert "đang điều trị" in bad_t.json()["detail"]
+
+        orig_unlink = Path.unlink
+
+        def fail_unlink(path, *args, **kwargs):
+            if path.suffix == ".jpg":
+                raise PermissionError("locked on windows")
+            return orig_unlink(path, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "unlink", fail_unlink)
+        assert c.delete("/api/users/me").status_code == 200

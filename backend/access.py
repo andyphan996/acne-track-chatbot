@@ -1,6 +1,7 @@
 """Phiên trình duyệt và giới hạn tài nguyên của ứng dụng một worker."""
 
 import hashlib
+import logging
 import secrets
 import time
 from collections import OrderedDict
@@ -136,7 +137,10 @@ def redeem_recovery(body: Recovery, request: Request, response: Response, uid: s
 def delete_me(response: Response, request: Request, uid: str = Depends(user)):
     for path in request.app.state.db.delete_user(uid):
         for name in image_paths(path):
-            (config.DATA_DIR / name).unlink(missing_ok=True)
+            try:
+                (config.DATA_DIR / name).unlink(missing_ok=True)
+            except OSError:
+                logging.warning("Chưa xóa được một tệp ảnh khi xóa tài khoản.")
     response.delete_cookie(
         COOKIE,
         secure=config.COOKIE_SECURE or request.url.scheme == "https",
@@ -171,7 +175,13 @@ class Limits:
             return await self.app(scope, receive, send)
         request = Request(scope)
         path = request.url.path.rstrip("/")
-        image = path in {"/vision/predict", "/tracking/compare", "/api/scans", "/api/quality"}
+        image = path in {
+            "/vision/predict",
+            "/tracking/compare",
+            "/api/scans",
+            "/api/quality",
+            "/api/quality/batch",
+        }
         group, limit = {
             "/api/session": ("session", 30),
             "/api/recover": ("restore", 10),
@@ -192,6 +202,7 @@ class Limits:
             {
                 "/tracking/compare": 2 * TRACKING_MAX_BYTES,
                 "/api/scans": 3 * config.MAX_IMAGE_BYTES,  # chính diện, má trái, má phải
+                "/api/quality/batch": 3 * config.MAX_IMAGE_BYTES,  # tải hàng loạt 1-3 ảnh
             }.get(path, config.MAX_IMAGE_BYTES)
             + 1024**2
             if image

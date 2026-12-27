@@ -27,6 +27,7 @@ COPY vision/__init__.py vision/common.py vision/config.yaml vision/conformal.py 
 COPY vision/m3/__init__.py vision/m3/backbone.py vision/m3/conformal.py vision/m3/service.py ./vision/m3/
 COPY vision/m3/weights/m3_meta.json ./vision/m3/weights/
 COPY --from=web /web/dist ./frontend/dist
+ENV FORWARDED_ALLOW_IPS=127.0.0.1
 USER app
 RUN test -r /opt/e5/model.onnx && test -r /opt/e5/tokenizer.json && test -w /data
-CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "exec uvicorn backend.app:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips \"${FORWARDED_ALLOW_IPS:-127.0.0.1}\""]

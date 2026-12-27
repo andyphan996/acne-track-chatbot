@@ -155,3 +155,63 @@ def test_real_modules(tmp_path, monkeypatch):
         assert "mock" not in r and r["severity"] in {"nhe", "trung_binh", "nang", "rat_nang"}
         if sum(r["counts_by_type"].values()):
             assert abs(sum(r["acne_type_probs"].values()) - 1) < 1e-3
+
+
+def test_face_landmarker_asset_and_wasm_csp(client, tmp_path, monkeypatch):
+    # CSP hỗ trợ WASM an toàn mà không mở 'unsafe-eval'.
+    health = client.get("/api/health")
+    csp = health.headers["content-security-policy"]
+    assert "script-src 'self' 'wasm-unsafe-eval'" in csp
+    assert "worker-src 'self' blob:" in csp
+
+    # Thiếu tệp điểm mốc -> 404.
+    missing = tmp_path / "missing.task"
+    monkeypatch.setenv("FACE_LANDMARKER_MODEL", str(missing))
+    assert client.get("/api/assets/face_landmarker.task").status_code == 404
+
+    # Có tệp điểm mốc -> 200 kèm Cache-Control 1 ngày.
+    present = tmp_path / "face_landmarker.task"
+    present.write_bytes(b"task-model-bytes")
+    monkeypatch.setenv("FACE_LANDMARKER_MODEL", str(present))
+    res = client.get("/api/assets/face_landmarker.task")
+    assert res.status_code == 200
+    assert res.content == b"task-model-bytes"
+    assert res.headers["cache-control"] == "public, max-age=86400"
+
+
+@needs_face_model
+def test_doctor_ready_report_and_demo_3angle_consistency(client):
+    c = client
+    s1 = upload(c, face()).json()
+    s2 = upload(c, cv2.flip(face(), 1), on_treatment="true", treatment_start_date=s1["created"][:10]).json()
+    # Hoàn thành hội thoại để có nhận định gần nhất trong báo cáo.
+    r1 = c.post(f"/api/scans/{s1['id']}/chat", json={"revision": 0, "choices": []}).json()
+    assert r1["revision"] == 1
+    rep = c.get("/api/report?demo=true")
+    assert rep.status_code == 200
+    html_text = rep.text
+    assert '<link rel="icon" href="/mark.svg">' in html_text
+    assert "Bản demo" in html_text
+    assert 'class="demo-banner"' in html_text
+    assert 'class="summary-grid"' in html_text
+    assert "<svg " in html_text
+    assert "Vết thâm" in html_text and "Vùng tập trung nhất" in html_text
+    assert "tham khảo" in html_text
+    assert html_text.count("<tr>") == 3  # 1 dòng tiêu đề + 2 lần chụp, không thêm table phụ
+
+    # Khi demo=false không có banner Bản demo.
+    real_rep = c.get("/api/report?demo=false")
+    assert real_rep.status_code == 200
+    assert "Bản demo" not in real_rep.text
+    assert '<link rel="icon" href="/mark.svg">' in real_rep.text
+    assert real_rep.text.count("<tr>") == 1
+
+    # Kiểm tra tọa độ mock_vision khớp vùng trong tracking.regions.
+    from backend.services import mock_vision
+    from tracking.regions import region_without_landmarks
+
+    mv = mock_vision(600, 700, seed=0)
+    for lesion in mv["lesions"]:
+        x0, y0, x1, y1 = lesion["box"]
+        assert region_without_landmarks(((x0 + x1) / 2, (y0 + y1) / 2), (600, 700)) == lesion["region"]
+    assert s2["quality"]["preprocessing"]["readiness_score"] > 0

@@ -1,6 +1,10 @@
 # Cả sản phẩm (PH8). Chạy từ thư mục gốc repo:
-#   docker compose up -d --build          -> http://localhost:8000
-#   BIND=0.0.0.0 docker compose up -d     -> điện thoại cùng wifi mở http://<IP máy>:8000
+#   docker compose up -d --build          -> http://127.0.0.1:8000
+# Camera trên điện thoại Android/iOS BẮT BUỘC chạy qua HTTPS (không mở HTTP BIND=0.0.0.0 công khai):
+#   - Giữ BIND=127.0.0.1, đặt ACNE_COOKIE_SECURE=1, ACNE_ENABLE_EVALUATION=0, ACNE_LEGACY_MIGRATION=0
+#   - Mở đường hầm HTTPS: cloudflared tunnel --url http://127.0.0.1:8000
+#     hoặc reverse proxy Caddy: caddy reverse-proxy --from demo.example.com --to 127.0.0.1:8000
+#   - Đặt FORWARDED_ALLOW_IPS=<IP proxy> (mặc định 127.0.0.1) để giới hạn quota và HSTS theo đúng IP gốc.
 # Cần trong models/: trọng số của Thọ (tho-models.zip), m3_ket_hop/ (M3 kết hợp) hoặc m3.onnx (chép từ vision/m3/weights/m3.onnx),
 # và model đọc chữ READER_MODEL. Chỉ chế độ auto cho phép thay bằng dự đoán minh họa.
 services:
@@ -8,6 +12,13 @@ services:
     image: ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170
     command: ["-m", "/model.gguf", "-c", "2048", "-np", "2", "-t", "${THREADS:-4}", "--host", "0.0.0.0", "--port", "8080"]
     volumes: ["./${READER_MODEL:-models/qwen3-4b-v2/acne-reader-qwen3-4b-q4km.gguf}:/model.gguf:ro,z"]
+    mem_limit: ${READER_MEM_LIMIT:-4608m}
+    cpus: ${READER_CPUS:-4}
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     restart: unless-stopped
   app:
     build: {context: ., dockerfile: backend/Dockerfile}
@@ -17,6 +28,7 @@ services:
       ACNE_COOKIE_SECURE: "${ACNE_COOKIE_SECURE:-0}"
       ACNE_LEGACY_MIGRATION: "${ACNE_LEGACY_MIGRATION:-1}"
       ACNE_ENABLE_EVALUATION: "${ACNE_ENABLE_EVALUATION:-0}"
+      FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1}"
       READER_URL: http://reader:8080
       MODELS_DIR: /models
       FACE_LANDMARKER_MODEL: /models/face_landmarker.task
@@ -26,5 +38,18 @@ services:
       - ./backend/data:/data:z   # SQLite + ảnh người dùng: chỉ trên máy này
     user: "${UID:-1000}:${GID:-1000}"
     ports: ["${BIND:-127.0.0.1}:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    mem_limit: ${APP_MEM_LIMIT:-3584m}
+    cpus: ${APP_CPUS:-4}
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on: [reader]
     restart: unless-stopped

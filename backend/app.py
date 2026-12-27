@@ -8,10 +8,12 @@ import asyncio
 import html
 import logging
 import mimetypes
+import os
 import secrets
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from pathlib import Path
 from threading import Lock, Thread
 from typing import Literal
 
@@ -36,7 +38,7 @@ from tracking.api import router as tracking_router
 from tracking.compare import compare, compare_views
 from tracking.pose import FRONTAL, LEFT, RIGHT
 
-from . import access, chat, config, quality, views
+from . import access, chat, config, identity, preprocess, quality, views
 from .access import user
 from .db import DB, now
 from .services import DISCLAIMER, Vision
@@ -48,6 +50,13 @@ INFERENCE = Lock()
 View = Literal["chinh_dien", "trai", "phai"]
 FRONTEND = config.ROOT / "frontend" / "dist"
 SEVERITY_NAMES = {"nhe": "Nhẹ", "trung_binh": "Trung bình", "nang": "Nặng", "rat_nang": "Rất nặng"}
+REGION_NAMES = {
+    "tran": "Trán",
+    "ma_trai": "Má trái",
+    "ma_phai": "Má phải",
+    "mui": "Mũi",
+    "cam": "Cằm",
+}
 STATUS_NAMES = {
     "cai_thien": "Cải thiện",
     "on_dinh": "Ổn định",
@@ -118,9 +127,10 @@ async def privacy(request, call_next):
     if request.url.path not in {"/docs", "/docs/oauth2-redirect", "/redoc"}:
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
+            "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
             "img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
         )
-    if request.url.path.startswith("/assets/"):
+    if request.url.path.startswith(("/assets/", "/api/assets/")):
         response.headers["Cache-Control"] = "public, max-age=86400"
     else:
         response.headers["Cache-Control"] = "no-store"
@@ -150,15 +160,38 @@ def fit_size(bgr: np.ndarray) -> np.ndarray:
 
 
 # ---------- ảnh ----------
+@app.get("/api/assets/face_landmarker.task")
+def face_landmarker_asset():
+    """Phục vụ mô hình điểm mốc MediaPipe nội bộ cho camera eKYC WASM."""
+    env_path = os.getenv("FACE_LANDMARKER_MODEL", "").strip()
+    path = Path(env_path) if env_path else config.MODELS_DIR / "face_landmarker.task"
+    if not path.is_file():
+        raise HTTPException(404, "Không tìm thấy tệp mô hình điểm mốc khuôn mặt.")
+    return FileResponse(
+        path,
+        media_type="application/octet-stream",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 @app.post("/api/quality", dependencies=[Depends(user)])
 def check_quality(image: UploadFile = File(...), view: View = Form(FRONTAL)):
     with INFERENCE:
         return quality.inspect_upload(read_upload(image), view, app.state.vision.looks_like_skin)[1]
 
 
-def predict(bgr):
+@app.post("/api/quality/batch", dependencies=[Depends(user)])
+def check_quality_batch(images: list[UploadFile] = File(...)):
+    if not images or len(images) > 3:
+        raise HTTPException(422, "Vui lòng chọn từ 1 đến 3 ảnh để kiểm tra.")
+    items = [(f.filename or f"image_{i + 1}.jpg", read_upload(f)) for i, f in enumerate(images)]
+    with INFERENCE:
+        return quality.auto_assign_batch(items, app.state.vision.looks_like_skin)
+
+
+def predict(bgr, need_m3: bool = True):
     try:
-        return app.state.vision.predict(np.ascontiguousarray(bgr[:, :, ::-1]))
+        return app.state.vision.predict(np.ascontiguousarray(bgr[:, :, ::-1]), need_m3=need_m3)
     except ValueError as exc:
         raise HTTPException(422, "Ảnh chưa phù hợp. Hãy thử ảnh khác.") from exc
     except Exception as exc:
@@ -178,14 +211,18 @@ def vision_predict(image: UploadFile = File(...)):
 
 def visible_vision(vision):
     if not sum(vision["counts_by_type"].values()):
-        return dict(
+        out = dict(
             vision,
+            lesions=[],
             severity=None,
             severity_set=[],
             severity_probs={},
             acne_type_probs={},
             acne_type_set=[],
         )
+        if "views" in out:
+            out["views"] = {v: dict(data, lesions=[]) for v, data in out["views"].items()}
+        return out
     return vision
 
 
@@ -217,7 +254,9 @@ def public(scan: dict, detail=True) -> dict:
 
 
 def treatment_date(enabled: bool, start: date | None, captured: date):
-    if start and (not enabled or start > captured):
+    if start is not None and not enabled:
+        raise HTTPException(422, "Chỉ nhập ngày bắt đầu khi bạn đang điều trị.")
+    if start is not None and start > captured:
         raise HTTPException(422, "Ngày bắt đầu điều trị phải trùng hoặc trước ngày chụp.")
     return start.isoformat() if start else None
 
@@ -230,28 +269,64 @@ def new_scan(
     on_treatment: bool = Form(False),
     consent: bool = Form(False),
     treatment_start_date: date | None = Form(None),
+    same_person_confirmed: bool = Form(False),
     uid: str = Depends(user),
 ):
     if not consent:
         raise HTTPException(422, "Cần đồng ý lưu ảnh và hội thoại.")
     start = treatment_date(on_treatment, treatment_start_date, date.today())
     uploads = {FRONTAL: image, LEFT: image_left, RIGHT: image_right}
-    photos, reports = {}, {}
+    raw_photos, reports = {}, {}
+    photos, prep_by_view = {}, {}
+    ident = None
     with INFERENCE:
-        # Kiểm tra đủ mọi ảnh trước, rồi mới chạy mô hình.
+        # Kiểm tra đủ mọi ảnh trước, rồi đối chiếu cùng khuôn mặt và tiền xử lý trước khi chạy mô hình.
         for view, upload in uploads.items():
             if upload is None:
                 continue
-            bgr, q = quality.inspect_upload(read_upload(upload), view, app.state.vision.looks_like_skin)
+            bgr, q, pts = quality.inspect_with_landmarks(
+                read_upload(upload), view, app.state.vision.looks_like_skin
+            )
             if app.state.vision.mode == "real" and q.get("detector") in ("haar", "none"):
                 raise HTTPException(503, "Chưa thể xác định điểm mốc mặt ở chế độ thật.")
             if not q["ok"]:
                 raise HTTPException(422, q | {"view": view})
-            photos[view], reports[view] = fit_size(bgr), q
-        vision = visible_vision(views.merge({v: predict(p) for v, p in photos.items()}))
+            raw_photos[view], reports[view] = (bgr, pts), q
+        if len(raw_photos) >= 2:
+            ident = identity.verify_batch(raw_photos)
+            if ident["status"] == "mismatch":
+                raise HTTPException(
+                    422,
+                    {"code": "identity_mismatch", "message": ident["message"], "identity": ident},
+                )
+            if ident["status"] == "uncertain" and not same_person_confirmed:
+                raise HTTPException(
+                    422,
+                    {"code": "identity_uncertain", "message": ident["message"], "identity": ident},
+                )
+            if ident["status"] == "uncertain" and same_person_confirmed:
+                ident = ident | {"confirmed": True}
+        for view, (bgr, _) in raw_photos.items():
+            prepped, prep_meta = preprocess.prepare_for_model(bgr, reports[view])
+            photos[view] = fit_size(prepped)
+            prep_by_view[view] = prep_meta
+        front_res = predict(photos[FRONTAL])
+        results = {FRONTAL: front_res}
+        need_side_m3 = not sum(front_res["counts_by_type"].values())
+        for view, photo in photos.items():
+            if view != FRONTAL:
+                results[view] = predict(photo) if need_side_m3 else predict(photo, need_m3=False)
+        vision = visible_vision(views.merge(results))
     small, q = photos[FRONTAL], reports.pop(FRONTAL)
     if reports:
         q = q | {"views": reports}
+    front_prep = dict(prep_by_view[FRONTAL])
+    side_prep = {v: m for v, m in prep_by_view.items() if v != FRONTAL}
+    if side_prep:
+        front_prep["views"] = side_prep
+    q = q | {"preprocessing": front_prep}
+    if ident is not None:
+        q = q | {"identity": ident}
     sid = secrets.token_hex(16)
     rel = f"images/{sid}.jpg"
     files = {}
@@ -404,9 +479,16 @@ class Pair(BaseModel):
     on_treatment: bool | None = None
 
 
-def not_comparable(base, scan) -> str | None:
+def not_comparable(base, scan, common=None) -> str | None:
     """Lý do không so số nốt giữa hai lần: số chênh sẽ do cách chụp, không phải do da thay đổi."""
+    checked_views = [FRONTAL] if common is None else list(common)
     codes = {i["code"] for s in (base, scan) for i in s["quality"].get("issues", [])}
+    for v in checked_views:
+        if v == FRONTAL:
+            continue
+        for s in (base, scan):
+            for i in s["quality"].get("views", {}).get(v, {}).get("issues", []):
+                codes.add(i["code"])
     if codes & {"blurry", "too_small", "too_far"}:  # ảnh mờ hoặc nhỏ: M1 đếm thiếu khoảng một nửa
         return "Có ảnh bị mờ, quá nhỏ hoặc chụp xa nên đếm thiếu nốt mụn, không so sánh được giữa hai lần."
     if "view" not in base["quality"].get("metrics", {}) and "view" not in scan["quality"].get("metrics", {}):
@@ -419,37 +501,58 @@ def not_comparable(base, scan) -> str | None:
     return None
 
 
-def comparison(base, scan, treatment=None):
+def comparison(base, scan, treatment=None, *, is_baseline: bool = True):
     enabled = scan["on_treatment"] if treatment is None else treatment
     start = scan["treatment_start_date"] if enabled else None
-    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 4}
+    key = {"baseline": base["id"], "treatment": enabled, "start": start, "version": 5}
     cached = scan["comparison"] or {}
     if all(cached.get(k) == v for k, v in key.items()) and "result" in cached:
         return cached["result"]
     old, new = views.split(base["vision"]), views.split(scan["vision"])
     common = [v for v in old if v in new]
-    options = {
-        "days_between": days(base["created"], scan["created"]),
-        "on_treatment": enabled,
-        "treatment_days": days(start, scan["created"]) if start else None,
-    }
-    pairs = {
-        v: (load_bgr(base, v), load_bgr(scan, v), old[v]["lesions"], new[v]["lesions"]) for v in common
-    }
-    if common == [FRONTAL]:
-        result = compare(*pairs[FRONTAL], **options)
+    if (reason := not_comparable(base, scan, common)) is not None:
+        warnings = [reason]
+        if set(old) != set(new):
+            warnings.append(
+                "Hai lần chụp không cùng số góc. Chỉ so các góc có ở cả hai lần, "
+                "tổng số tổn thương của hai lần có thể chênh vì số ảnh khác nhau."
+            )
+        result = {
+            "status": None,
+            "inconclusive": False,
+            "delta_total": None,
+            "new": None,
+            "healed": None,
+            "redness_change": None,
+            "by_region": {},
+            "persisted": None,
+            "base_count": None,
+            "new_count": None,
+            "area_change": None,
+            "aligned": False,
+            "reasons": [],
+            "warnings": warnings,
+        }
     else:
-        result = compare_views(pairs, views.regions_for(common), **options)
-    if (reason := not_comparable(base, scan)) is not None:
-        result.update(status=None, inconclusive=False, reasons=[], by_region={})
-        result.update(new=None, healed=None, persisted=None)
-        result["warnings"].insert(0, reason)
-    if set(old) != set(new):
-        result["warnings"].append(
-            "Hai lần chụp không cùng số góc. Chỉ so các góc có ở cả hai lần, "
-            "tổng số tổn thương của hai lần có thể chênh vì số ảnh khác nhau."
-        )
-    if enabled == scan["on_treatment"]:
+        options = {
+            "days_between": days(base["created"], scan["created"]),
+            "on_treatment": enabled,
+            "treatment_days": days(start, scan["created"]) if start else None,
+        }
+        pairs = {
+            v: (load_bgr(base, v), load_bgr(scan, v), old[v]["lesions"], new[v]["lesions"])
+            for v in common
+        }
+        if common == [FRONTAL]:
+            result = compare(*pairs[FRONTAL], **options)
+        else:
+            result = compare_views(pairs, views.regions_for(common), **options)
+        if set(old) != set(new):
+            result["warnings"].append(
+                "Hai lần chụp không cùng số góc. Chỉ so các góc có ở cả hai lần, "
+                "tổng số tổn thương của hai lần có thể chênh vì số ảnh khác nhau."
+            )
+    if is_baseline and enabled == scan["on_treatment"]:
         db().cache_comparison(scan["id"], scan["user_id"], key | {"result": result})
     return result
 
@@ -464,7 +567,9 @@ def compare_scans(pair: Pair, uid: str = Depends(user)):
         scan["sequence"],
     ):
         raise HTTPException(422, "Chọn hai lần chụp cùng chế độ, theo thứ tự thời gian.")
-    return comparison(base, scan, pair.on_treatment)
+    same_mode = db().scans(uid, base["demo"])
+    is_baseline = bool(same_mode) and same_mode[0]["id"] == base["id"]
+    return comparison(base, scan, pair.on_treatment, is_baseline=is_baseline)
 
 
 def timeline(scans):
@@ -484,7 +589,7 @@ def timeline(scans):
         }
         if s is not base:
             try:
-                point["comparison"] = comparison(base, s, s["on_treatment"])
+                point["comparison"] = comparison(base, s, s["on_treatment"], is_baseline=True)
             except Exception:
                 logging.exception("Không so sánh được ảnh")
                 point["comparison"] = {"status": None, "warnings": ["Không so sánh được ảnh."]}
@@ -498,13 +603,78 @@ def progress(demo: bool | None = None, uid: str = Depends(user)):
     return {"demo": mode, **timeline(db().scans(uid, mode))}
 
 
+def _report_trend_svg(points: list[dict]) -> str:
+    """Biểu đồ xu hướng SVG nhúng thẳng cho bản in/PDF sắc nét không cần JavaScript."""
+    if len(points) < 2:
+        return ""
+    w, h = 640, 168
+    pad_l, pad_r, pad_t, pad_b = 40, 24, 20, 34
+    plot_w = w - pad_l - pad_r
+    plot_h = h - pad_t - pad_b
+    max_val = max(2, max(p["active"] for p in points))
+    max_val = ((max_val + 1) // 2) * 2
+    coords = []
+    for idx, p in enumerate(points):
+        x = pad_l + (plot_w * idx) / (len(points) - 1)
+        y = pad_t + plot_h - (plot_h * p["active"]) / max_val
+        coords.append((round(x, 1), round(y, 1), p))
+    line_pts = " ".join(f"{x},{y}" for x, y, _ in coords)
+    area_pts = f"{coords[0][0]},{pad_t + plot_h} {line_pts} {coords[-1][0]},{pad_t + plot_h}"
+    mid_y = pad_t + plot_h / 2
+    circles = []
+    for idx, (x, y, p) in enumerate(coords):
+        short_date = datetime.fromisoformat(p["created"]).strftime("%d/%m")
+        show_date = idx in (0, len(coords) - 1) or len(coords) <= 6
+        label_date = (
+            f'<text x="{x}" y="{h - 10}" text-anchor="middle" font-size="11" fill="#48574e">'
+            f"{short_date}</text>"
+            if show_date
+            else ""
+        )
+        circles.append(
+            f'<circle cx="{x}" cy="{y}" r="4.5" fill="#165340" stroke="#ffffff" stroke-width="2"/>'
+            f'<text x="{x}" y="{max(12, y - 9)}" text-anchor="middle" font-size="11" '
+            f'font-weight="600" fill="#19392e">{p["active"]}</text>{label_date}'
+        )
+    return (
+        '<div class="chart-box"><div class="chart-title">Xu hướng tổng tổn thương qua các lần chụp</div>'
+        f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" aria-label="Biểu đồ xu hướng tổn thương">'
+        f'<line x1="{pad_l}" y1="{pad_t}" x2="{w - pad_r}" y2="{pad_t}" stroke="#d5e2da" stroke-dasharray="3 4"/>'
+        f'<line x1="{pad_l}" y1="{mid_y}" x2="{w - pad_r}" y2="{mid_y}" stroke="#d5e2da" stroke-dasharray="3 4"/>'
+        f'<line x1="{pad_l}" y1="{pad_t + plot_h}" x2="{w - pad_r}" y2="{pad_t + plot_h}" stroke="#b8cbc0"/>'
+        f'<text x="{pad_l - 6}" y="{pad_t + 4}" text-anchor="end" font-size="11" fill="#5d6d64">{max_val}</text>'
+        f'<text x="{pad_l - 6}" y="{mid_y + 4}" text-anchor="end" font-size="11" fill="#5d6d64">{max_val // 2}</text>'
+        f'<text x="{pad_l - 6}" y="{pad_t + plot_h + 4}" text-anchor="end" font-size="11" fill="#5d6d64">0</text>'
+        f'<polygon points="{area_pts}" fill="#8dc8a5" fill-opacity="0.24"/>'
+        f'<polyline points="{line_pts}" fill="none" stroke="#165340" stroke-width="2.4"/>'
+        + "".join(circles)
+        + "</svg></div>"
+    )
+
+
+def _top_region_label(counts_by_region: dict | None) -> str:
+    if not counts_by_region:
+        return "–"
+    best = max(counts_by_region.items(), key=lambda item: item[1], default=None)
+    if not best or best[1] <= 0:
+        return "–"
+    return f"{REGION_NAMES.get(best[0], best[0])} ({best[1]})"
+
+
 @app.get("/api/report", response_class=HTMLResponse)
 def report(demo: bool | None = None, uid: str = Depends(user)):
-    """Báo cáo theo dõi để in hoặc lưu PDF (nút "Xuất báo cáo")."""
+    """Phiếu tóm tắt theo dõi mang đi khám bác sĩ (1–2 trang PDF, nút 'Xuất báo cáo')."""
     mode = app.state.vision.demo if demo is None else demo
     scans = db().scans(uid, mode)
     prog = timeline(scans)
-    label = "Bản demo · Số liệu minh họa. " if mode else ""
+    scans_by_id = {s["id"]: s for s in scans}
+    exported = datetime.now().strftime("%d/%m/%Y")
+    demo_banner = (
+        '<div class="demo-banner" role="note"><b>Bản demo · Số liệu minh họa.</b> '
+        "Các số liệu dưới đây dùng để minh họa giao diện, không phải phân tích trên ảnh y khoa thật.</div>"
+        if mode
+        else ""
+    )
     rows = []
     names = {
         "comedone": "Nhân mụn",
@@ -514,6 +684,10 @@ def report(demo: bool | None = None, uid: str = Depends(user)):
         "lesion": "Tổn thương",
     }
     for p in prog["points"]:
+        scan = scans_by_id[p["id"]]
+        vis = visible_vision(scan["vision"])
+        dark_count = len(vis.get("dark_spots", []))
+        top_reg = _top_region_label(vis.get("counts_by_region"))
         c = p["comparison"] or {}
         st = STATUS_NAMES.get(
             c.get("status"), "Lần chụp đầu" if p["id"] == prog["baseline"] else "–"
@@ -523,15 +697,56 @@ def report(demo: bool | None = None, uid: str = Depends(user)):
         cautions = " ".join(c.get("warnings", []))
         if cautions:
             st += "<small>" + html.escape(cautions) + "</small>"
-        types = ", ".join(f"{names.get(k, k)}: {v}" for k, v in p["counts_by_type"].items())
-        date = datetime.fromisoformat(p["created"]).strftime("%d/%m/%Y %H:%M")
+        types_str = ", ".join(f"{names.get(k, k)}: {v}" for k, v in p["counts_by_type"].items())
+        when_str = datetime.fromisoformat(p["created"]).strftime("%d/%m/%Y %H:%M")
         rows.append(
-            f'<tr><td data-label="Ngày">{date}</td><td data-label="Số tổn thương">{p["active"]}</td>'
-            f'<td data-label="Theo loại">{html.escape(types)}</td>'
+            f'<tr><td data-label="Ngày">{when_str}</td>'
+            f'<td data-label="Số tổn thương">{p["active"]}</td>'
+            f'<td data-label="Theo loại">{html.escape(types_str)}</td>'
+            f'<td data-label="Vết thâm">{dark_count}</td>'
+            f'<td data-label="Vùng tập trung">{html.escape(top_reg)}</td>'
             f'<td data-label="Mức độ">{SEVERITY_NAMES.get(p["severity"], "–")}</td>'
             f'<td data-label="So với lần đầu">{st}</td></tr>'
         )
-    types = ""
+
+    # Khối tóm tắt 4 ô (dùng <div>, không thêm <table> phụ).
+    n_scans = len(prog["points"])
+    if n_scans == 0:
+        change_text = "Chưa có dữ liệu"
+        latest_sev = "–"
+        treat_text = "Chưa khai báo"
+    else:
+        first_active = prog["points"][0]["active"]
+        last_active = prog["points"][-1]["active"]
+        if n_scans == 1:
+            change_text = f"{last_active} tổn thương"
+        else:
+            diff = last_active - first_active
+            pct = f" ({diff / first_active * 100:+.0f}%)" if first_active > 0 else ""
+            change_text = f"{first_active} → {last_active}{pct}"
+        latest_sev = SEVERITY_NAMES.get(prog["points"][-1]["severity"], "Chưa phát hiện")
+        last_scan = scans[-1]
+        if last_scan["on_treatment"]:
+            start_iso = last_scan.get("treatment_start_date")
+            if start_iso:
+                start_dt = date.fromisoformat(start_iso)
+                weeks = max(0, (datetime.fromisoformat(last_scan["created"]).date() - start_dt).days // 7)
+                treat_text = f"Đang điều trị (từ {start_dt.strftime('%d/%m/%Y')} · tuần {weeks})"
+            else:
+                treat_text = "Đang điều trị (chưa ghi ngày)"
+        else:
+            treat_text = "Chưa khai báo điều trị"
+
+    summary_cards = (
+        '<div class="summary-grid">'
+        f'<div class="summary-card"><span class="k">Tổng số lần chụp</span><b>{n_scans}</b></div>'
+        f'<div class="summary-card"><span class="k">Tổn thương (đầu → gần nhất)</span><b>{html.escape(change_text)}</b></div>'
+        f'<div class="summary-card"><span class="k">Mức độ ước tính gần nhất</span><b>{html.escape(latest_sev)}</b></div>'
+        f'<div class="summary-card"><span class="k">Tình trạng điều trị</span><b>{html.escape(treat_text)}</b></div>'
+        "</div>"
+    )
+    trend_svg = _report_trend_svg(prog["points"])
+
     notices = []
     for scan in scans:
         out = chat.resume(visible_vision(scan["vision"]), scan["dialogue"])["output"]
@@ -539,47 +754,63 @@ def report(demo: bool | None = None, uid: str = Depends(user)):
         if out.get("red_flag") and out.get("answer"):
             messages.insert(0, out["answer"])
         if messages:
-            when = datetime.fromisoformat(scan["created"]).strftime("%d/%m/%Y %H:%M")
+            when_str = datetime.fromisoformat(scan["created"]).strftime("%d/%m/%Y %H:%M")
             message = " ".join(dict.fromkeys(messages))
-            notices.append(f"<li><b>{when}</b> · {html.escape(message)}</li>")
+            notices.append(f"<li><b>{when_str}</b> · {html.escape(message)}</li>")
     warnings = (
-        ("<section><h2>Cảnh báo từ hội thoại</h2><ul>" + "".join(notices) + "</ul></section>")
+        ('<section class="alerts"><h2>Cảnh báo từ hội thoại</h2><ul>' + "".join(notices) + "</ul></section>")
         if notices
         else ""
     )
+    assessment = ""
     for scan in reversed(scans):
         state = chat.resume(visible_vision(scan["vision"]), scan["dialogue"])
         out = state["output"]
         if not out.get("done"):
             continue
         if not out.get("red_flag") and out.get("possibilities"):
-            types = (
-                "<p>Nhận định gần nhất từ hội thoại: "
+            when_short = datetime.fromisoformat(scan["created"]).strftime("%d/%m/%Y")
+            assessment = (
+                f'<section class="assessment"><h2>Nhận định gần nhất từ hội thoại ({when_short})</h2><p>'
                 + html.escape(
                     ", ".join(
                         f"{x['name']} {round(x['prob'] * 100)}%" for x in out["possibilities"]
                     )
                 )
-                + "</p>"
+                + "</p></section>"
             )
         break
-    return f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Báo cáo theo dõi mụn</title>
-<style>body{{font:15px/1.55 system-ui,sans-serif;max-width:980px;margin:32px auto;padding:0 18px;color:#19392e}}
-h1{{font:600 clamp(24px,5vw,34px) Georgia,serif;margin:0}}h2{{font-size:18px;margin:0}}
-section{{margin:22px 0;padding:16px;background:#fff6ed;border-left:4px solid #a14719}}
-small{{display:block;color:#48574e}}ul{{padding-left:20px;margin-bottom:0}}
-th{{background:#e5f1e9}}tr:nth-child(odd){{background:#f5f9f7}}tr{{break-inside:avoid}}
-button{{background:#165340;color:white;border:0;font:inherit;padding:12px 22px;border-radius:10px;cursor:pointer}}
-table{{border-collapse:collapse;width:100%}}td,th{{border:1px solid #ccd;padding:6px 8px;text-align:left}}
-.note{{color:#667085}}
+    return f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/mark.svg"><title>Phiếu tóm tắt theo dõi mụn</title>
+<style>@page{{size:A4;margin:14mm}}body{{font:14px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;max-width:980px;margin:28px auto;padding:0 18px;color:#19392e;background:#fff}}
+h1{{font:700 clamp(22px,4.5vw,30px)/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-0.02em;margin:0 0 4px}}h2{{font-size:16px;margin:0 0 8px}}
+.meta{{color:#52665c;margin:0 0 16px;font-size:13px}}
+.demo-banner{{margin:0 0 16px;padding:12px 14px;background:#fef3c7;border:1px solid #d97706;border-left:4px solid #b45309;border-radius:8px;color:#78350f}}
+.summary-grid{{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}}
+.summary-card{{padding:12px;border:1px solid #d4e3da;border-radius:10px;background:#f7fbf9;break-inside:avoid}}
+.summary-card .k{{display:block;font-size:12px;color:#52665c;margin-bottom:4px}}
+.summary-card b{{font-size:15px;color:#163d30;font-variant-numeric:tabular-nums}}
+.chart-box{{margin:0 0 18px;padding:12px 14px;border:1px solid #d4e3da;border-radius:10px;background:#fff;break-inside:avoid}}
+.chart-title{{font-size:13px;font-weight:600;color:#274c3e;margin-bottom:6px}}
+section{{margin:18px 0;padding:14px 16px;border-radius:8px;break-inside:avoid}}
+section.alerts{{background:#fff6ed;border-left:4px solid #a14719}}
+section.assessment{{background:#f2f8f5;border-left:4px solid #165340}}
+section p{{margin:0}}small{{display:block;color:#48574e}}ul{{padding-left:20px;margin:4px 0 0}}
+table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}
+th{{background:#e5f1e9;font-size:13px}}tr:nth-child(odd){{background:#f7fbf9}}tr{{break-inside:avoid}}
+td,th{{border:1px solid #cddad2;padding:7px 8px;text-align:left;vertical-align:top}}
+.note{{color:#52665c;font-size:13px;margin-top:18px;padding-top:12px;border-top:1px solid #dde7e1}}
+button{{background:#165340;color:#fff;border:0;font:inherit;padding:11px 20px;border-radius:10px;cursor:pointer;margin-top:8px}}
+@media screen and (max-width:720px){{.summary-grid{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}
 @media screen and (max-width:580px){{
+  .summary-grid{{grid-template-columns:1fr}}
   table,tr,td{{display:block}}tr:first-child{{display:none}}tr{{margin:1rem 0}}
   td{{overflow-wrap:anywhere;border-width:0 0 1px}}td::before{{content:attr(data-label) " · ";font-weight:600}}
 }}
-@media print{{button{{display:none}}}}</style></head><body>
-<h1>Báo cáo theo dõi mụn trên mặt</h1><p class="note">{label}Xuất ngày {now()[:10]}. {len(prog["points"])} lần chụp.</p>
-<table><tr><th>Ngày</th><th>Số tổn thương</th><th>Theo loại</th><th>Mức độ (ước tính)</th><th>So với lần đầu</th></tr>
-{"".join(rows)}</table>{warnings}{types}
+@media print{{body{{margin:0;padding:0;max-width:none}}button{{display:none}}}}</style></head><body>
+<h1>Phiếu tóm tắt theo dõi mụn trên mặt</h1><p class="meta">Ngày xuất phiếu: {exported} · {n_scans} lần chụp. Mang theo phiếu này khi trao đổi với bác sĩ da liễu.</p>
+{demo_banner}{summary_cards}{trend_svg}
+<table><tr><th>Ngày</th><th>Số tổn thương</th><th>Theo loại</th><th>Vết thâm</th><th>Vùng tập trung nhất</th><th>Mức độ (ước tính)</th><th>So với lần đầu</th></tr>
+{"".join(rows)}</table>{warnings}{assessment}
 <p class="note">{html.escape(DISCLAIMER)}</p><script defer src="/report-print.js"></script><button id="print">In / lưu PDF</button></body></html>"""
 
 

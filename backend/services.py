@@ -15,6 +15,14 @@ from . import config
 log = logging.getLogger("backend")
 SEVERITY = ["nhe", "trung_binh", "nang", "rat_nang"]
 REGIONS = ["tran", "ma_trai", "ma_phai", "mui", "cam"]
+# Tọa độ chuẩn hóa (x, y) khớp chặt 5 vùng trong tracking/regions.py (cả chính diện lẫn fallback không mốc).
+_REGION_BOXES = {
+    "tran": ((0.36, 0.64), (0.20, 0.31)),
+    "ma_trai": ((0.61, 0.68), (0.48, 0.62)),
+    "ma_phai": ((0.32, 0.39), (0.48, 0.62)),
+    "mui": ((0.48, 0.52), (0.44, 0.52)),
+    "cam": ((0.44, 0.56), (0.76, 0.82)),
+}
 DISCLAIMER = (
     "Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ. "
     "Hãy đến khám bác sĩ da liễu để được tư vấn và điều trị."
@@ -22,13 +30,15 @@ DISCLAIMER = (
 
 
 def mock_vision(width: int, height: int, seed: int = 0) -> dict:
-    """JSON mẫu đúng hợp đồng mục 3.1, tổn thương rải trong khung giữa ảnh."""
+    """JSON mẫu đúng hợp đồng mục 3.1, tổn thương đặt đúng vùng mặt khớp tracking/regions.py."""
     rng = random.Random(seed)
     lesions = []
     for _ in range(rng.randint(6, 20)):
+        region = rng.choice(REGIONS)
+        (x0_f, x1_f), (y0_f, y1_f) = _REGION_BOXES[region]
         cx, cy, r = (
-            rng.uniform(0.3, 0.7) * width,
-            rng.uniform(0.25, 0.8) * height,
+            rng.uniform(x0_f, x1_f) * width,
+            rng.uniform(y0_f, y1_f) * height,
             rng.uniform(0.008, 0.015) * width,
         )
         x0, y0 = max(0, min(width - 1, round(cx - r))), max(0, min(height - 1, round(cy - r)))
@@ -38,7 +48,7 @@ def mock_vision(width: int, height: int, seed: int = 0) -> dict:
                 "box": [x0, y0, x1, y1],
                 "type": rng.choice(["comedone", "papule", "papule", "pustule"]),
                 "type_score": 0.8,
-                "region": rng.choice(REGIONS),
+                "region": region,
                 "score": round(rng.uniform(0.4, 0.9), 3),
             }
         )
@@ -58,6 +68,40 @@ def mock_vision(width: int, height: int, seed: int = 0) -> dict:
         "disclaimer": DISCLAIMER,
         "mock": True,
     }
+
+
+def _mock_vision_for_rgb(rgb: np.ndarray, width: int, height: int) -> dict:
+    """Đồng bộ vùng của mock_vision với FaceFrame thực tế trên ảnh (kể cả góc nghiêng 3 góc)."""
+    out = mock_vision(width, height)
+    try:
+        from tracking.landmarks import LandmarkModelMissing, detect_landmarks
+        from tracking.regions import FaceFrame
+
+        lm = detect_landmarks(np.ascontiguousarray(rgb[:, :, ::-1]))
+        if lm is not None:
+            frame = FaceFrame(lm)
+            for item in out["lesions"]:
+                x0, y0, x1, y1 = item["box"]
+                item["region"] = frame.region_of(((x0 + x1) / 2.0, (y0 + y1) / 2.0))
+            out["counts_by_region"] = {
+                r: sum(x["region"] == r for x in out["lesions"]) for r in REGIONS
+            }
+    except (LandmarkModelMissing, ImportError, RuntimeError, ValueError):
+        pass
+    return out
+
+
+def _m3_has_skin(m3) -> bool:
+    if m3 is None:
+        return False
+    sess = getattr(m3, "sess", None)
+    get_outputs = getattr(sess, "get_outputs", None)
+    if callable(get_outputs):
+        try:
+            return any(getattr(o, "name", None) == "skin" for o in get_outputs())
+        except Exception:
+            return False
+    return False
 
 
 MOCK_M3 = {
@@ -88,8 +132,29 @@ class Vision:
                 from tracking.landmarks import DEFAULT_MODEL
 
                 landmarks = Path(os.getenv("FACE_LANDMARKER_MODEL") or DEFAULT_MODEL)
-                if service.types_run is None or service.qhat is None or not landmarks.is_file():
-                    raise RuntimeError("Thiếu phân loại tổn thương, hiệu chỉnh hoặc điểm mốc mặt.")
+                if (
+                    service.types_run is None
+                    or service.qhat is None
+                    or service.fusion is None
+                    or not landmarks.is_file()
+                ):
+                    raise RuntimeError("Thiếu phân loại tổn thương, mô hình gộp, hiệu chỉnh hoặc điểm mốc mặt.")
+                stale = []
+                try:
+                    from vision.common import load_config, stale_weights
+                except ImportError:
+                    pass
+                else:
+                    cfg = getattr(service, "cfg", None)
+                    if not isinstance(cfg, dict):
+                        cfg = load_config()
+                    expected = cfg.get("weights_sha256") if isinstance(cfg, dict) else None
+                    models_dir = getattr(service, "models_dir", config.MODELS_DIR)
+                    models_path = models_dir if isinstance(models_dir, Path) else config.MODELS_DIR
+                    if isinstance(expected, dict) and expected:
+                        stale = stale_weights(models_path, expected)
+                if isinstance(stale, list) and stale:
+                    raise RuntimeError(f"Trọng số không cùng phiên bản với code: {', '.join(stale)}")
             self.m12 = service
         except Exception as exc:
             self.errors["m1_m2"] = "Không nạp được M1/M2"
@@ -109,7 +174,11 @@ class Vision:
         from PIL import Image
 
         blank = np.full((960, 720, 3), 128, np.uint8)
-        self.m12.predict(blank)
+        warm = getattr(type(self.m12), "warm_up", None)
+        if callable(warm):
+            warm(self.m12)
+        else:
+            self.m12.predict(blank)
         self.m3.predict(Image.fromarray(blank))
 
     def looks_like_skin(self, bgr: np.ndarray) -> bool:
@@ -117,7 +186,12 @@ class Vision:
         from . import quality
 
         score = getattr(self.m3, "skin_score", None)
-        value = score(bgr) if score else None
+        value = None
+        if callable(score):
+            try:
+                value = score(bgr)
+            except Exception as exc:
+                log.warning("Lỗi kiểm tra vùng da M3, dùng bộ lọc màu dự phòng: %s", exc)
         return quality._looks_like_skin(bgr) if value is None else value >= SKIN_MIN
 
     @property
@@ -133,16 +207,17 @@ class Vision:
         return {
             "m1_m2": "that" if self.m12 else unavailable,
             "m3": "that" if self.m3 else unavailable,
+            "m3_has_skin": _m3_has_skin(self.m3),
             "errors": self.errors,
         }
 
-    def predict(self, rgb: np.ndarray) -> dict:
+    def predict(self, rgb: np.ndarray, need_m3: bool = True) -> dict:
         """Không dùng dữ liệu mẫu khi mô hình thật gặp lỗi trong lúc chạy."""
         if not self.ready and self.mode == "real":
             raise RuntimeError("Chưa nạp đủ trọng số M1/M2/M3.")
         h, w = rgb.shape[:2]
-        out = self.m12.predict(rgb) if self.m12 else mock_vision(w, h)
-        if not sum(out["counts_by_type"].values()):
+        out = self.m12.predict(rgb) if self.m12 else _mock_vision_for_rgb(rgb, w, h)
+        if not need_m3 or not sum(out["counts_by_type"].values()):
             out |= {"acne_type_probs": {}, "acne_type_set": []}
         elif self.m3:
             from PIL import Image

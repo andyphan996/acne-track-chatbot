@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react'
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   ScanFace,
@@ -63,7 +63,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.failed)
       return (
         <section role="alert" className="empty panel">
-          <h2>Chưa mở được màn hình này</h2>
+          <h1>Chưa mở được màn hình này</h1>
           <p>Hãy kiểm tra kết nối rồi tải lại trang.</p>
           <button className="primary" onClick={() => location.reload()}>
             Tải lại
@@ -84,19 +84,35 @@ const pages = [
 function route() {
   return location.hash.slice(1) || 'capture'
 }
+function parseRoute(raw) {
+  const [pathPart, queryPart = ''] = (raw || 'capture').split('?')
+  const [page, rawId] = pathPart.split('/')
+  let id
+  if (rawId) {
+    try {
+      id = decodeURIComponent(rawId)
+    } catch {
+      id = rawId
+    }
+  }
+  const params = new URLSearchParams(queryPart)
+  const prefill = params.get('q') || ''
+  return { page: page || 'capture', id, prefill }
+}
 function focusRecoveryCode(node) {
   node?.focus()
 }
 function Recovery() {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busyMode, setBusyMode] = useState('')
   const [opened, setOpened] = useState(false)
+  const busy = Boolean(busyMode)
   async function submit(event) {
     event.preventDefault()
     if (busy) return
     const restore = event.currentTarget.elements.namedItem('code')
-    setBusy(true)
+    setBusyMode(restore ? 'restore' : 'create')
     setError('')
     try {
       if (restore) {
@@ -114,12 +130,13 @@ function Recovery() {
     } catch (err) {
       setError(err.message)
     } finally {
-      setBusy(false)
+      setBusyMode('')
     }
   }
   return (
     <section className="recovery">
       <button
+        type="button"
         className="secondary"
         aria-expanded={opened}
         disabled={busy}
@@ -143,6 +160,7 @@ function Recovery() {
               <code
                 ref={focusRecoveryCode}
                 tabIndex={0}
+                translate="no"
                 onFocus={(event) => window.getSelection()?.selectAllChildren(event.currentTarget)}
               >
                 {code}
@@ -161,12 +179,24 @@ function Recovery() {
           <form onSubmit={submit}>
             <label>
               Nhập mã khôi phục
-              <input name="code" type="password" autoComplete="off" required maxLength={64} />
+              <input
+                name="code"
+                type="password"
+                autoComplete="off"
+                spellCheck={false}
+                required
+                maxLength={64}
+              />
             </label>
             <button disabled={busy} className="primary">
               Khôi phục lịch sử
             </button>
           </form>
+          {busy && (
+            <p role="status">
+              {busyMode === 'restore' ? 'Đang khôi phục lịch sử…' : 'Đang tạo mã khôi phục…'}
+            </p>
+          )}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -180,6 +210,7 @@ function Recovery() {
 
 function App() {
   const [where, setWhere] = useState(route)
+  const [consumedKey, setConsumedKey] = useState('')
   const [health, setHealth] = useState()
   const help = useRef()
   const [helpOpen, setHelpOpen] = useState(false)
@@ -187,10 +218,20 @@ function App() {
     setHelpOpen(true)
     help.current.showModal()
   }
-  const [page, id] = where.split('/')
+  const { page, id, prefill: rawPrefill } = parseRoute(where)
+  const prefill = rawPrefill && consumedKey !== where ? rawPrefill : ''
+  const onPrefillConsumed = useCallback(() => {
+    setConsumedKey(where)
+    const cleanHash = '#chat' + (id ? '/' + encodeURIComponent(id) : '')
+    if (location.hash !== cleanHash) {
+      history.replaceState(null, '', location.pathname + location.search + cleanHash)
+    }
+  }, [where, id])
+
   useEffect(() => {
     const change = () => {
       setWhere(route())
+      setConsumedKey('')
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', change)
@@ -212,38 +253,56 @@ function App() {
     health?.modules?.m1_m2 === 'gia' && 'Số lượng và mức độ',
     health?.modules?.m3 === 'gia' && 'phân loại',
   ].filter(Boolean)
+  const boundaryKey = `${page}/${id || ''}`
   return (
     <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          const target = document.getElementById('main-content')
+          target?.focus()
+          target?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        Chuyển tới nội dung chính
+      </a>
       <header className="top">
         <div>
           <a className="brand" href="#capture">
-            <img src="/mark.svg" alt="" />
-            AcneTrack
+            <img src="/mark.svg" width="38" height="38" alt="" />
+            <span translate="no">AcneTrack</span>
           </a>
-          <nav>
+          <nav aria-label="Điều hướng chính">
             {pages.map(([key, label, Icon]) => (
               <a href={'#' + key} key={key} aria-current={page === key ? 'page' : undefined}>
-                <Icon size={19} />
+                <Icon size={19} aria-hidden="true" />
                 {label}
               </a>
             ))}
           </nav>
           <div className="tools">
             {health?.demo && (
-              <button className="demo" onClick={showHelp}>
-                <FlaskConical size={15} />
+              <button type="button" className="demo" onClick={showHelp}>
+                <FlaskConical size={15} aria-hidden="true" />
                 Bản demo
               </button>
             )}
-            <button className="help" aria-label="Trợ giúp" onClick={showHelp}>
-              <CircleHelp size={22} />
+            <button type="button" className="help" aria-label="Trợ giúp" onClick={showHelp}>
+              <CircleHelp size={22} aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
       <dialog onClose={() => setHelpOpen(false)} ref={help} aria-labelledby="help-title">
-        <button className="close" aria-label="Đóng" onClick={() => help.current.close()}>
-          <X />
+        <button
+          type="button"
+          className="close"
+          aria-label="Đóng"
+          onClick={() => help.current.close()}
+        >
+          <X aria-hidden="true" />
         </button>
         <h2 id="help-title">Về AcneTrack</h2>
         {health?.demo && (
@@ -254,7 +313,9 @@ function App() {
           </p>
         )}
         <p>
-          Chụp một ảnh chính diện, kiểm tra chất lượng rồi đồng ý lưu để bắt đầu trò chuyện.{' '}
+          Chụp trực tiếp qua camera có hướng dẫn theo từng góc (Chính diện bắt buộc; có thể thêm Má
+          trái và Má phải) hoặc tải cùng lúc 1–3 ảnh từ thiết bị. Hệ thống kiểm tra chất lượng và độ
+          đồng nhất khuôn mặt trước khi bạn đồng ý lưu để xem kết quả và trò chuyện.{' '}
           {health?.demo && 'Bạn có thể dùng ảnh mẫu để thử.'}
         </p>
         <p>
@@ -268,21 +329,32 @@ function App() {
         </p>
         {helpOpen && health && !health.error && <Recovery />}
       </dialog>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {!health && <p role="status">Đang kết nối…</p>}
-        {health?.error && <p className="error">Không kết nối được máy chủ. Hãy tải lại trang.</p>}
+        {health?.error && (
+          <p role="alert" className="error">
+            Không kết nối được máy chủ. Hãy tải lại trang.
+          </p>
+        )}
         {health?.ok === false && (
           <p role="alert" className="error">
             Mô hình phân tích ảnh chưa sẵn sàng. Bạn vẫn có thể xem lịch sử.
           </p>
         )}
         {health && !health.error && (
-          <ErrorBoundary key={where}>
+          <ErrorBoundary key={boundaryKey}>
             <Suspense fallback={<p role="status">Đang tải…</p>}>
               {page === 'history' ? (
                 <History {...props} />
               ) : page === 'chat' ? (
-                <Chat {...props} key={id || 'latest'} id={id} reader={health.modules?.reader} />
+                <Chat
+                  {...props}
+                  key={id || 'latest'}
+                  id={id}
+                  reader={health.modules?.reader}
+                  prefill={prefill}
+                  onPrefillConsumed={onPrefillConsumed}
+                />
               ) : (
                 <Capture {...props} ready={health.ok} />
               )}
@@ -291,7 +363,7 @@ function App() {
         )}
       </main>
       <footer>
-        <Info size={16} />
+        <Info size={16} aria-hidden="true" />
         Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ da liễu.
       </footer>
     </>

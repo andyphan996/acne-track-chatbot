@@ -1,7 +1,11 @@
 """TH12: kiểm thử end-to-end qua API của backend đang chạy (trọng số thật).
 
-Luồng: health -> ảnh ACNE04 test qua /api/quality và /vision/predict -> ảnh hỏng -> chụp lần 1
--> hội thoại đến khi kết thúc -> chụp lần 2 -> /api/progress -> báo cáo -> xóa dữ liệu.
+Luồng: health -> ảnh ACNE04 test qua /api/quality và /vision/predict -> ảnh hỏng ->
+/api/quality/batch -> chụp lần 1 & 3 góc -> hội thoại (/dialogue/step & /api/scans/{id}/chat) ->
+mã khôi phục (/api/recovery) -> chụp lần 2 -> /api/progress -> báo cáo -> xóa dữ liệu.
+
+Lưu ý: Máy chủ cần bật `ACNE_ENABLE_EVALUATION=1` để gọi các route đánh giá
+(`/vision/predict`, `/dialogue/step`, `PUT /api/scans/{id}/dialogue`).
 
 Chạy (backend đã bật, xem backend/README.md):
     python -m vision.e2e_backend --url http://127.0.0.1:8000 --out runs/th12_e2e.json
@@ -15,17 +19,20 @@ import time
 from pathlib import Path
 
 import httpx
-import pandas as pd
 from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
 SEV = {0: "nhe", 1: "trung_binh", 2: "nang", 3: "rat_nang"}
+MAX_UPLOAD_SIDE = 2048
 
 
-def jpg(src, quality: int = 92) -> bytes:
-    im = src if isinstance(src, Image.Image) else Image.open(src)
+def jpg(src, quality: int = 92, max_side: int | None = MAX_UPLOAD_SIDE) -> bytes:
+    im = (src if isinstance(src, Image.Image) else Image.open(src)).convert("RGB")
+    if max_side and max(im.size) > max_side:
+        im = im.copy()
+        im.thumbnail((max_side, max_side), Image.LANCZOS)
     buf = io.BytesIO()
-    im.convert("RGB").save(buf, "JPEG", quality=quality)
+    im.save(buf, "JPEG", quality=quality)
     return buf.getvalue()
 
 
@@ -59,6 +66,12 @@ class Run:
                 "BỎ QUA ảnh ACNE04: chưa có data/processed/acne04 "
                 "(python -m data.download_acne04 rồi data.prepare_acne04)"
             )
+            self.res["acne04_skipped"] = True
+            return
+        try:
+            import pandas as pd
+        except ImportError:
+            print("BỎ QUA ảnh ACNE04: chưa cài thư viện pandas trong môi trường chạy.")
             self.res["acne04_skipped"] = True
             return
         meta = pd.read_csv(csv)
@@ -155,7 +168,35 @@ class Run:
         self.check("ảnh quá nhỏ: /api/scans trả 422 có issues", tiny.status_code == 422, issues)
 
         face = frontal_face()
-        s1 = self.upload("/api/scans", jpg(face))
+        face_jpg = jpg(face)
+        batch = c.post(
+            "/api/quality/batch",
+            files=[("images", ("front.jpg", face_jpg, "image/jpeg"))],
+        )
+        bj = batch.json() if batch.status_code == 200 else {}
+        self.check(
+            "kiểm tra hàng loạt /api/quality/batch phân loại chính diện",
+            batch.status_code == 200 and bj.get("ok") and "chinh_dien" in bj.get("views", {}),
+            bj.get("views", {}).keys() if batch.status_code == 200 else batch.status_code,
+        )
+
+        # Kiểm thử chụp 3 góc: ảnh chính diện gửi vào ô má trái phải bị chặn not_turned.
+        bad_side = c.post(
+            "/api/scans",
+            files={
+                "image": ("front.jpg", face_jpg, "image/jpeg"),
+                "image_left": ("front.jpg", face_jpg, "image/jpeg"),
+            },
+            data={"consent": "true"},
+        )
+        bad_detail = bad_side.json().get("detail", {}) if bad_side.status_code == 422 else {}
+        self.check(
+            "chụp 3 góc chặn ảnh má trái chưa quay đủ (422)",
+            bad_side.status_code == 422 and bad_detail.get("view") == "trai",
+            bad_detail.get("view") if bad_side.status_code == 422 else bad_side.status_code,
+        )
+
+        s1 = self.upload("/api/scans", face_jpg)
         self.check(
             "chụp lần 1 qua cổng chất lượng và lưu (201)",
             s1.status_code == 201,
@@ -185,10 +226,30 @@ class Run:
         r = c.put(f"/api/scans/{first['id']}/dialogue", json=record)
         self.check("lưu kết quả hội thoại", r.status_code == 200)
 
-        # Lần 2: cùng ảnh, sáng hơn 10% (giả lập ngày khác, da không đổi)
+        # Lần 2: cùng ảnh, sáng hơn 10% (giả lập ngày khác, da không đổi) + thử /chat & /recovery.
         brighter = ImageEnhance.Brightness(face).enhance(1.1)
         s2 = self.upload("/api/scans", jpg(brighter), form={"on_treatment": "true"})
         self.check("chụp lần 2 (201)", s2.status_code == 201)
+        if s2.status_code == 201:
+            second = s2.json()
+            turn = c.post(
+                f"/api/scans/{second['id']}/chat",
+                json={"revision": second["revision"], "choices": []},
+            )
+            self.check(
+                "trò chuyện tương tác POST /api/scans/{id}/chat",
+                turn.status_code == 200 and turn.json().get("revision") == second["revision"] + 1,
+                turn.status_code,
+            )
+        rec = c.post("/api/recovery")
+        rec_code = rec.json().get("code", "") if rec.status_code == 200 else ""
+        self.check(
+            "tạo mã khôi phục POST /api/recovery",
+            rec.status_code == 200
+            and len(rec_code) == 32
+            and rec.headers.get("cache-control") == "no-store",
+            rec.status_code,
+        )
         t = time.perf_counter()
         pg = c.get("/api/progress").json()
         comp = (pg["points"][-1]["comparison"] if pg["points"] else None) or {}

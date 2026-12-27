@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useCallback, useEffect, useState, useRef } from 'react'
 import {
   Undo2,
   Send,
@@ -9,26 +9,24 @@ import {
   MessageCircle,
   ChevronRight,
 } from 'lucide-react'
-import ScanPhoto from './ScanPhoto'
-import { total } from './views'
-const levels = { nhe: 'Nhẹ', trung_binh: 'Trung bình', nang: 'Nặng', rat_nang: 'Rất nặng' }
-const types = {
-  mun_trung_ca: 'Mụn trứng cá',
-  mun_nam: 'Mụn nấm',
-  viem_nang_long: 'Viêm nang lông',
-  mun_corticoid: 'Mụn liên quan corticoid',
-  rosacea: 'Rosacea',
-  mun_ke: 'Mụn kê',
-  mun_thit: 'Mụn thịt',
-  mun_coc: 'Mụn cóc',
-  khac: 'Khác',
-}
-const regions = { tran: 'Trán', ma_trai: 'Má trái', ma_phai: 'Má phải', mui: 'Mũi', cam: 'Cằm' }
+import ResultDashboard from './ResultDashboard'
+
 const post = (data) => ({
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(data),
 })
+
+function sameNotes(a, b) {
+  if (a === b) return true
+  if (!a?.length && !b?.length) return true
+  if (a?.length !== b?.length) return false
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].id !== b[i].id || a[i].value_label !== b[i].value_label) return false
+  }
+  return true
+}
+
 function Bubble({ text, role, citations }) {
   return (
     <div className={'bubble ' + role}>
@@ -41,79 +39,49 @@ function Bubble({ text, role, citations }) {
     </div>
   )
 }
+
 function Probabilities({ items }) {
   return items.map(({ id, name, prob }) => (
     <div className="probability" key={id}>
       <span>{name}</span>
-      <b>{Math.round(prob * 100)}%</b>
+      <b className="tabular-nums">{Math.round(prob * 100)}%</b>
       <progress aria-label={name} value={prob} max={1} />
     </div>
   ))
 }
-export const Summary = React.memo(function Summary({ visit, navigate }) {
-  const v = visit.vision
-  const predictions = Object.entries(v.acne_type_probs ?? {})
-    .filter(([, p]) => p >= 0.05)
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, prob]) => ({ id, name: types[id] || id, prob }))
+
+export const Summary = React.memo(function Summary({ visit, navigate, onJumpToChat }) {
   return (
-    <aside className="summary panel">
-      <ScanPhoto visit={visit} />
-      {total(v) > 0 && v.severity && (
-        <div className="tally">
-          <b>Mức độ ước tính</b>
-          <b>{levels[v.severity]}</b>
-        </div>
-      )}
-      {total(v) > 0 && v.severity_set?.length > 1 && (
-        <small>Các mức có thể gặp · {v.severity_set.map((k) => levels[k]).join(', ')}</small>
-      )}
-      {total(v) > 0 && predictions.length > 0 && (
-        <details>
-          <summary>Khả năng theo ảnh (từ 5%)</summary>
-          <Probabilities items={predictions} />
-        </details>
-      )}
-      <details hidden={v.face_detected === false}>
-        <summary>Chi tiết theo vùng mặt</summary>
-        {Object.entries(v.counts_by_region ?? {}).map(([key, n]) => (
-          <div key={key} className="tally">
-            {regions[key] || key}
-            <b>{n}</b>
-          </div>
-        ))}
-      </details>
-      {!!visit.notes?.length && (
-        <details>
-          <summary>Thông tin đã xác nhận</summary>
-          {visit.notes.map((n) => (
-            <div key={n.id} className="tally">
-              <span>{n.label}</span>
-              <b>{n.value_label}</b>
-            </div>
-          ))}
-        </details>
-      )}
-      <small>Kết quả chỉ mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.</small>
-      <button onClick={() => navigate('history')} className="secondary">
-        Xem theo dõi <ArrowRight />
-      </button>
-    </aside>
+    <ResultDashboard
+      visitId={visit.id}
+      vision={visit.vision}
+      createdAt={visit.created_at}
+      width={visit.width}
+      height={visit.height}
+      notes={visit.notes}
+      navigate={navigate}
+      demo={visit.demo}
+      done={visit.done}
+      onJumpToChat={onJumpToChat}
+    />
   )
 })
+
 export function canType(out, reader) {
   return !out.multi_select && !out.red_flag && (out.done || reader === 'that')
 }
 
-export default function Chat({ api, id, navigate, reader }) {
+export default function Chat({ api, id, navigate, reader, prefill = '', onPrefillConsumed }) {
   const [visit, setVisit] = useState(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const [choices, setChoices] = useState([]),
     [text, setText] = useState(''),
     [parsed, setParsed] = useState(null)
-  const latest = useRef()
+  const latest = useRef(null)
+  const threadRef = useRef(null)
   const out = visit?.output
+
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -132,9 +100,24 @@ export default function Chat({ api, id, navigate, reader }) {
       controller.abort()
     }
   }, [api, id])
+
   useEffect(() => {
     if (visit?.revision) latest.current?.scrollIntoView({ block: 'nearest' })
-  }, [visit])
+  }, [visit?.revision])
+
+  useEffect(() => {
+    if (!prefill || !visit?.output) return
+    if (visit.output.done && !visit.output.red_flag) {
+      setText(prefill)
+      onPrefillConsumed?.()
+      latest.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [prefill, visit?.id, visit?.output?.done, visit?.output?.red_flag, onPrefillConsumed])
+
+  const jumpToChat = useCallback(() => {
+    threadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
   async function answer(data) {
     if (busy) return
     setBusy(true)
@@ -144,7 +127,16 @@ export default function Chat({ api, id, navigate, reader }) {
         '/api/scans/' + visit.id + '/chat',
         post({ ...data, revision: visit.revision }),
       )
-      setVisit(v)
+      setVisit((prev) => {
+        if (prev && prev.id === v.id) {
+          return {
+            ...v,
+            vision: prev.vision,
+            notes: sameNotes(prev.notes, v.notes) ? prev.notes : v.notes,
+          }
+        }
+        return v
+      })
       setChoices(v.output.checked ?? [])
       setParsed(null)
       setText('')
@@ -158,6 +150,7 @@ export default function Chat({ api, id, navigate, reader }) {
       setBusy(false)
     }
   }
+
   async function submit(e) {
     e.preventDefault()
     if (!text.trim() || busy) return
@@ -182,22 +175,35 @@ export default function Chat({ api, id, navigate, reader }) {
       setBusy(false)
     }
   }
+
   if (!visit)
     return (
       <section className="panel empty">
-        <MessageCircle size={38} />
-        <h2>{error || (visit === null ? 'Bắt đầu từ ảnh khuôn mặt' : 'Đang tải hội thoại…')}</h2>
+        <MessageCircle size={38} aria-hidden="true" />
+        <h1>
+          {error
+            ? 'Không tải được hội thoại'
+            : visit === null
+              ? 'Bắt đầu từ ảnh khuôn mặt'
+              : 'Đang tải hội thoại…'}
+        </h1>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         {(error || visit === null) && (
           <>
-            <p>Chụp hoặc tải ảnh lên để trò chuyện với trợ lý.</p>
+            <p>Chụp hoặc tải ảnh lên để nhận tóm tắt làn da và trò chuyện với trợ lý.</p>
             <button className="primary" onClick={() => navigate('capture')}>
-              <Camera />
+              <Camera aria-hidden="true" />
               Chụp ảnh
             </button>
           </>
         )}
       </section>
     )
+
   return (
     <section className="chat">
       <h1>{visit.done ? 'Kết quả tham khảo' : 'Trò chuyện cùng trợ lý'}</h1>
@@ -207,12 +213,29 @@ export default function Chat({ api, id, navigate, reader }) {
         </p>
       )}
       <div className="chatGrid">
-        <Summary {...{ visit, navigate }} />
-        <section className="panel thread">
+        <ResultDashboard
+          visitId={visit.id}
+          vision={visit.vision}
+          createdAt={visit.created_at}
+          width={visit.width}
+          height={visit.height}
+          notes={visit.notes}
+          navigate={navigate}
+          demo={visit.demo}
+          done={visit.done}
+          onJumpToChat={jumpToChat}
+        />
+        <section ref={threadRef} id="chat-thread" className="panel thread">
           <div className="bot">
-            <img src="/mark.svg" width="29" alt="" />
+            <img src="/mark.svg" width="29" height="29" alt="" />
             Trợ lý AcneTrack
           </div>
+          {prefill && !out.done && !out.red_flag && (
+            <p className="notice">
+              Hoàn tất các câu hỏi triệu chứng bên dưới, sau đó câu hỏi “{prefill}” sẽ được điền sẵn
+              để bạn bấm gửi.
+            </p>
+          )}
           <div className="messages">
             {visit.messages.map((m, i) => (
               <Bubble key={i} {...m} />
@@ -228,7 +251,7 @@ export default function Chat({ api, id, navigate, reader }) {
             </div>
             {out.done && !out.red_flag && !!out.possibilities?.length && (
               <details>
-                <summary>Mức phù hợp sau hội thoại</summary>
+                <summary>Cập nhật sau khi trả lời câu hỏi</summary>
                 <Probabilities items={out.possibilities} />
               </details>
             )}
@@ -240,9 +263,9 @@ export default function Chat({ api, id, navigate, reader }) {
                   rel="noreferrer"
                   className="clinic"
                 >
-                  <MapPin size={18} />
+                  <MapPin size={18} aria-hidden="true" />
                   Tìm phòng khám da liễu
-                  <ChevronRight size={16} />
+                  <ChevronRight size={16} aria-hidden="true" />
                 </a>
               )
             ) : (
@@ -284,7 +307,7 @@ export default function Chat({ api, id, navigate, reader }) {
                 {out.multi_select && (
                   <button className="primary" disabled={busy} onClick={() => answer({ choices })}>
                     {choices.length ? 'Xác nhận lựa chọn' : 'Không có dấu hiệu nào'}
-                    <ArrowRight />
+                    <ArrowRight aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -296,7 +319,7 @@ export default function Chat({ api, id, navigate, reader }) {
                 disabled={busy}
                 onClick={() => answer({ undo: true })}
               >
-                <Undo2 size={17} /> Quay lại câu trước
+                <Undo2 size={17} aria-hidden="true" /> Quay lại câu trước
               </button>
             )}
             {parsed && (
@@ -319,7 +342,7 @@ export default function Chat({ api, id, navigate, reader }) {
                     })
                   }
                 >
-                  <Check />
+                  <Check aria-hidden="true" />
                   Xác nhận
                 </button>{' '}
                 <button className="secondary" onClick={() => setParsed(null)}>
@@ -342,6 +365,8 @@ export default function Chat({ api, id, navigate, reader }) {
               <form onSubmit={submit} className="composer">
                 <input
                   aria-label="Tin nhắn"
+                  name="message"
+                  autoComplete="off"
                   value={text}
                   maxLength={out.done ? 500 : 1000}
                   placeholder={out.done ? 'Hỏi thêm về chăm sóc da…' : 'Hoặc nhập câu trả lời…'}
@@ -349,7 +374,7 @@ export default function Chat({ api, id, navigate, reader }) {
                   disabled={busy}
                 />
                 <button aria-label="Gửi" className="primary" disabled={busy || !text.trim()}>
-                  <Send size={18} />
+                  <Send size={18} aria-hidden="true" />
                 </button>
               </form>
             )}
