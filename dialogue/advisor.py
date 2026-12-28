@@ -44,6 +44,7 @@ SHOTS = [
      "[2] Căng thẳng có thể làm mụn đang có nặng hơn.\n\nCÂU HỎI: dạo này áp lực thi cử có làm mặt tệ hơn không",
      {"hoi_ve": "áp lực, căng thẳng", "suy_luan": "Tài liệu 2 nói đúng về căng thẳng, và hồ sơ ghi mụn nổi khi căng thẳng.", "chon": [2]}),
 ]
+SUGGESTED = {q for q, _ in advice.SUGGEST}
 # Máy chủ model chạy CPU: một câu một lúc, câu thứ hai dùng ngay câu trả lời theo luật.
 _BUSY = BoundedSemaphore(1)
 
@@ -51,6 +52,9 @@ SEVERITY = {"nhe": "nhẹ", "trung_binh": "trung bình", "nang": "nặng", "rat_
 LESIONS = {"comedone": "nhân mụn", "papule": "sẩn viêm (nốt đỏ)", "pustule": "mụn mủ", "nodule": "nốt hoặc nang lớn"}
 REGIONS = {"tran": "trán", "ma_trai": "má trái", "ma_phai": "má phải", "mui": "mũi", "cam": "cằm"}
 
+
+# Câu nói tắt, phải có câu liền trước mới hiểu được: "còn buổi tối thì sao", "vậy bao lâu", "nó có hại không".
+_SHORTHAND = re.compile(r"^(còn|thế|vậy|rồi|nếu vậy|nếu thế|tại sao|vì sao|sao)\b|\b(nó|cái đó|cái này|cái kia|như vậy|như thế|loại đó|món đó)\b")
 
 NO_LESIONS = "Ảnh của bạn chưa cho thấy nốt mụn rõ, nên chưa ước tính được mức độ."
 
@@ -92,6 +96,11 @@ def prompt(case: str, docs: list[dict], question: str, before: str | None = None
     for user, answer in SHOTS:
         out += turn.replace("{}", user) + json.dumps(answer, ensure_ascii=False) + "<|im_end|>\n"
     return out + turn.replace("{}", body)
+
+
+def shorthand(question: str) -> bool:
+    q = question.strip().lower()
+    return len(q.split()) <= 4 or bool(_SHORTHAND.search(q))
 
 
 def schema(n_docs: int) -> dict:
@@ -145,9 +154,11 @@ def consult(vision: dict, state: dict, output: dict, before: str | None = None, 
     if not url or not question or not output.get("done") or output.get("red_flag") or safety.intents(question):
         return None  # cờ đỏ và câu xin thuốc, xin chẩn đoán luôn do luật trả lời
     facts, notes = state.get("facts") or {}, state.get("notes") or {}
+    # Câu trước không liên quan làm model bỏ sót: hỏi nặn mụn rồi hỏi đồ ngọt thì nó chọn [].
+    before = before if shorthand(question) else None
     picked = choose(vision, facts, notes, output.get("acne_type_set") or [], question, before, url)
-    if picked is None:
-        return None
+    if picked is None or (not picked and question in SUGGESTED):
+        return None  # câu gợi ý sẵn chắc chắn có trong kho: giữ câu trả lời theo luật
     warnings = output.get("warnings", []) if state.get("question_screening") else []
     if not picked:
         return {"answer": safety.finalize([*warnings, safety.NO_INFO]), "citations": []}

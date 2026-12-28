@@ -142,3 +142,21 @@ def test_unseen_questions_without_the_model(vectors, monkeypatch):
                                "miếng dán mụn có tác dụng không", "mụn này của mình thuộc mức nào"])
 def test_filter_does_not_refuse_harmless_questions(q):
     assert not safety.intents(q)
+
+
+@pytest.mark.parametrize("question, kept", [
+    ("còn buổi tối thì sao", True), ("nó có gây khô da không vậy bạn", True), ("bao lâu một lần", True),
+    ("Ăn đồ ngọt, uống sữa có làm nổi mụn không?", False), ("rửa mặt mấy lần một ngày là đủ", False)])
+def test_previous_question_only_helps_shorthand(monkeypatch, question, kept):
+    seen = {}
+    monkeypatch.setattr(advisor.llm, "complete", lambda prompt, url, **_: seen.update(p=prompt))
+    s = StepIn(**SURE, question=question)
+    advisor.consult(VISION, s.model_dump(), step(s).model_dump(), "Có nên tự nặn mụn không?", "http://test")
+    assert ("CÂU HỎI TRƯỚC: Có nên tự nặn mụn không?" in seen["p"]) == kept
+
+
+def test_built_in_suggestions_are_never_no_info(monkeypatch):
+    for question, _ in advice.SUGGEST:
+        assert ask(monkeypatch, question, pick())[0] is None
+        s = StepIn(**SURE, question=question)
+        assert safety.NO_INFO not in step(s).answer

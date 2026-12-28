@@ -1351,3 +1351,71 @@ select,
   border-radius: 999px;
   font-size: 14px;
 }
+
+/* Vệt sáng quét ngang chữ trong lúc trợ lý suy nghĩ. */
+.thinking {
+  margin: 16px 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thinking span {
+    color: transparent;
+    background: linear-gradient(100deg, var(--muted) 40%, #c3dacd 50%, var(--muted) 60%) 100% 0 /
+      250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: sweep 1.8s linear infinite;
+  }
+}
+@keyframes sweep {
+  to {
+    background-position: 0 0;
+  }
+}
+@media (forced-colors: active) {
+  .thinking span {
+    color: CanvasText;
+    background: none;
+  }
+}
+
+/* Khung chat cao tối đa bằng màn hình: nội dung cuộn bên trong, ô nhập luôn ở chân khung.
+   Màn quá thấp (điện thoại xoay ngang) thì cuộn cả trang như thường. */
+@media (min-height: 500px) {
+  .thread {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+  .thread-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    /* Chừa chỗ cho viền focus khỏi bị cắt. */
+    margin: 0 -6px;
+    padding: 0 6px;
+  }
+  .thread-foot {
+    flex: none;
+  }
+}
+.thread-foot .composer {
+  margin-top: 10px;
+}
+@media (max-width: 960px) {
+  .thread {
+    position: static;
+  }
+  .suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 3px;
+  }
+  .suggestions button {
+    flex: none;
+  }
+}

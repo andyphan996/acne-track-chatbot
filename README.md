@@ -59,6 +59,52 @@ Mở [AcneTrack](http://127.0.0.1:8000). Ở chế độ demo, cổng kiểm tra
 
 Xem [cấu hình mô hình, Docker và API](backend/README.md), [hướng dẫn React](frontend/README.md), [bảng tích hợp và kiểm thử](docs/SWARM.md), [hồ sơ tổng hợp](docs/bao-cao-tong-hop.md) và [việc bàn giao mô hình](docs/ban-giao-mo-hinh.md).
 
+## Chạy bản đầy đủ bằng Docker (model thật, có người tư vấn)
+
+Mọi thành viên làm theo mục này thì chạy cùng một bản: cùng code, cùng trọng số (kiểm tra bằng SHA-256), cùng thư viện
+trong Docker. Chỉ cần Git và Docker Desktop, không cần cài Python hay Node. Docker nên có ít nhất 10 GB RAM và 15 GB đĩa trống.
+
+**Lần đầu**, chạy bằng PowerShell trong thư mục repo. Trọng số khoảng 3,1 GB, không cần tài khoản Kaggle:
+
+```powershell
+# 1. Trọng số nhận diện (M1, M2, M3, MediaPipe)
+$kg = "https://www.kaggle.com/api/v1/datasets/download/tranminhtho/acne-track-models"
+curl.exe -fL --create-dirs -o models/SHA256SUMS.txt "$kg/SHA256SUMS.txt"
+foreach ($line in Get-Content models/SHA256SUMS.txt) {
+  $sha, $name = -split $line
+  curl.exe -fL --create-dirs -o "models/$name" "$kg/$($name.Replace('/', '%2F'))"
+  if ((Get-FileHash "models/$name").Hash -ne $sha) { Write-Warning "Sai hoặc thiếu: $name, tải lại" }
+}
+
+# 2. Model của người tư vấn (Qwen3-4B gốc, 2,5 GB)
+$qwen = "models/qwen3-4b-base/Qwen3-4B-Q4_K_M.gguf"
+curl.exe -fL --create-dirs -o $qwen https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+if ((Get-FileHash $qwen).Hash -ne "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5") { Write-Warning "Sai tệp Qwen, tải lại" }
+
+# 3. Cấu hình của máy này (.env không lên GitHub)
+Set-Content .env -Encoding ascii -Value "ACNE_MODE=real", "COMPOSE_PROFILES=advisor"
+
+# 4. Chạy
+docker compose up -d --build --no-deps app advisor
+```
+
+Mở http://127.0.0.1:8000. Kiểm tra bằng `curl.exe http://127.0.0.1:8000/api/health`: phải thấy `"mode":"real"` và `m1_m2`, `m3`,
+`advisor` đều là `"that"`. `"reader":"tat"` là bình thường, vì các lệnh trên chưa bật bộ đọc chữ tự do.
+
+**Mỗi lần có code mới:**
+
+```powershell
+git switch main
+git pull
+docker compose up -d --build --no-deps app advisor
+```
+
+Bỏ `--build` thì Docker vẫn chạy bản cũ. Dừng: `docker compose down`. Ảnh và lịch sử nằm ở `backend/data/` trên từng máy, không đồng bộ
+giữa các thành viên.
+
+**Bật thêm bộ đọc chữ (tùy chọn, thêm khoảng 4 GB RAM):** tải model của Khoa vào `models/qwen3-4b-v2/` theo bước 2 và 3 của mục
+[Chạy test trên máy khác](#chạy-test-trên-máy-khác), rồi chạy `docker compose up -d --build`. Chưa có tệp này thì phải giữ `--no-deps app advisor`.
+
 ## Cài đặt môi trường huấn luyện
 
 Cần Python 3.12 và GPU NVIDIA (driver ≥ 570).

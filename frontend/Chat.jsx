@@ -40,6 +40,15 @@ function Bubble({ text, role, citations }) {
   )
 }
 
+// Dòng chữ có vệt sáng quét qua trong lúc chờ (.thinking trong app.css).
+function Thinking({ children }) {
+  return (
+    <p className="thinking" role="status">
+      <span>{children}</span>
+    </p>
+  )
+}
+
 function Probabilities({ items }) {
   return items.map(({ id, name, prob }) => (
     <div className="probability" key={id}>
@@ -90,6 +99,9 @@ export function Suggestions({ items, asked = [], disabled, onPick }) {
   )
 }
 
+// Màn quá thấp thì khung chat không cuộn riêng (app.css), phải cuộn cả trang.
+const scrollsInside = (body) => getComputedStyle(body).overflowY === 'auto'
+
 export function canType(out, reader) {
   return !out.multi_select && !out.red_flag && (out.done || reader === 'that')
 }
@@ -97,11 +109,12 @@ export function canType(out, reader) {
 export default function Chat({ api, id, navigate, reader, prefill = '', onPrefillConsumed }) {
   const [visit, setVisit] = useState(),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState('')
+    [error, setError] = useState(''),
+    [pending, setPending] = useState('') // câu hỏi vừa gửi, hiện ngay khi chưa có trả lời
   const [choices, setChoices] = useState([]),
     [text, setText] = useState(''),
     [parsed, setParsed] = useState(null)
-  const latest = useRef(null)
+  const bodyRef = useRef(null)
   const threadRef = useRef(null)
   // Lời tự mô tả từ màn phân tích ảnh (ContextLayers): đọc một lần, người dùng xác nhận hoặc sửa.
   const [draft, setDraft] = useState(() => (id && sessionStorage.getItem('draft:' + id)) || '')
@@ -127,15 +140,29 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
   }, [api, id])
 
   useEffect(() => {
-    if (visit?.revision) latest.current?.scrollIntoView({ block: 'nearest' })
+    if (!visit?.revision) return
+    threadRef.current?.scrollIntoView({ block: 'nearest' })
+    // Đưa câu vừa hỏi lên đầu khung để đọc câu trả lời từ đầu; trả lời ngắn thì dừng ở cuối khung.
+    const body = bodyRef.current
+    const asked = [...(body?.querySelectorAll('.bubble.user') ?? [])].at(-1)
+    if (!asked) return
+    if (!scrollsInside(body)) asked.scrollIntoView({ block: 'start' })
+    else body.scrollTop += asked.getBoundingClientRect().top - body.getBoundingClientRect().top
   }, [visit?.revision])
+
+  useEffect(() => {
+    const body = bodyRef.current
+    if (!body || (!pending && !parsed)) return
+    if (!scrollsInside(body)) body.scrollIntoView({ block: 'end' })
+    else body.scrollTop = body.scrollHeight
+  }, [pending, parsed])
 
   useEffect(() => {
     if (!prefill || !visit?.output) return
     if (visit.output.done && !visit.output.red_flag) {
       setText(prefill)
       onPrefillConsumed?.()
-      latest.current?.scrollIntoView({ block: 'nearest' })
+      threadRef.current?.scrollIntoView({ block: 'nearest' })
     }
   }, [prefill, visit?.id, visit?.output?.done, visit?.output?.red_flag, onPrefillConsumed])
 
@@ -147,6 +174,10 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
     if (busy) return
     setBusy(true)
     setError('')
+    if (data.question) {
+      setPending(data.question)
+      setText('')
+    }
     try {
       const v = await api(
         '/api/scans/' + visit.id + '/chat',
@@ -166,12 +197,14 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
       setParsed(null)
       setText('')
     } catch (e) {
+      setText(text) // gửi lỗi thì trả lại chữ đang gõ
       setError(
         e.status === 409
           ? 'Hội thoại đã thay đổi hoặc kết thúc. Hãy tải lại trang để xem lượt mới nhất.'
           : e.message,
       )
     } finally {
+      setPending('')
       setBusy(false)
     }
   }
@@ -266,18 +299,24 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
             <img src="/mark.svg" width="29" height="29" alt="" />
             Trợ lý AcneTrack
           </div>
-          {prefill && !out.done && !out.red_flag && (
-            <p className="notice">
-              Hoàn tất các câu hỏi triệu chứng bên dưới, sau đó câu hỏi “{prefill}” sẽ được điền sẵn
-              để bạn bấm gửi.
-            </p>
-          )}
-          <div className="messages">
-            {visit.messages.map((m, i) => (
-              <Bubble key={i} {...m} />
-            ))}
-          </div>
-          <div ref={latest}>
+          <div
+            ref={bodyRef}
+            className="thread-body"
+            role="region"
+            aria-label="Nội dung hội thoại"
+            tabIndex={0}
+          >
+            {prefill && !out.done && !out.red_flag && (
+              <p className="notice">
+                Hoàn tất các câu hỏi triệu chứng bên dưới, sau đó câu hỏi “{prefill}” sẽ được điền
+                sẵn để bạn bấm gửi.
+              </p>
+            )}
+            <div className="messages">
+              {visit.messages.map((m, i) => (
+                <Bubble key={i} {...m} />
+              ))}
+            </div>
             <div aria-live="polite" aria-atomic="true">
               <Bubble
                 text={out.answer || out.next_question}
@@ -285,13 +324,14 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                 citations={out.citations}
               />
             </div>
-            {out.done && !out.red_flag && !!out.possibilities?.length && (
+            {out.done && !pending && !out.red_flag && !!out.possibilities?.length && (
               <details>
                 <summary>Cập nhật sau khi trả lời câu hỏi</summary>
                 <Probabilities items={out.possibilities} />
               </details>
             )}
             {out.done ? (
+              !pending &&
               !['tu_hai', 'sjs_ten', 'mat_do_dau'].includes(out.red_flag) && (
                 <a
                   href="https://www.google.com/maps/search/phòng+khám+da+liễu/"
@@ -348,7 +388,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                 )}
               </div>
             )}
-            {visit.can_undo && !parsed && (
+            {visit.can_undo && !parsed && !pending && (
               <button
                 className="undo"
                 type="button"
@@ -387,24 +427,26 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                 </button>
               </div>
             )}
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-            {busy && (
-              <p role="status">
-                {out.done
-                  ? 'Trợ lý đang xem hồ sơ và tài liệu để trả lời, có thể mất khoảng 10–20 giây…'
-                  : 'Đang xử lý…'}
-              </p>
+            {pending && (
+              <>
+                <Bubble text={pending} role="user" />
+                <Thinking>Đang suy nghĩ…</Thinking>
+              </>
             )}
             {reader === 'tat' && !out.done && !out.multi_select && (
               <small>
                 Hãy chọn một câu trả lời ở trên. Bạn có thể gõ câu hỏi sau khi có kết quả.
               </small>
             )}
-            {out.done && !out.red_flag && !parsed && (
+          </div>
+          <div className="thread-foot">
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            {busy && !pending && <Thinking>Đang xử lý…</Thinking>}
+            {out.done && !out.red_flag && !parsed && !pending && (
               <Suggestions
                 items={out.suggestions}
                 asked={visit.messages}
