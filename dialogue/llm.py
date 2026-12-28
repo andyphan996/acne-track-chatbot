@@ -12,15 +12,18 @@ URL = os.environ.get("READER_URL", "").rstrip("/")
 TIMEOUT = float(os.environ.get("READER_TIMEOUT", "30"))
 
 
-def complete(prompt: str, url: str | None = None) -> str | None:
+def complete(prompt: str, url: str | None = None, *, schema: dict | None = None, n_predict: int = 160,
+             timeout: float | None = None) -> str | None:
     url = (url if url is not None else URL).rstrip("/")
     if not url:
         return None
-    body = json.dumps({"prompt": prompt, "n_predict": 160, "temperature": 0, "stop": ["<|im_end|>"],
-                       "cache_prompt": True}).encode()
+    data = {"prompt": prompt, "n_predict": n_predict, "temperature": 0, "stop": ["<|im_end|>"], "cache_prompt": True}
+    if schema:
+        data["json_schema"] = schema
+    body = json.dumps(data).encode()
     req = urllib.request.Request(f"{url}/completion", body, {"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with urllib.request.urlopen(req, timeout=timeout or TIMEOUT) as r:
             return json.load(r).get("content")
     except (urllib.error.URLError, TimeoutError, ValueError, OSError):
         return None

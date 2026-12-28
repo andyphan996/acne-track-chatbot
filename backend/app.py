@@ -31,7 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from dialogue import reader
+from dialogue import advisor, reader
 from dialogue.api import ReadIn, ReadOut
 from dialogue.step import StepIn, StepOut, step
 from tracking.api import router as tracking_router
@@ -93,6 +93,7 @@ async def lifespan(app):
         app.state.vision = Vision()
         Thread(target=warm_up, args=(app.state.vision,), daemon=True).start()
         app.state.reader_health = access.ReaderHealth()
+        app.state.advisor_health = access.ReaderHealth(advisor.URL)
         (config.DATA_DIR / "images").mkdir(parents=True, exist_ok=True)
         stop = asyncio.Event()
         worker = asyncio.create_task(retention(app.state.db, config.DATA_DIR, stop))
@@ -444,7 +445,7 @@ def reply(sid: str, body: chat.Reply, uid: str = Depends(user)):
     if current["revision"] != body.revision:
         raise HTTPException(409, "Hội thoại đã thay đổi. Hãy tải lại trang.")
     state = chat.resume(current["vision"], current["dialogue"])
-    chat.advance(state, body)
+    chat.advance(state, body, visible_vision(current["vision"]))
     if not db().save_chat(sid, uid, body.revision, state):
         raise HTTPException(409, "Hội thoại đã thay đổi. Hãy tải lại trang.")
     return public(get_scan(sid, uid))

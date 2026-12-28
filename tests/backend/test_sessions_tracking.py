@@ -206,9 +206,9 @@ def test_two_tabs_cannot_overwrite_one_turn(client, photo, monkeypatch):
     both_read = Barrier(2, timeout=10)
     advance = web.chat.advance
 
-    def advance_together(state, body):
+    def advance_together(state, body, *rest):
         both_read.wait()
-        advance(state, body)
+        advance(state, body, *rest)
 
     monkeypatch.setattr(web.chat, "advance", advance_together)
 

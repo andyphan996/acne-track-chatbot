@@ -30,7 +30,7 @@
  ["mụn cóc có lây không", ["cc_lay"]],
  ["ăn sô cô la có bị mụn không", ["ch_socola"]],
  ["tập thể dục ra mồ hôi có bị mụn không", ["ch_tap_luyen", "ch_tam_sau_tap", "ch_chon_sua_rua_mat"]],
- ["tóc mái chạm trán có gây mụn không", ["ch_toc_dau_goi"]],
+ ["tóc mái chạm trán có gây mụn không", ["ch_toc_dau_goi", "ch_tran_toc"]],
  ["an do ngot co bi mun khong", ["ch_duong", "ch_duong_chua_chac", "ch_sua_msd", "tc_an_uong"]],
  ["co nen nan mun khong", ["ch_nan_mun", "ch_kich_ung", "ch_lay_nhan_mun_spa"]],
  ["Làm sao để vết thâm sau mụn mờ đi?", ["ch_tham_mo_dan", "ch_tham_chong_nang"]],

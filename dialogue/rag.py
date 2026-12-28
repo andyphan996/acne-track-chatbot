@@ -29,6 +29,8 @@ SYNONYMS = {"stress": "căng thẳng", "áp lực": "căng thẳng", "đồ ng�
             "dưỡng ẩm": "kem dưỡng ẩm", "make up": "trang điểm", "gội đầu": "gội đầu tóc", "tập gym": "tập luyện mồ hôi",
             "thể dục": "tập luyện mồ hôi", "khác": "phân biệt", "phân biệt": "phân biệt",
             "trang điểm": "đồ trang điểm sản phẩm chăm sóc da", "phấn": "đồ trang điểm",
+            "bầu": "mang thai", "nhức": "đau", "bắn laser": "laser", "xấu hổ": "tự ti", "ngại": "tự ti", "rụt rè": "tự ti",
+            "lại lên": "bùng phát tái đi tái lại", "lại nổi": "bùng phát tái đi tái lại", "tái phát": "bùng phát tái đi tái lại",
             "da dầu": "tiết nhiều dầu dầu dư kiềm dầu", "da nhờn": "tiết nhiều dầu dầu dư kiềm dầu"}
 
 
@@ -36,13 +38,16 @@ def _words(s):
     return " " + " ".join(re.findall(r"\w+", s.lower())) + " "
 
 
-def synonyms(query):
+def synonym_keys(query):
     low = _words(query)
     plain = low == _words(strip_accents(query))  # người dùng gõ không dấu
     keys = [k for k in SYNONYMS if f" {k} " in low or (plain and f" {strip_accents(k)} " in low)]
     # Cụm dài thắng cụm nằm trong nó: "chống nắng" không kéo theo từ đồng nghĩa của "nắng" (phơi nắng, tia UV).
-    keys = [k for k in keys if not any(k != o and f" {k} " in f" {o} " for o in keys)]
-    return [SYNONYMS[k] for k in keys]
+    return [k for k in keys if not any(k != o and f" {k} " in f" {o} " for o in keys)]
+
+
+def synonyms(query):
+    return [SYNONYMS[k] for k in synonym_keys(query)]
 
 
 def expand(query):
@@ -67,12 +72,17 @@ def tokens(s):
 
 
 def doc_text(d):
-    return f"{NAME[d['loai']]}. {SECTION[d['muc']]}. {d['text']}"
+    return f"{NAME[d['loai']]}. {SECTION[d['muc']]}. {indexed_text(d)}"
+
+
+def indexed_text(d):
+    """Nội dung để tìm: đoạn văn và "hoi", các cách người dùng hay hỏi về đoạn đó. "hoi" không bao giờ hiện ra."""
+    return f"{d['text']} {d.get('hoi', '')}".strip()
 
 
 # Tiêu đề nhóm như "phòng bệnh, nên tránh" có thể khớp dù đoạn văn không
 # nói tới từ khóa. BM25 chỉ dùng tên loại và nội dung, E5 vẫn có tiêu đề.
-DOCS = [Counter(tokens(f"{NAME[d['loai']]}. {d['text']}")) for d in KB]
+DOCS = [Counter(tokens(f"{NAME[d['loai']]}. {indexed_text(d)}")) for d in KB]
 DF = Counter(t for d in DOCS for t in d)
 AVG = sum(sum(d.values()) for d in DOCS) / len(DOCS)
 
@@ -158,19 +168,52 @@ def search(query, loai=None, k=3, use_vectors=True):
     return [KB[i] for i in sorted(pool, key=lambda i: -score[i])[:k]]
 
 
+# Từ có ở gần như mọi câu hỏi về mụn. Trùng các từ này không chứng tỏ đoạn văn trả lời câu hỏi:
+# "uống cà phê có nổi mụn không" từng nhận đoạn về sữa bò chỉ vì trùng "uống", "nổi mụn".
+GENERIC = set("""da mụn mặt nổi lên bị hết đỡ hơn tăng giảm gây tốt hại sao làm gì nào thế này kia đó đây dùng xài sử dụng ăn uống bôi thoa thử
+    mình tôi em anh chị bạn người ta ai cũng rất quá nhiều ít cứ lại nữa rồi xong còn đang vẫn mới vừa đã sẽ chưa phải cần muốn thấy biết
+    giúp thật đúng sự việc cái con trị chữa khỏi tác nên ngày lần nhanh cho với hoặc nếu tại vì do bởi đi ra vào trong ngoài trên dưới
+    được luôn liệu đầy lắm mấy chăm sóc hiệu quả đột ngột tiếp tục ấy à ạ hả hông hong ko k không có là thì mà và của những các một hai loại kiểu cách như thế""".split())
+_GENERIC_PLAIN = {strip_accents(t) for t in GENERIC}
+
+
+def _content_words(query):
+    """Từ mang nội dung riêng của câu hỏi. Gõ có dấu thì so có dấu, để "nắng" không trùng "nặng"."""
+    raw = re.findall(r"\w+", query.lower())
+    plain = all(t == strip_accents(t) for t in raw)
+    generic = _GENERIC_PLAIN if plain else GENERIC
+    return {t for t in raw if t not in generic and strip_accents(t) not in STOP and not t.isdigit()}
+
+
+def _weight(token):
+    return math.log(1 + (len(DOCS) - DF[token] + .5) / (DF[token] + .5))
+
+
+COVER = 0.5
+
+
 def has_lexical_match(query, docs):
-    """Kho tài liệu có nói tới câu hỏi không: trùng một cụm hai âm tiết, hoặc ít nhất nửa số từ nội dung."""
-    q = set(tokens(expand(query)))
-    names = {t for n in NAME.values() for t in tokens(n)}
-    # Đếm "nửa số từ" trên câu gốc: từ đồng nghĩa thêm vào chỉ giúp khớp cụm, không làm câu dài ra.
-    words = {t for t in tokens(query) if "_" not in t} - names
-    alt = [set(tokens(v)) for v in synonyms(query)]
+    """Kho có nói tới đúng điều được hỏi không: phủ ít nhất nửa trọng số các từ mang nội dung.
+
+    Từ hiếm nặng hơn từ phổ biến, từ kho không có (ví dụ "cà phê") nặng nhất nên không bị bỏ qua.
+    Khớp từ đồng nghĩa tính như khớp chính cụm người dùng gõ."""
+    words = _content_words(query)
+    alt = [(set(re.findall(r"\w+", k)) | set(re.findall(r"\w+", strip_accents(k))), set(tokens(SYNONYMS[k])))
+           for k in synonym_keys(query)]
     for d in docs:
-        text = set(tokens(d["text"]))
-        hit = q & text
-        # Mỗi từ đồng nghĩa khớp được tính như một từ của câu gốc (vd. "mụn ẩn" -> "nhân mụn kín").
-        n = len(hit & words) + sum(bool(a & text) for a in alt)
-        if any("_" in t and not {strip_accents(x) for x in t.split("_")} & STOP for t in hit) or (words and n * 2 >= len(words)):
+        name = "" if d["loai"] == "chung" else NAME[d["loai"]]
+        text = set(tokens(f"{name} {indexed_text(d)}"))
+        hit = {t for t in words if t in text}
+        for said, meaning in alt:
+            if ({t for t in meaning if "_" in t} or meaning) & text:
+                hit |= words & said
+                if not words:
+                    return True
+        if not words:  # chỉ toàn từ chung, ví dụ "mụn có tự hết không": cần trùng một cụm
+            pairs = {t for t in tokens(query) if "_" in t}
+            if any(t in text and not {strip_accents(x) for x in t.split("_")} & STOP for t in pairs):
+                return True
+        elif sum(map(_weight, hit)) >= COVER * sum(map(_weight, words)):
             return True
     return False
 
@@ -198,7 +241,27 @@ def named_types(question):
     return {k for k, names in ALIASES.items() if any(re.search(rf"\b{n}\b", t) for n in names)}
 
 
-def personal(facts, notes, limit=3):
-    """Đoạn gắn với điều người dùng đã kể (trường "khi", ví dụ ["trang_diem=co"])."""
-    told = {f"{k}={v}" for k, v in {**facts, **notes}.items()}
-    return [d for d in KB if told & set(d.get("khi", []))][:limit]
+# Điều cần nhắc trước khi người dùng kể nhiều thứ: an toàn, rồi sản phẩm đang dùng, rồi tình trạng và thói quen.
+PRIORITY = ["thai_bu", "kem_tron", "ram_long_kinh_nguyet", "isotretinoin", "khang_sinh", "retinoid", "bpo_bha", "tri_khong_do",
+            "nong_rat", "mun_boc", "nan_mun", "cham_mat", "dau", "kich_ung_my_pham", "doi_san_pham", "seo_cu", "seo", "vet_tham",
+            "da_nhay_cam", "cao_rau", "do_bung", "vi_tri", "noi_tiet", "mo_hoi", "loai_da"]
+
+
+TOLD = {c for d in KB for c in d.get("khi", [])}
+
+
+def by_priority(told):
+    return sorted(told.items(), key=lambda t: PRIORITY.index(t[0]) if t[0] in PRIORITY else len(PRIORITY))
+
+
+def personal(facts, notes, limit=4, skip=()):
+    """Đoạn gắn với điều người dùng đã kể (trường "khi", ví dụ ["trang_diem=co"]).
+
+    Mỗi điều đã kể được một đoạn trước khi có điều nào được đoạn thứ hai, để không điều nào bị bỏ quên."""
+    groups = [[d for d in KB if f"{k}={v}" in d.get("khi", [])] for k, v in by_priority({**facts, **notes})]
+    out = []
+    for turn in range(max(map(len, groups), default=0)):
+        for g in groups:
+            if turn < len(g) and g[turn] not in out and g[turn] not in skip:
+                out.append(g[turn])
+    return out[:limit]

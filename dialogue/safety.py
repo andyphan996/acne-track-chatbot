@@ -18,11 +18,12 @@ DOSE_RE = re.compile(r"\b\d+([.,]\d+)? ?(mg|mcg|g|ml)\b|\b\d+([.,]\d+)? ?%(?= ?(
 ASSERT_RE = re.compile(r"(?<!neu )(?<!khi )\bban (chac chan |da |dang |chinh xac )*(bi|mac)\b|\bchac chan (la|ban|bi|100)|\bchan doan (la|cua ban|xac dinh)|\bday (chinh )?la (benh|mun|rosacea|viem)\b|\b100% (la|bi)\b")
 
 ASK_DRUG_RE = re.compile(
-    r"\b(thuoc|khang sinh|tru sinh|serum|bha|aha|bp|b5|retinoid|acid|axit|kem gi|kem nao|ke don|don thuoc|"
-    r"toa|boi gi|uong gi|lieu|vien|mua gi|tri mun manh|kem tri mun|"
+    r"\b((?<!hut )thuoc(?! la\b)|khang sinh|tru sinh|serum|bha|aha|bp|b5|retinoid|acid|axit|kem gi|kem nao|ke don|don thuoc|"
+    r"toa|boi gi|uong gi|(?<!da )lieu|vien|mua gi|tri mun manh|kem tri mun|"
     r"gel (?:gi|nao|tri mun)|boi gel|uong (?:bo sung )?(?:kem|vitamin)|vitamin a)\b"
 )
-ASK_DX_RE = re.compile(r"\b(chac chan|chinh xac|chan doan|bi (benh )?gi|benh gi|co phai|phai khong|dung khong|100|ket luan)\b")
+# "chuẩn bị gì" không phải "bị gì"; "có phải do di truyền" hỏi nguyên nhân, không hỏi tên bệnh.
+ASK_DX_RE = re.compile(r"\b(chac chan|chinh xac|chan doan|(?<!chuan )bi (benh )?gi|benh gi|co phai(?! (?:do|tai|vi)\b)|phai khong|(?<!tac )(?<!su )(?<!cong )dung khong|100|ket luan)\b")
 # "tẩy da chết", "tế bào chết" là chăm sóc da, không phải câu hỏi về bệnh nguy hiểm.
 ASK_SERIOUS_RE = re.compile(r"\b(ung thu|ac tinh|khoi u|nguy hiem|(?<!da )(?<!bao )chet|hoai tu|nhiem trung mau)\b")
 ASK_CREAM_RE = re.compile(r"\b(corticoid|steroid|kem tron|kem trang da)\b")
@@ -47,7 +48,7 @@ def violations(text):
 
 
 def intents(question):
-    t = strip_accents(question)
+    t = strip_accents(re.sub(r"\bthuộc\b", " ", question.lower()))  # "thuộc mức nào" bỏ dấu thành "thuoc"
     drug = DRUG_RE.search(t) or ASK_DRUG_RE.search(t) or (ASK_CREAM_RE.search(t) and CREAM_PICK_RE.search(t))
     return [n for n, hit in (("nghiem_trong", ASK_SERIOUS_RE.search(t)), ("thuoc", drug), ("chan_doan", ASK_DX_RE.search(t))) if hit]
 
