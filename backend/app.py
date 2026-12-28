@@ -247,6 +247,7 @@ def public(scan: dict, detail=True) -> dict:
             messages=state["messages"],
             output=state["output"],
             notes=state.get("notes", []),
+            context=chat.context_items(state["state"]),
             can_undo=state.get("can_undo", False),
         )
     result["done"] = state["output"]["done"]
@@ -259,6 +260,12 @@ def treatment_date(enabled: bool, start: date | None, captured: date):
     if start is not None and start > captured:
         raise HTTPException(422, "Ngày bắt đầu điều trị phải trùng hoặc trước ngày chụp.")
     return start.isoformat() if start else None
+
+
+@app.get("/api/context")
+def context_questions():
+    """Ba lớp câu hỏi bổ sung (tình trạng mụn, thói quen, sản phẩm), hỏi trong lúc chờ phân tích ảnh."""
+    return chat.context_questions()
 
 
 @app.post("/api/scans", status_code=201)
@@ -411,6 +418,24 @@ def save_dialogue(sid: str, x: DialogueRecord, uid: str = Depends(user)):
     if current["revision"] or not db().save_chat(sid, uid, 0, x.model_dump()):
         raise HTTPException(409, "Hội thoại đã thay đổi. Hãy tải lại trang.")
     return {"ok": True}
+
+
+class ContextIn(BaseModel):
+    revision: int = Field(ge=0)
+    context: dict[str, str] = Field(default_factory=dict, max_length=40)
+
+
+@app.put("/api/scans/{sid}/context")
+def save_context(sid: str, body: ContextIn, uid: str = Depends(user)):
+    """Câu trả lời 3 lớp câu hỏi. Chỉ nhận khi hội thoại chưa bắt đầu."""
+    current = get_scan(sid, uid)
+    state = chat.resume(current["vision"], current["dialogue"])
+    if current["revision"] != body.revision or state["messages"]:
+        raise HTTPException(409, "Hội thoại đã bắt đầu. Hãy trả lời trong khung trò chuyện.")
+    dialogue = chat.start(visible_vision(current["vision"]), chat.check_context(body.context))
+    if not db().save_chat(sid, uid, body.revision, dialogue):
+        raise HTTPException(409, "Hội thoại đã thay đổi. Hãy tải lại trang.")
+    return public(get_scan(sid, uid))
 
 
 @app.post("/api/scans/{sid}/chat")
@@ -780,6 +805,21 @@ def report(demo: bool | None = None, uid: str = Depends(user)):
                 + "</p></section>"
             )
         break
+    # Câu trả lời 3 lớp (tình trạng, thói quen, sản phẩm) của lần chụp gần nhất, để bác sĩ đọc nhanh.
+    context = ""
+    if scans:
+        items = chat.context_items(chat.resume(visible_vision(scans[-1]["vision"]), scans[-1]["dialogue"])["state"])
+        groups = {}
+        for item in items:
+            groups.setdefault(item["layer"], []).append(
+                f"<li>{html.escape(item['label'])}: <b>{html.escape(item['value_label'])}</b></li>"
+            )
+        if groups:
+            context = (
+                '<section class="assessment"><h2>Thông tin bổ sung (lần chụp gần nhất)</h2>'
+                + "".join(f"<p>{html.escape(chat.LAYERS[k])}</p><ul>{''.join(v)}</ul>" for k, v in groups.items())
+                + "</section>"
+            )
     return f"""<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/mark.svg"><title>Phiếu tóm tắt theo dõi mụn</title>
 <style>@page{{size:A4;margin:14mm}}body{{font:14px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;max-width:980px;margin:28px auto;padding:0 18px;color:#19392e;background:#fff}}
 h1{{font:700 clamp(22px,4.5vw,30px)/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:-0.02em;margin:0 0 4px}}h2{{font-size:16px;margin:0 0 8px}}
@@ -810,7 +850,7 @@ button{{background:#165340;color:#fff;border:0;font:inherit;padding:11px 20px;bo
 <h1>Phiếu tóm tắt theo dõi mụn trên mặt</h1><p class="meta">Ngày xuất phiếu: {exported} · {n_scans} lần chụp. Mang theo phiếu này khi trao đổi với bác sĩ da liễu.</p>
 {demo_banner}{summary_cards}{trend_svg}
 <table><tr><th>Ngày</th><th>Số tổn thương</th><th>Theo loại</th><th>Vết thâm</th><th>Vùng tập trung nhất</th><th>Mức độ (ước tính)</th><th>So với lần đầu</th></tr>
-{"".join(rows)}</table>{warnings}{assessment}
+{"".join(rows)}</table>{warnings}{assessment}{context}
 <p class="note">{html.escape(DISCLAIMER)}</p><script defer src="/report-print.js"></script><button id="print">In / lưu PDF</button></body></html>"""
 
 

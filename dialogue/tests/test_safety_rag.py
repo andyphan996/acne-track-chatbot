@@ -136,3 +136,90 @@ def test_final_answer_has_care_and_citations():
     r = step(StepIn(**SURE))
     assert r.done and "Gợi ý chăm sóc" in r.answer and r.citations and r.answer.endswith(DISCLAIMER)
     json.dumps(r.model_dump())
+
+
+# Bộ câu hỏi thường gặp, mỗi câu kèm các đoạn trả lời đúng (dialogue/data/rag_eval.json).
+EVAL = json.loads((rag.Path(rag.__file__).parent / "data" / "rag_eval.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("vectors", [False, True])
+def test_common_questions_are_answered_from_the_right_passage(vectors, monkeypatch):
+    if vectors and not rag._model():
+        pytest.skip("không có model e5")
+    if not vectors:
+        monkeypatch.setattr(rag, "_model", lambda: None)
+    miss = []
+    for q, want in EVAL:
+        answer, cites = advice.answer_question(q, [])
+        top = [d["id"] for d in rag.search(q, rag.named_types(q) | {"chung"}, 2)]
+        if not cites or not set(top) & set(want):
+            miss.append((q, top))
+    assert len(miss) <= (0 if vectors else 3), miss
+
+
+def test_eval_set_points_at_real_passages():
+    ids = {d["id"] for d in rag.KB}
+    assert all(set(want) <= ids for _, want in EVAL)
+
+
+@pytest.mark.parametrize("q", [q for q, _ in advice.SUGGEST])
+def test_every_suggestion_is_answerable(q):
+    answer, cites = advice.answer_question(q, [])
+    assert cites and safety.NO_INFO not in answer and not safety.intents(q)
+
+
+def test_suggestions_put_what_the_user_told_first():
+    told = advice.suggestions({"kem_tron": "co"}, {"vet_tham": "co"})
+    assert told[:2] == ["Làm sao để vết thâm sau mụn mờ đi?", "Ngừng kem trộn thì da sẽ thế nào?"]
+    assert len(told) == 4 == len(set(told))
+    assert advice.suggestions({}, {}) == [q for q, when in advice.SUGGEST if not when][:4]
+
+
+def test_suggestion_and_personal_conditions_use_real_answers():
+    from dialogue import reader
+    real = {f"{q['id']}={o['id']}" for q in BANK["questions"] for o in q["options"]}
+    real |= {f"{n}={v}" for n, (_, options) in reader.NOTES.items() for v in options}
+    used = {c for _, when in advice.SUGGEST for c in when} | {c for d in rag.KB for c in d.get("khi", [])}
+    assert used <= real, used - real
+
+
+def test_care_advice_adds_what_the_user_told():
+    lines, cites = advice.care_advice(["mun_trung_ca"], {"kem_tron": "co"}, {})
+    i = lines.index("Liên quan tới điều bạn đã kể:")
+    stop = next(d for d in rag.KB if d["id"] == "co_khong_tu_ngung")
+    assert any(stop["text"] in l for l in lines[i:]) and any(c["url"] == stop["url"] for c in cites)
+    assert "Liên quan tới điều bạn đã kể:" not in advice.care_advice(["mun_trung_ca"])[0]
+
+
+def test_question_naming_a_type_searches_that_type():
+    assert rag.named_types("mụn nấm khác mụn trứng cá thế nào") >= {"mun_nam", "mun_trung_ca"}
+    assert rag.named_types("có nên nặn mụn không") == set()
+
+
+@pytest.mark.parametrize("q", ["có nên tẩy da chết không", "tẩy tế bào chết mấy lần một tuần"])
+def test_exfoliation_is_not_a_serious_disease_question(q):
+    assert "nghiem_trong" not in safety.intents(q)
+    assert safety.SERIOUS not in advice.answer_question(q, [])[0]
+
+
+def test_accents_separate_sun_from_worse(monkeypatch):
+    monkeypatch.setattr(rag, "_model", lambda: None)
+    assert rag.search("ra nắng có làm mụn nặng hơn không", {"chung"}, 1)[0]["id"] in ("ch_nang", "ch_nang_lam_nang")
+    assert "ánh nắng" not in rag.expand("mụn nặng hơn khi stress")
+
+
+def test_final_turn_offers_suggestions():
+    r = step(StepIn(**SURE))
+    assert r.done and r.suggestions and all(isinstance(q, str) for q in r.suggestions)
+
+
+@pytest.mark.parametrize("q", ["Ngừng kem trộn thì da sẽ thế nào?", "ngừng kem trộn đột ngột có sao không", "kem trộn là gì"])
+def test_cream_consequence_questions_are_answered(q):
+    assert "thuoc" not in safety.intents(q)
+    answer, cites = advice.answer_question(q, [])
+    assert safety.NO_DRUG not in answer and cites
+
+
+@pytest.mark.parametrize("q", ["kem trộn nào an toàn", "corticoid bôi mấy ngày thì ngừng", "mua kem trộn loại gì", "bôi corticoid được không"])
+def test_cream_picking_questions_are_refused(q):
+    assert "thuoc" in safety.intents(q)

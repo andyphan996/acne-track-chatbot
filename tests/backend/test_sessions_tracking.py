@@ -51,6 +51,17 @@ def photo():
     return {"image": ("test.png", data, "image/png")}
 
 
+def nodule_hint(monkeypatch):
+    """Ảnh thấy nốt/nang: ở chế độ cờ đỏ ngầm, lượt đầu là câu xác nhận đúng dấu hiệu đó."""
+    original = web.predict
+
+    def predict(bgr, need_m3=True):
+        out = original(bgr, need_m3)
+        return out | {"counts_by_type": {**out["counts_by_type"], "nodule": 1}}
+
+    monkeypatch.setattr(web, "predict", predict)
+
+
 def create(client, photo, **options):
     r = client.post(SCANS, files=photo, data={"consent": "true"}, **options)
     assert r.status_code == 201, r.text
@@ -189,6 +200,7 @@ def test_two_browsers_have_independent_histories(client, photo):
 
 def test_two_tabs_cannot_overwrite_one_turn(client, photo, monkeypatch):
     client.post("/api/session")
+    nodule_hint(monkeypatch)
     url = f"{SCANS}/{create(client, photo)}"
     # Hai yêu cầu cùng đọc phiên bản 0 trước khi bất kỳ lượt nào được lưu.
     both_read = Barrier(2, timeout=10)
@@ -204,11 +216,12 @@ def test_two_tabs_cannot_overwrite_one_turn(client, photo, monkeypatch):
         return client.post(url + "/chat", json={"revision": 0, "choices": choices})
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(submit, ([], ["sot"])))
+        results = list(pool.map(submit, ([], ["not_sung_dau"])))
     assert sorted(r.status_code for r in results) == [200, 409]
     saved = client.get(url).json()
     assert saved == next(r.json() for r in results if r.status_code == 200)
-    assert saved["revision"] == 1 and len(saved["messages"]) == 2
+    # Lượt không có cờ đỏ thêm một câu phản hồi "Cảm ơn bạn đã xác nhận".
+    assert saved["revision"] == 1 and len(saved["messages"]) == (2 if saved["output"]["red_flag"] else 3)
     assert client.put(url + "/dialogue", json={}).status_code == 409
     assert client.get(url).json() == saved
 
@@ -307,8 +320,9 @@ def new_session(client):
     return client.cookies["acne_session"]
 
 
-def test_recovery_rotates_codes_and_cookies(client, photo):
+def test_recovery_rotates_codes_and_cookies(client, photo, monkeypatch):
     source = new_session(client)
+    nodule_hint(monkeypatch)
     sid = create(client, photo)
     url = f"{SCANS}/{sid}"
     saved = client.post(url + "/chat", json={"revision": 0, "choices": []}).json()
@@ -505,19 +519,25 @@ def test_zero_findings_report_and_undo(client, photo, monkeypatch):
     client.post("/api/session")
     empty = mock_vision(600, 700) | MOCK_M3
     empty.update(lesions=[], counts_by_type={"papule": 0})
-    monkeypatch.setattr(web, "predict", lambda image: empty)
+    monkeypatch.setattr(web, "predict", lambda bgr, need_m3=True: empty)
     sid = create(client, photo)
     url = f"{SCANS}/{sid}"
     scan = client.get(url).json()
-    assert scan["output"]["question_id"] == "sang_loc"
+    # Cờ đỏ chạy ngầm: ảnh không có tổn thương thì kết thúc ngay, vẫn cho hỏi thêm.
+    assert scan["output"]["done"] and "chưa cho thấy tổn thương" in scan["output"]["answer"]
     assert scan["vision"]["severity"] is None and not scan["vision"]["acne_type_probs"]
     assert client.get("/api/progress").json()["points"][0]["severity"] is None
-    result = client.post(url + "/chat", json={"revision": 0, "choices": ["thai_bu"]}).json()
+    question = "Mình đang mang thai thì chăm sóc da thế nào?"
+    result = client.post(url + "/chat", json={"revision": 0, "question": question}).json()
+    assert result["output"]["question_id"] == "xac_nhan"
+    assert [o["id"] for o in result["output"]["options"]] == ["thai_bu"]  # chỉ hỏi lại dấu hiệu vừa nhắc
+    result = client.post(url + "/chat", json={"revision": 1, "choices": ["thai_bu"]}).json()
     assert result["can_undo"] and result["output"]["done"]
     assert result["output"]["warnings"][0] in client.get("/api/report").text
     assert not {"dialogue", "state", "previous", "user_id", "image"} & result.keys()
-    undo = client.post(url + "/chat", json={"revision": 1, "undo": True}).json()
-    assert undo["revision"] == 2 and not undo["messages"] and not undo["can_undo"]
+    undo = client.post(url + "/chat", json={"revision": 2, "undo": True}).json()
+    assert undo["revision"] == 3 and len(undo["messages"]) == 2 and not undo["can_undo"]
+    assert undo["output"]["question_id"] == "xac_nhan"
     assert "Cảnh báo từ hội thoại" not in client.get("/api/report").text
     (config.DATA_DIR / "images" / f"{sid}.jpg").unlink()
     assert client.get(url + "/image").status_code == 404

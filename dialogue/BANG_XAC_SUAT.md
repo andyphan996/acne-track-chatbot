@@ -23,6 +23,24 @@ Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: d
 | `san_sui` Bề mặt nốt có sần sùi, thô ráp không? | 0,04 | 0,03 | 0,03 | 0,03 | 0,05 | 0,03 | 0,05 | 0,85 | 0,12 |
 | `hat_trang` Nốt có giống hạt nhỏ, trắng, cứng như hạt gạo dưới da không? | 0,15 | 0,08 | 0,05 | 0,08 | 0,02 | 0,92° | **0,10** | 0,04 | 0,04 |
 | `bong_vay` Vùng da đó có bong vảy hoặc đóng vảy không? | 0,12 | 0,10 | 0,12 | 0,35 | 0,30 | 0,03 | 0,02 | 0,25 | 0,70 |
+| `khau_trang` Bạn có đeo khẩu trang nhiều giờ mỗi ngày không? *(ngữ cảnh, trọng số 0,5)* | 0,50 | 0,50 | 0,50 | 0,40 | 0,50 | 0,40 | 0,40 | 0,40 | 0,40 |
+| `cham_mat` Bạn có hay sờ, nặn mụn hoặc áp điện thoại vào má không? *(ngữ cảnh, trọng số 0,5)* | 0,60 | 0,50 | 0,55 | 0,50 | 0,45 | 0,45 | 0,45 | 0,55 | 0,45 |
+| `toc_mai` Tóc mái hoặc dầu dưỡng tóc có hay chạm vào trán, má không? *(ngữ cảnh, trọng số 0,5)* | 0,40 | 0,35 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 | 0,30 |
+| `trang_diem` Bạn có trang điểm thường xuyên không? *(ngữ cảnh, trọng số 0,5)* | 0,50 | 0,40 | 0,40 | 0,45 | **0,25** | 0,40 | 0,40 | 0,40 | 0,40 |
+| `cha_xat` Bạn có rửa mặt nhiều lần, chà mạnh hoặc tẩy da chết thường xuyên không? *(ngữ cảnh, trọng số 0,5)* | 0,40 | 0,35 | 0,35 | 0,40 | **0,25** | 0,30 | 0,30 | 0,30 | 0,30 |
+| `retinoid` Bạn có đang bôi retinoid (adapalene, tretinoin, retinol) không? *(ngữ cảnh, trọng số 0,5)* | **0,06** | **0,03** | 0,03 | 0,03 | 0,02 | 0,03 | 0,02 | 0,02 | 0,03 |
+| `bpo_bha` Bạn có đang dùng benzoyl peroxide, BHA hoặc AHA không? *(ngữ cảnh, trọng số 0,5)* | **0,40** | **0,25** | 0,30 | 0,30 | 0,20 | 0,30 | 0,20 | 0,20 | 0,30 |
+| `isotretinoin` Bạn có đang uống isotretinoin (Acnotin, Roaccutane…) không? *(ngữ cảnh, trọng số 0,5)* | 0,08 | 0,03 | 0,03 | 0,03 | 0,03 | 0,03 | 0,03 | 0,03 | 0,03 |
+| `tranh_thai` Bạn có đang dùng hoặc vừa ngừng thuốc tránh thai không? *(ngữ cảnh, trọng số 0,5)* | 0,15 | 0,10 | 0,10 | 0,10 | 0,10 | 0,10 | 0,10 | 0,10 | 0,10 |
+| `kem_day` Bạn có hay dùng kem nền, kem chống nắng dày hoặc dầu dưỡng da không? *(ngữ cảnh, trọng số 0,5)* | 0,45 | 0,40 | 0,35 | 0,40 | **0,35** | 0,35 | 0,35 | 0,35 | 0,35 |
+| `doi_san_pham` Bạn có thêm hoặc đổi sản phẩm bôi mặt trong 4 tuần trước khi nổi mụn không? *(ngữ cảnh, trọng số 0,5)* | 0,35 | 0,30 | 0,30 | **0,30** | 0,35 | 0,30 | 0,15 | 0,15 | 0,40 |
+| `seo_cu` Những nốt mụn cũ có để lại sẹo lõm (rỗ) hoặc sẹo lồi không? | **0,55** | 0,10 | 0,20 | **0,03** | 0,05 | 0,03 | 0,03 | 0,03 | 0,10 |
+| `do_nen` Ngoài các nốt mụn, má hoặc mũi có đỏ gần như liên tục, kể cả lúc không có mụn không? | 0,15 | 0,10 | 0,10 | **0,85** | **0,90** | 0,05 | 0,05 | 0,05 | 0,30 |
+| `mat_kho` Mắt bạn có hay khô, cộm như có cát (không phải do đau mắt đỏ hay dị ứng) không? | 0,25 | 0,25 | 0,25 | 0,25 | **0,50** | 0,25 | 0,25 | 0,25 | 0,25 |
+| `noi_thanh_duong` Có chỗ nào các nốt mọc nối nhau thành một đường (theo vết gãi, vết cạo) không? | 0,03 | 0,03 | 0,10 | 0,03 | 0,03 | 0,03 | 0,03 | **0,60** | 0,05 |
+| `tri_khong_do` Bạn đã dùng thuốc trị mụn đều đặn từ 2-3 tháng trở lên mà mụn không đỡ hoặc nặng hơn không? | 0,15 | **0,40** | 0,35 | 0,30 | 0,30 | 0,20 | 0,20 | 0,20 | 0,25 |
+| `long_moc` Từ khi bôi loại kem đó, lông tơ trên mặt có mọc nhiều và đậm hơn trước không? | 0,05 | 0,05 | 0,05 | **0,35** | 0,05 | 0,05 | 0,05 | 0,05 | 0,05 |
+| `long_quap` Ở các nốt vùng cằm, cổ hoặc má dưới, bạn có thấy sợi lông mọc quặp ngược vào trong da không? | 0,05 | 0,05 | 0,50° | 0,05 | 0,05 | 0,05 | 0,05 | 0,05 | 0,05 |
 
 ## `vi_tri` Mụn tập trung nhiều nhất ở đâu?
 
@@ -52,6 +70,14 @@ Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: d
 | 26-40 | 0,25 | 0,32 | 0,36 | 0,45 | 0,35 | 0,30 | 0,40 | 0,18 | 0,30 |
 | Trên 40 | 0,06 | 0,10 | 0,24 | 0,20 | 0,55 | 0,22 | 0,33 | 0,12 | 0,30 |
 
+## `dien_tien` Gần đây mụn đang thế nào? *(ngữ cảnh, trọng số 0,5)*
+
+| Trả lời | Trứng cá | Nấm | Nang lông | Corticoid | Rosacea | Mụn kê | Mụn thịt | Mụn cóc | Khác |
+|---|---|---|---|---|---|---|---|---|---|
+| Nặng lên | 0,35 | 0,50 | 0,40 | 0,55 | 0,40 | 0,15 | 0,15 | 0,30° | 0,35 |
+| Không đổi | 0,40 | 0,30 | 0,30 | 0,30 | 0,40 | 0,70 | 0,75 | 0,50° | 0,40 |
+| Đỡ dần | 0,25 | 0,20 | 0,30 | 0,15 | 0,20 | 0,15 | 0,10 | 0,20° | 0,25 |
+
 ## Ghi chú từng ô
 
 | Câu hỏi | Loại mụn | Nguồn | Ghi chú |
@@ -79,6 +105,34 @@ Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: d
 | `vi_tri` | Mụn thịt | SYR61 | Quy đổi từ tỷ lệ có tổn thương về tổng 1 |
 | `vi_tri` | Nấm | MF320 | Trán 83,7%, má 77% (71/92), cằm 54,3%; quy đổi về tổng 1, chừa phần mũi và mắt |
 | `vi_tri` | Trứng cá | MF320 | Trán 44,7%, má 80,3%, cằm 63,2%; quy đổi về tổng 1, chừa phần mũi và mắt |
+| `dien_tien` | Mụn cóc | WART_MOTA | Mụn cóc có thể tự lặn; số liệu là mụn cóc nói chung ở trẻ em |
+| `trang_diem` | Rosacea | ROS_SKIN,ROS_TR | 31,7% (Trung Quốc) và 15% (Thổ Nhĩ Kỳ) |
+| `trang_diem` | Mụn kê | UOC_LUONG_NGU_CANH | Hạ về mức chung: chưa có nguồn nối mỹ phẩm với mụn kê |
+| `cha_xat` | Rosacea | ROS_SKIN,ROS_TR | Rửa mặt từ 2 lần/ngày 24,4%; tẩy da chết 19,4%; peel 5% |
+| `retinoid` | Trứng cá | MF320 | 5,3% đang bôi retinoid khi đến khám |
+| `retinoid` | Nấm | MF320 | 2,2% |
+| `retinoid` | Nang lông | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Corticoid | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Rosacea | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Mụn kê | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Mụn thịt | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Mụn cóc | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `retinoid` | Khác | UOC_LUONG_NGU_CANH | Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá |
+| `bpo_bha` | Trứng cá | MF320 | 39,9% đang bôi BPO; chưa có số cho BHA, AHA |
+| `bpo_bha` | Nấm | MF320 | 25,0% |
+| `kem_day` | Rosacea | ROS_SKIN | Kem nền 34,8% |
+| `kem_day` | Mụn kê | UOC_LUONG_NGU_CANH | Hạ về mức chung: chưa có nguồn |
+| `doi_san_pham` | Corticoid | TSDF_VN85 | 62,4% đã dùng kem trên 6 tháng nên ít khi là sản phẩm mới trong 4 tuần |
+| `seo_cu` | Trứng cá | SMCGES | 52,8% |
+| `seo_cu` | Corticoid | TSDF316,TSDF250 | Sẹo teo 1,5%; sẹo trắng 2,8% |
+| `do_nen` | Corticoid | TSDF250 | Đỏ da khi khám 85,6% |
+| `do_nen` | Rosacea | ROS254 | Đỏ mặt dai dẳng 90,55% |
+| `mat_kho` | Rosacea | ROS_EYE | Cộm 53,9% |
+| `mat_kho` | Trứng cá | UOC_LUONG | Các lớp khác lấy theo nhóm chứng không rosacea (24,8%) trong cùng nguồn, không phải số đo riêng từng lớp |
+| `noi_thanh_duong` | Mụn cóc | FW96 | Koebner 63,5% |
+| `tri_khong_do` | Nấm | MF_REV22 | 40,5% từng điều trị không đỡ |
+| `tri_khong_do` | Nang lông | UOC_LUONG | Viêm nang lông Gram âm thường gặp ở người uống kháng sinh trị mụn lâu ngày; chưa có tỉ lệ |
+| `long_moc` | Corticoid | TSDF250,TSDF316 | Hai nguồn: 62,4% và 6,6%; lấy giữa |
 
 ## Nguồn
 
@@ -89,7 +143,7 @@ Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: d
 - `SCIN`: Google SCIN, tính bằng trọng số nhãn bác sĩ. Đau: trứng cá 0,44, rosacea 0,22 (vùng đầu/cổ). Nóng rát: trứng cá 0,22, nang lông 0,22 (mọi vùng). Làm tròn 0,05. Không dùng cột ngứa vì thiên lệch chọn mẫu. https://github.com/google-research-datasets/scin
 - `UOC_LUONG`: Ước lượng của nhóm từ mô tả lâm sàng. CHƯA có số liệu. Cần bác sĩ da liễu hoặc tài liệu xác nhận.
 - `ITCH2023`: Ngứa ở mụn trứng cá, 2 nhóm 104 và 202 người, J Clin Med 2023. Ngứa 39,4% và 40,1%. https://pmc.ncbi.nlm.nih.gov/articles/PMC10299123
-- `MF320`: Paichitrojjana 2022, 320 ca mụn ở Thái Lan: 92 có Malassezia, 228 không. So sánh trong cùng nghiên cứu (nấm / không nấm): ngứa 35,9% / 5,7%; trán 83,7% / 44,7%; kháng sinh uống 4,4% / 4,8%; clindamycin bôi 39,1% / 55,7%. https://pmc.ncbi.nlm.nih.gov/articles/PMC9749417
+- `MF320`: Paichitrojjana 2022, 320 ca mụn ở Thái Lan: 92 có Malassezia, 228 không. So sánh trong cùng nghiên cứu (nấm / không nấm): ngứa 35,9% / 5,7%; trán 83,7% / 44,7%; kháng sinh uống 4,4% / 4,8%; clindamycin bôi 39,1% / 55,7%; BPO bôi 25,0% / 39,9%; retinoid bôi 2,2% / 5,3%. https://pmc.ncbi.nlm.nih.gov/articles/PMC9749417
 - `ACNE309`: 309 ca mụn trứng cá, Ấn Độ, IJDVL. Nhân đóng ở tất cả bệnh nhân (bác sĩ khám). https://ijdvl.com/?p=13761
 - `ACNE110`: 110 ca mụn trứng cá trên 25 tuổi, Ấn Độ. Nặng hơn sau đổ mồ hôi 23,6%. https://pmc.ncbi.nlm.nih.gov/articles/PMC6052742
 - `SDRR75`: 75 ca viêm da giống rosacea do corticoid, Baghdad, 2013. Đỏ nóng mặt 93%, nặng khi nóng 94%, bùng phát khi ngừng 94%, nhân mụn 13%. Nhóm đã chọn lọc ca giống rosacea nên số bị cao. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3654273/
@@ -99,3 +153,16 @@ Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: d
 - `MF_MOTA`: Tổng quan mụn nấm, J Fungi 2025. CHỈ MÔ TẢ: "monomorphic, pruritic, and devoid of comedones". https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12471122/
 - `MILIA_MOTA`: Mụn kê, Patient.info và PCDS. CHỈ MÔ TẢ: "may clear in a few weeks or persist for months or longer"; thường quanh mắt. https://patient.info/doctor/milia
 - `PFB_MOTA`: Viêm nang lông giả vùng râu, MSD Manual. CHỈ MÔ TẢ: "typically results from shaving". https://www.merckmanuals.com/professional/dermatologic-disorders/hair-disorders/pseudofolliculitis-barbae
+- `UOC_LUONG_NGU_CANH`: Ước lượng của nhóm cho câu bổ sung ngữ cảnh (tình trạng, thói quen, sản phẩm), 26/12/2026. Chưa có nguồn số liệu, cần chuyên gia duyệt. Chỉ hỏi trên màn chụp ảnh, không hỏi trong hội thoại; trọng số 0,5 để nhiều câu yếu không lấn át ảnh và câu hỏi có nguồn.
+- `MF_REV22`: Green 2022, tổng quan hệ thống 15 nghiên cứu, 1.238 ca viêm nang lông Malassezia. Ngực 70,0%; lưng/vai 69,2%; ngứa 71,7%; từng điều trị (kháng sinh, corticoid...) không đỡ 40,5% (N=802). https://pmc.ncbi.nlm.nih.gov/articles/PMC9750048
+- `SMCGES`: SMCGES 2025, 3.504 ca mụn ở người trẻ gốc Hoa, Singapore và Malaysia (PMID 40527305). Có sẹo 52,8%; nhân mụn 95,7%. https://pubmed.ncbi.nlm.nih.gov/40527305/
+- `ROS254`: 254 ca rosacea ngoại trú, Côn Minh, Trung Quốc, J Cosmet Dermatol 2021 (PMID 33655687). Đỏ bừng 91,73%; đỏ mặt dai dẳng 90,55%; giãn mạch 83,07%; nữ:nam 5,68:1. https://pubmed.ncbi.nlm.nih.gov/33655687/
+- `ROS_EYE`: Ozturk 2021, triệu chứng mắt ở 76 người rosacea và 113 người chứng, Int Ophthalmol (bài tóm tắt trên The Hospitalist). Cộm như có dị vật 53,9% so với 24,8%; khô mắt 46,1% so với 10,6%. Chưa đọc được bài gốc. https://blogs.the-hospitalist.org/content/dryness-conjunctival-telangiectasia-among-ocular-symptoms-common-rosacea
+- `FW96`: Masatkar 2018, 96 ca mụn cóc phẳng, IJDVL. Mặt 76%; hiện tượng Koebner (nốt mọc thành đường theo vết xước) 63,5%; không triệu chứng 79,2%. https://ijdvl.com/?p=4415
+- `TSDF250`: Goel 2024, 250 ca da mặt tổn thương do corticoid bôi, Ấn Độ. Khám: đỏ da 85,6%, giãn mạch 51,2%, rậm lông 62,4%, nhân mụn 8%; sẹo trắng 2,8% (lý do đến khám). Phần lớn là nữ dùng để trị nám, làm trắng. https://pmc.ncbi.nlm.nih.gov/articles/PMC11680711
+- `TSDF316`: Jain 2020, 316 người dùng corticoid bôi mặt, Ấn Độ. Đỏ/giãn mạch 21,2%; rậm lông 6,6%; sẹo teo 1,5%. https://pmc.ncbi.nlm.nih.gov/articles/PMC7247645
+- `TSDF_VN85`: Huỳnh Văn Bá 2024, 85 ca viêm da mặt lệ thuộc corticoid, Cần Thơ, Tạp chí Y học Cộng đồng. Dùng để trị nám 44,7%; dùng trên 6 tháng 62,4%. https://tapchiyhcd.vn/index.php/yhcd/article/download/1199/461/578
+- `ROS_SKIN`: Huang 2020, thói quen chăm sóc da ở 1.245 ca rosacea và 1.538 người chứng, Trung Quốc, PLoS One. Trang điểm từ 3 lần/tuần 31,7% (chứng 22,2%); rửa mặt bằng sữa rửa mặt từ 2 lần/ngày 24,4% (chứng 12,2%); tẩy da chết 19,4%; kem nền 34,8% (chứng 32,4%). https://pmc.ncbi.nlm.nih.gov/articles/PMC7185582/
+- `ROS_TR`: Nghiên cứu bệnh-chứng thói quen chăm sóc da ở 100 ca rosacea, Thổ Nhĩ Kỳ 2024. Trang điểm 15% (chứng 36%); peel 5% (chứng 14%); từng dùng corticoid 16%. https://pmc.ncbi.nlm.nih.gov/articles/PMC10861432/
+- `WART_MOTA`: Mụn cóc do virus, DermNet. CHỈ MÔ TẢ, cho mụn cóc nói chung ở trẻ em: "50% of warts disappear within six months". https://dermnetnz.org/topics/viral-wart
+- `PFB_REV_MOTA`: Tổng quan viêm nang lông giả vùng râu, 2019. CHỈ MÔ TẢ: "Linear hair growth in the skin may also be seen". https://pmc.ncbi.nlm.nih.gov/articles/PMC6585396/

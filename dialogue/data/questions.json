@@ -49,7 +49,7 @@
   "MF320": {
    "title": "Paichitrojjana 2022, 320 ca mụn ở Thái Lan: 92 có Malassezia, 228 không",
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9749417",
-   "note": "So sánh trong cùng nghiên cứu (nấm / không nấm): ngứa 35,9% / 5,7%; trán 83,7% / 44,7%; kháng sinh uống 4,4% / 4,8%; clindamycin bôi 39,1% / 55,7%"
+   "note": "So sánh trong cùng nghiên cứu (nấm / không nấm): ngứa 35,9% / 5,7%; trán 83,7% / 44,7%; kháng sinh uống 4,4% / 4,8%; clindamycin bôi 39,1% / 55,7%; BPO bôi 25,0% / 39,9%; retinoid bôi 2,2% / 5,3%"
   },
   "ACNE309": {
    "title": "309 ca mụn trứng cá, Ấn Độ, IJDVL",
@@ -95,6 +95,71 @@
    "title": "Viêm nang lông giả vùng râu, MSD Manual",
    "url": "https://www.merckmanuals.com/professional/dermatologic-disorders/hair-disorders/pseudofolliculitis-barbae",
    "note": "CHỈ MÔ TẢ: \"typically results from shaving\""
+  },
+  "UOC_LUONG_NGU_CANH": {
+   "title": "Ước lượng của nhóm cho câu bổ sung ngữ cảnh (tình trạng, thói quen, sản phẩm), 26/12/2026",
+   "url": "",
+   "note": "Chưa có nguồn số liệu, cần chuyên gia duyệt. Chỉ hỏi trên màn chụp ảnh, không hỏi trong hội thoại; trọng số 0,5 để nhiều câu yếu không lấn át ảnh và câu hỏi có nguồn"
+  },
+  "MF_REV22": {
+   "title": "Green 2022, tổng quan hệ thống 15 nghiên cứu, 1.238 ca viêm nang lông Malassezia",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9750048",
+   "note": "Ngực 70,0%; lưng/vai 69,2%; ngứa 71,7%; từng điều trị (kháng sinh, corticoid...) không đỡ 40,5% (N=802)"
+  },
+  "SMCGES": {
+   "title": "SMCGES 2025, 3.504 ca mụn ở người trẻ gốc Hoa, Singapore và Malaysia (PMID 40527305)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/40527305/",
+   "note": "Có sẹo 52,8%; nhân mụn 95,7%"
+  },
+  "ROS254": {
+   "title": "254 ca rosacea ngoại trú, Côn Minh, Trung Quốc, J Cosmet Dermatol 2021 (PMID 33655687)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/33655687/",
+   "note": "Đỏ bừng 91,73%; đỏ mặt dai dẳng 90,55%; giãn mạch 83,07%; nữ:nam 5,68:1"
+  },
+  "ROS_EYE": {
+   "title": "Ozturk 2021, triệu chứng mắt ở 76 người rosacea và 113 người chứng, Int Ophthalmol (bài tóm tắt trên The Hospitalist)",
+   "url": "https://blogs.the-hospitalist.org/content/dryness-conjunctival-telangiectasia-among-ocular-symptoms-common-rosacea",
+   "note": "Cộm như có dị vật 53,9% so với 24,8%; khô mắt 46,1% so với 10,6%. Chưa đọc được bài gốc"
+  },
+  "FW96": {
+   "title": "Masatkar 2018, 96 ca mụn cóc phẳng, IJDVL",
+   "url": "https://ijdvl.com/?p=4415",
+   "note": "Mặt 76%; hiện tượng Koebner (nốt mọc thành đường theo vết xước) 63,5%; không triệu chứng 79,2%"
+  },
+  "TSDF250": {
+   "title": "Goel 2024, 250 ca da mặt tổn thương do corticoid bôi, Ấn Độ",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11680711",
+   "note": "Khám: đỏ da 85,6%, giãn mạch 51,2%, rậm lông 62,4%, nhân mụn 8%; sẹo trắng 2,8% (lý do đến khám). Phần lớn là nữ dùng để trị nám, làm trắng"
+  },
+  "TSDF316": {
+   "title": "Jain 2020, 316 người dùng corticoid bôi mặt, Ấn Độ",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7247645",
+   "note": "Đỏ/giãn mạch 21,2%; rậm lông 6,6%; sẹo teo 1,5%"
+  },
+  "TSDF_VN85": {
+   "title": "Huỳnh Văn Bá 2024, 85 ca viêm da mặt lệ thuộc corticoid, Cần Thơ, Tạp chí Y học Cộng đồng",
+   "url": "https://tapchiyhcd.vn/index.php/yhcd/article/download/1199/461/578",
+   "note": "Dùng để trị nám 44,7%; dùng trên 6 tháng 62,4%"
+  },
+  "ROS_SKIN": {
+   "title": "Huang 2020, thói quen chăm sóc da ở 1.245 ca rosacea và 1.538 người chứng, Trung Quốc, PLoS One",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7185582/",
+   "note": "Trang điểm từ 3 lần/tuần 31,7% (chứng 22,2%); rửa mặt bằng sữa rửa mặt từ 2 lần/ngày 24,4% (chứng 12,2%); tẩy da chết 19,4%; kem nền 34,8% (chứng 32,4%)"
+  },
+  "ROS_TR": {
+   "title": "Nghiên cứu bệnh-chứng thói quen chăm sóc da ở 100 ca rosacea, Thổ Nhĩ Kỳ 2024",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10861432/",
+   "note": "Trang điểm 15% (chứng 36%); peel 5% (chứng 14%); từng dùng corticoid 16%"
+  },
+  "WART_MOTA": {
+   "title": "Mụn cóc do virus, DermNet",
+   "url": "https://dermnetnz.org/topics/viral-wart",
+   "note": "CHỈ MÔ TẢ, cho mụn cóc nói chung ở trẻ em: \"50% of warts disappear within six months\""
+  },
+  "PFB_REV_MOTA": {
+   "title": "Tổng quan viêm nang lông giả vùng râu, 2019",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6585396/",
+   "note": "CHỈ MÔ TẢ: \"Linear hair growth in the skin may also be seen\""
   }
  },
  "questions": [
@@ -138,7 +203,8 @@
    "note": {
     "mun_trung_ca": "Các nghiên cứu cho 5,7% đến 40%; lấy giá trị giữa",
     "mun_thit": "14,8%"
-   }
+   },
+   "short": "Ngứa"
   },
   {
    "id": "dau",
@@ -177,7 +243,8 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Đau khi chạm"
   },
   {
    "id": "nong_rat",
@@ -216,7 +283,8 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Nóng rát, châm chích"
   },
   {
    "id": "nhan_mun",
@@ -259,7 +327,9 @@
     "mun_trung_ca": "100% khi bác sĩ khám; hạ vì người dùng tự nhìn",
     "mun_corticoid": "13%",
     "mun_nam": "Nguồn chỉ mô tả"
-   }
+   },
+   "short": "Nhân mụn (đầu đen, đầu trắng)",
+   "layer": "tinh_trang"
   },
   {
    "id": "dong_deu",
@@ -300,7 +370,8 @@
    },
    "note": {
     "mun_nam": "Nguồn chỉ mô tả"
-   }
+   },
+   "short": "Nốt nhỏ và đều nhau"
   },
   {
    "id": "mu_nang_long",
@@ -339,7 +410,8 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Mủ ở chân lông, chân râu"
   },
   {
    "id": "kem_tron",
@@ -381,7 +453,9 @@
    "note": {
     "rosacea": "15,6%",
     "mun_corticoid": "100% theo định nghĩa; hạ vì người dùng có thể không biết kem chứa corticoid"
-   }
+   },
+   "short": "Dùng kem trộn hoặc corticoid",
+   "layer": "san_pham"
   },
   {
    "id": "ngung_kem",
@@ -425,7 +499,9 @@
    },
    "note": {
     "mun_corticoid": "Hai nguồn: 44,5% và 94%; lấy giữa"
-   }
+   },
+   "short": "Nặng hơn khi ngừng kem",
+   "layer": "san_pham"
   },
   {
    "id": "khang_sinh",
@@ -467,7 +543,9 @@
    "note": {
     "mun_nam": "Hai nguồn trái nhau: >75% (không có nhóm so sánh) và không khác biệt; để gần trung tính",
     "mun_trung_ca": "Clindamycin bôi 55,7%, uống 4,8%; bệnh nhân phòng khám nên hạ bớt"
-   }
+   },
+   "short": "Dùng kháng sinh gần đây",
+   "layer": "san_pham"
   },
   {
    "id": "mo_hoi",
@@ -510,7 +588,9 @@
     "mun_trung_ca": "23,6%",
     "mun_corticoid": "94% nặng khi nóng; hạ vì nhóm chọn lọc",
     "mun_thit": "13,1% nặng hơn vào mùa hè"
-   }
+   },
+   "short": "Nặng hơn khi ra mồ hôi",
+   "layer": "thoi_quen"
   },
   {
    "id": "do_bung",
@@ -551,7 +631,9 @@
    },
    "note": {
     "mun_corticoid": "93% đỏ nóng mặt, 94% nặng khi nóng; hạ vì nhóm chọn lọc"
-   }
+   },
+   "short": "Hay đỏ bừng mặt",
+   "layer": "thoi_quen"
   },
   {
    "id": "cao_rau",
@@ -592,7 +674,9 @@
    },
    "note": {
     "viem_nang_long": "Nguồn chỉ mô tả, và chỉ nói về vùng râu"
-   }
+   },
+   "short": "Nổi sau khi cạo, nhổ lông",
+   "layer": "thoi_quen"
   },
   {
    "id": "noi_tiet",
@@ -631,7 +715,9 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Nổi theo chu kỳ hoặc khi căng thẳng",
+   "layer": "thoi_quen"
   },
   {
    "id": "khong_doi",
@@ -672,7 +758,9 @@
    },
    "note": {
     "mun_ke": "Nguồn chỉ mô tả"
-   }
+   },
+   "short": "Không đổi suốt nhiều tháng",
+   "layer": "tinh_trang"
   },
   {
    "id": "san_sui",
@@ -711,7 +799,8 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Bề mặt sần sùi"
   },
   {
    "id": "hat_trang",
@@ -753,7 +842,8 @@
    "note": {
     "mun_thit": "Chỉ 1,6% màu trắng, đa số màu da; hạ từ 0,20",
     "mun_ke": "Nguồn chỉ mô tả (định nghĩa)"
-   }
+   },
+   "short": "Hạt trắng cứng như hạt gạo"
   },
   {
    "id": "bong_vay",
@@ -792,7 +882,8 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Bong vảy, đóng vảy"
   },
   {
    "id": "vi_tri",
@@ -848,7 +939,9 @@
     "mun_thit": "Quy đổi từ tỷ lệ có tổn thương về tổng 1",
     "mun_nam": "Trán 83,7%, má 77% (71/92), cằm 54,3%; quy đổi về tổng 1, chừa phần mũi và mắt",
     "mun_trung_ca": "Trán 44,7%, má 80,3%, cằm 63,2%; quy đổi về tổng 1, chừa phần mũi và mắt"
-   }
+   },
+   "short": "Vị trí nhiều nhất",
+   "layer": "tinh_trang"
   },
   {
    "id": "thoi_gian",
@@ -895,7 +988,9 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Thời gian bị",
+   "layer": "tinh_trang"
   },
   {
    "id": "tuoi",
@@ -942,7 +1037,836 @@
     "mun_coc": "UOC_LUONG",
     "khac": "UOC_LUONG"
    },
-   "note": {}
+   "note": {},
+   "short": "Nhóm tuổi",
+   "layer": "tinh_trang"
+  },
+  {
+   "id": "dien_tien",
+   "text": "Gần đây mụn đang thế nào?",
+   "options": [
+    {
+     "id": "nang_len",
+     "label": "Nặng lên"
+    },
+    {
+     "id": "on_dinh",
+     "label": "Không đổi"
+    },
+    {
+     "id": "do_dan",
+     "label": "Đỡ dần"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.35, 0.4, 0.25],
+    "mun_nam": [0.5, 0.3, 0.2],
+    "viem_nang_long": [0.4, 0.3, 0.3],
+    "mun_corticoid": [0.55, 0.3, 0.15],
+    "rosacea": [0.4, 0.4, 0.2],
+    "mun_ke": [0.15, 0.7, 0.15],
+    "mun_thit": [0.15, 0.75, 0.1],
+    "mun_coc": [0.3, 0.5, 0.2],
+    "khac": [0.35, 0.4, 0.25]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "WART_MOTA",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "mun_coc": "Mụn cóc có thể tự lặn; số liệu là mụn cóc nói chung ở trẻ em"
+   },
+   "short": "Diễn tiến gần đây"
+  },
+  {
+   "id": "khau_trang",
+   "text": "Bạn có đeo khẩu trang nhiều giờ mỗi ngày không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.5, 0.5],
+    "mun_nam": [0.5, 0.5],
+    "viem_nang_long": [0.5, 0.5],
+    "mun_corticoid": [0.4, 0.6],
+    "rosacea": [0.5, 0.5],
+    "mun_ke": [0.4, 0.6],
+    "mun_thit": [0.4, 0.6],
+    "mun_coc": [0.4, 0.6],
+    "khac": [0.4, 0.6]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {},
+   "short": "Đeo khẩu trang nhiều giờ"
+  },
+  {
+   "id": "cham_mat",
+   "text": "Bạn có hay sờ, nặn mụn hoặc áp điện thoại vào má không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.6, 0.4],
+    "mun_nam": [0.5, 0.5],
+    "viem_nang_long": [0.55, 0.45],
+    "mun_corticoid": [0.5, 0.5],
+    "rosacea": [0.45, 0.55],
+    "mun_ke": [0.45, 0.55],
+    "mun_thit": [0.45, 0.55],
+    "mun_coc": [0.55, 0.45],
+    "khac": [0.45, 0.55]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {},
+   "short": "Hay sờ, nặn mặt",
+   "layer": "thoi_quen"
+  },
+  {
+   "id": "toc_mai",
+   "text": "Tóc mái hoặc dầu dưỡng tóc có hay chạm vào trán, má không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.4, 0.6],
+    "mun_nam": [0.35, 0.65],
+    "viem_nang_long": [0.3, 0.7],
+    "mun_corticoid": [0.3, 0.7],
+    "rosacea": [0.3, 0.7],
+    "mun_ke": [0.3, 0.7],
+    "mun_thit": [0.3, 0.7],
+    "mun_coc": [0.3, 0.7],
+    "khac": [0.3, 0.7]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {},
+   "short": "Tóc chạm vào mặt"
+  },
+  {
+   "id": "trang_diem",
+   "text": "Bạn có trang điểm thường xuyên không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.5, 0.5],
+    "mun_nam": [0.4, 0.6],
+    "viem_nang_long": [0.4, 0.6],
+    "mun_corticoid": [0.45, 0.55],
+    "rosacea": [0.25, 0.75],
+    "mun_ke": [0.4, 0.6],
+    "mun_thit": [0.4, 0.6],
+    "mun_coc": [0.4, 0.6],
+    "khac": [0.4, 0.6]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "ROS_SKIN,ROS_TR",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "rosacea": "31,7% (Trung Quốc) và 15% (Thổ Nhĩ Kỳ)",
+    "mun_ke": "Hạ về mức chung: chưa có nguồn nối mỹ phẩm với mụn kê"
+   },
+   "short": "Trang điểm thường xuyên"
+  },
+  {
+   "id": "cha_xat",
+   "text": "Bạn có rửa mặt nhiều lần, chà mạnh hoặc tẩy da chết thường xuyên không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.4, 0.6],
+    "mun_nam": [0.35, 0.65],
+    "viem_nang_long": [0.35, 0.65],
+    "mun_corticoid": [0.4, 0.6],
+    "rosacea": [0.25, 0.75],
+    "mun_ke": [0.3, 0.7],
+    "mun_thit": [0.3, 0.7],
+    "mun_coc": [0.3, 0.7],
+    "khac": [0.3, 0.7]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "ROS_SKIN,ROS_TR",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "rosacea": "Rửa mặt từ 2 lần/ngày 24,4%; tẩy da chết 19,4%; peel 5%"
+   },
+   "short": "Rửa mặt, chà xát mạnh"
+  },
+  {
+   "id": "retinoid",
+   "text": "Bạn có đang bôi retinoid (adapalene, tretinoin, retinol) không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.06, 0.94],
+    "mun_nam": [0.03, 0.97],
+    "viem_nang_long": [0.03, 0.97],
+    "mun_corticoid": [0.03, 0.97],
+    "rosacea": [0.02, 0.98],
+    "mun_ke": [0.03, 0.97],
+    "mun_thit": [0.02, 0.98],
+    "mun_coc": [0.02, 0.98],
+    "khac": [0.03, 0.97]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "MF320",
+    "mun_nam": "MF320",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "mun_trung_ca": "5,3% đang bôi retinoid khi đến khám",
+    "mun_nam": "2,2%",
+    "viem_nang_long": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "mun_corticoid": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "rosacea": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "mun_ke": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "mun_thit": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "mun_coc": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá",
+    "khac": "Ước lượng, hạ theo tỉ lệ cùng mức với mụn trứng cá"
+   },
+   "short": "Bôi retinoid"
+  },
+  {
+   "id": "bpo_bha",
+   "text": "Bạn có đang dùng benzoyl peroxide, BHA hoặc AHA không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.4, 0.6],
+    "mun_nam": [0.25, 0.75],
+    "viem_nang_long": [0.3, 0.7],
+    "mun_corticoid": [0.3, 0.7],
+    "rosacea": [0.2, 0.8],
+    "mun_ke": [0.3, 0.7],
+    "mun_thit": [0.2, 0.8],
+    "mun_coc": [0.2, 0.8],
+    "khac": [0.3, 0.7]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "MF320",
+    "mun_nam": "MF320",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "mun_trung_ca": "39,9% đang bôi BPO; chưa có số cho BHA, AHA",
+    "mun_nam": "25,0%"
+   },
+   "short": "Dùng BPO, BHA hoặc AHA",
+   "layer": "san_pham"
+  },
+  {
+   "id": "isotretinoin",
+   "text": "Bạn có đang uống isotretinoin (Acnotin, Roaccutane…) không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.08, 0.92],
+    "mun_nam": [0.03, 0.97],
+    "viem_nang_long": [0.03, 0.97],
+    "mun_corticoid": [0.03, 0.97],
+    "rosacea": [0.03, 0.97],
+    "mun_ke": [0.03, 0.97],
+    "mun_thit": [0.03, 0.97],
+    "mun_coc": [0.03, 0.97],
+    "khac": [0.03, 0.97]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {},
+   "short": "Uống isotretinoin",
+   "layer": "san_pham"
+  },
+  {
+   "id": "tranh_thai",
+   "text": "Bạn có đang dùng hoặc vừa ngừng thuốc tránh thai không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.15, 0.85],
+    "mun_nam": [0.1, 0.9],
+    "viem_nang_long": [0.1, 0.9],
+    "mun_corticoid": [0.1, 0.9],
+    "rosacea": [0.1, 0.9],
+    "mun_ke": [0.1, 0.9],
+    "mun_thit": [0.1, 0.9],
+    "mun_coc": [0.1, 0.9],
+    "khac": [0.1, 0.9]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {},
+   "short": "Thuốc tránh thai"
+  },
+  {
+   "id": "kem_day",
+   "text": "Bạn có hay dùng kem nền, kem chống nắng dày hoặc dầu dưỡng da không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.45, 0.55],
+    "mun_nam": [0.4, 0.6],
+    "viem_nang_long": [0.35, 0.65],
+    "mun_corticoid": [0.4, 0.6],
+    "rosacea": [0.35, 0.65],
+    "mun_ke": [0.35, 0.65],
+    "mun_thit": [0.35, 0.65],
+    "mun_coc": [0.35, 0.65],
+    "khac": [0.35, 0.65]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "UOC_LUONG_NGU_CANH",
+    "rosacea": "ROS_SKIN",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "rosacea": "Kem nền 34,8%",
+    "mun_ke": "Hạ về mức chung: chưa có nguồn"
+   },
+   "short": "Kem nền, kem dày"
+  },
+  {
+   "id": "doi_san_pham",
+   "text": "Bạn có thêm hoặc đổi sản phẩm bôi mặt trong 4 tuần trước khi nổi mụn không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.35, 0.65],
+    "mun_nam": [0.3, 0.7],
+    "viem_nang_long": [0.3, 0.7],
+    "mun_corticoid": [0.3, 0.7],
+    "rosacea": [0.35, 0.65],
+    "mun_ke": [0.3, 0.7],
+    "mun_thit": [0.15, 0.85],
+    "mun_coc": [0.15, 0.85],
+    "khac": [0.4, 0.6]
+   },
+   "image_overlap": false,
+   "opqrst": "C",
+   "power": 0.5,
+   "source": {
+    "mun_trung_ca": "UOC_LUONG_NGU_CANH",
+    "mun_nam": "UOC_LUONG_NGU_CANH",
+    "viem_nang_long": "UOC_LUONG_NGU_CANH",
+    "mun_corticoid": "TSDF_VN85",
+    "rosacea": "UOC_LUONG_NGU_CANH",
+    "mun_ke": "UOC_LUONG_NGU_CANH",
+    "mun_thit": "UOC_LUONG_NGU_CANH",
+    "mun_coc": "UOC_LUONG_NGU_CANH",
+    "khac": "UOC_LUONG_NGU_CANH"
+   },
+   "note": {
+    "mun_corticoid": "62,4% đã dùng kem trên 6 tháng nên ít khi là sản phẩm mới trong 4 tuần"
+   },
+   "short": "Mới đổi sản phẩm bôi mặt"
+  },
+  {
+   "id": "seo_cu",
+   "opqrst": "S",
+   "image_overlap": false,
+   "text": "Những nốt mụn cũ có để lại sẹo lõm (rỗ) hoặc sẹo lồi không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.55, 0.45],
+    "mun_nam": [0.1, 0.9],
+    "viem_nang_long": [0.2, 0.8],
+    "mun_corticoid": [0.03, 0.97],
+    "rosacea": [0.05, 0.95],
+    "mun_ke": [0.03, 0.97],
+    "mun_thit": [0.03, 0.97],
+    "mun_coc": [0.03, 0.97],
+    "khac": [0.1, 0.9]
+   },
+   "source": {
+    "mun_trung_ca": "SMCGES",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "TSDF316,TSDF250",
+    "rosacea": "UOC_LUONG",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "mun_trung_ca": "52,8%",
+    "mun_corticoid": "Sẹo teo 1,5%; sẹo trắng 2,8%"
+   },
+   "short": "Để lại sẹo",
+   "reader": false
+  },
+  {
+   "id": "do_nen",
+   "opqrst": "Q",
+   "image_overlap": true,
+   "text": "Ngoài các nốt mụn, má hoặc mũi có đỏ gần như liên tục, kể cả lúc không có mụn không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.15, 0.85],
+    "mun_nam": [0.1, 0.9],
+    "viem_nang_long": [0.1, 0.9],
+    "mun_corticoid": [0.85, 0.15],
+    "rosacea": [0.9, 0.1],
+    "mun_ke": [0.05, 0.95],
+    "mun_thit": [0.05, 0.95],
+    "mun_coc": [0.05, 0.95],
+    "khac": [0.3, 0.7]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "TSDF250",
+    "rosacea": "ROS254",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "mun_corticoid": "Đỏ da khi khám 85,6%",
+    "rosacea": "Đỏ mặt dai dẳng 90,55%"
+   },
+   "short": "Đỏ da liên tục"
+  },
+  {
+   "id": "mat_kho",
+   "opqrst": "Q",
+   "image_overlap": false,
+   "text": "Mắt bạn có hay khô, cộm như có cát (không phải do đau mắt đỏ hay dị ứng) không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.25, 0.75],
+    "mun_nam": [0.25, 0.75],
+    "viem_nang_long": [0.25, 0.75],
+    "mun_corticoid": [0.25, 0.75],
+    "rosacea": [0.5, 0.5],
+    "mun_ke": [0.25, 0.75],
+    "mun_thit": [0.25, 0.75],
+    "mun_coc": [0.25, 0.75],
+    "khac": [0.25, 0.75]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "UOC_LUONG",
+    "rosacea": "ROS_EYE",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "rosacea": "Cộm 53,9%",
+    "mun_trung_ca": "Các lớp khác lấy theo nhóm chứng không rosacea (24,8%) trong cùng nguồn, không phải số đo riêng từng lớp"
+   },
+   "short": "Mắt khô, cộm"
+  },
+  {
+   "id": "noi_thanh_duong",
+   "opqrst": "R",
+   "image_overlap": false,
+   "text": "Có chỗ nào các nốt mọc nối nhau thành một đường (theo vết gãi, vết cạo) không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.03, 0.97],
+    "mun_nam": [0.03, 0.97],
+    "viem_nang_long": [0.1, 0.9],
+    "mun_corticoid": [0.03, 0.97],
+    "rosacea": [0.03, 0.97],
+    "mun_ke": [0.03, 0.97],
+    "mun_thit": [0.03, 0.97],
+    "mun_coc": [0.6, 0.4],
+    "khac": [0.05, 0.95]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "UOC_LUONG",
+    "rosacea": "UOC_LUONG",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "FW96",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "mun_coc": "Koebner 63,5%"
+   },
+   "short": "Nốt mọc thành đường"
+  },
+  {
+   "id": "tri_khong_do",
+   "opqrst": "P",
+   "image_overlap": false,
+   "text": "Bạn đã dùng thuốc trị mụn đều đặn từ 2-3 tháng trở lên mà mụn không đỡ hoặc nặng hơn không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.15, 0.85],
+    "mun_nam": [0.4, 0.6],
+    "viem_nang_long": [0.35, 0.65],
+    "mun_corticoid": [0.3, 0.7],
+    "rosacea": [0.3, 0.7],
+    "mun_ke": [0.2, 0.8],
+    "mun_thit": [0.2, 0.8],
+    "mun_coc": [0.2, 0.8],
+    "khac": [0.25, 0.75]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "MF_REV22",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "UOC_LUONG",
+    "rosacea": "UOC_LUONG",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "mun_nam": "40,5% từng điều trị không đỡ",
+    "viem_nang_long": "Viêm nang lông Gram âm thường gặp ở người uống kháng sinh trị mụn lâu ngày; chưa có tỉ lệ"
+   },
+   "short": "Trị mụn lâu không đỡ"
+  },
+  {
+   "id": "long_moc",
+   "opqrst": "Q",
+   "image_overlap": false,
+   "text": "Từ khi bôi loại kem đó, lông tơ trên mặt có mọc nhiều và đậm hơn trước không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.05, 0.95],
+    "mun_nam": [0.05, 0.95],
+    "viem_nang_long": [0.05, 0.95],
+    "mun_corticoid": [0.35, 0.65],
+    "rosacea": [0.05, 0.95],
+    "mun_ke": [0.05, 0.95],
+    "mun_thit": [0.05, 0.95],
+    "mun_coc": [0.05, 0.95],
+    "khac": [0.05, 0.95]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "UOC_LUONG",
+    "mun_corticoid": "TSDF250,TSDF316",
+    "rosacea": "UOC_LUONG",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {
+    "mun_corticoid": "Hai nguồn: 62,4% và 6,6%; lấy giữa"
+   },
+   "short": "Lông mặt mọc nhiều hơn",
+   "requires": {
+    "kem_tron": "co"
+   }
+  },
+  {
+   "id": "long_quap",
+   "opqrst": "Q",
+   "image_overlap": false,
+   "text": "Ở các nốt vùng cằm, cổ hoặc má dưới, bạn có thấy sợi lông mọc quặp ngược vào trong da không?",
+   "options": [
+    {
+     "id": "co",
+     "label": "Có"
+    },
+    {
+     "id": "khong",
+     "label": "Không"
+    }
+   ],
+   "p": {
+    "mun_trung_ca": [0.05, 0.95],
+    "mun_nam": [0.05, 0.95],
+    "viem_nang_long": [0.5, 0.5],
+    "mun_corticoid": [0.05, 0.95],
+    "rosacea": [0.05, 0.95],
+    "mun_ke": [0.05, 0.95],
+    "mun_thit": [0.05, 0.95],
+    "mun_coc": [0.05, 0.95],
+    "khac": [0.05, 0.95]
+   },
+   "source": {
+    "mun_trung_ca": "UOC_LUONG",
+    "mun_nam": "UOC_LUONG",
+    "viem_nang_long": "PFB_REV_MOTA",
+    "mun_corticoid": "UOC_LUONG",
+    "rosacea": "UOC_LUONG",
+    "mun_ke": "UOC_LUONG",
+    "mun_thit": "UOC_LUONG",
+    "mun_coc": "UOC_LUONG",
+    "khac": "UOC_LUONG"
+   },
+   "note": {},
+   "short": "Lông mọc quặp vào da",
+   "requires": {
+    "cao_rau": "co"
+   }
   }
  ]
 }

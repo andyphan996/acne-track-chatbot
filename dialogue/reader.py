@@ -32,7 +32,12 @@ NOTES = SCREENING_NOTES | {
     "thai_bu": ("Đang mang thai hoặc cho con bú", _YN),
     "gioi_tinh": ("Giới tính của người bị mụn", {"nam": "Nam", "nu": "Nữ"}),
 }
-VALUES = {q: [o["id"] for o in d["options"]] + [UNKNOWN] for q, d in BANK["by_id"].items()}
+# Bộ đọc bản 3 học mọi câu trong ngân hàng; "seo_cu" lấy từ ghi chú "seo" (xem split).
+VALUES = {
+    q: [o["id"] for o in d["options"]] + [UNKNOWN]
+    for q, d in BANK["by_id"].items()
+    if d.get("reader", True)
+}
 VALUES |= {n: list(options) for n, (_, options) in NOTES.items()}
 SYSTEM = ("Đọc tin nhắn về mụn trên mặt. Trả về JSON gồm các thông tin người dùng nói rõ về tình trạng "
           "của họ. Không suy đoán. Không có thông tin nào thì trả về {}.")
@@ -72,7 +77,13 @@ def split(read: dict) -> dict:
     screening = [n for n in SCREENING_NOTES if read.get(n) == "co"]
     if read.get("mun_boc") == "co" and read.get("dau") == "co":
         screening.append("not_sung_dau")
-    return {"facts": {q: v for q, v in read.items() if q in BANK["by_id"]}, "screening": screening,
+    facts = {q: v for q, v in read.items() if q in BANK["by_id"]}
+    # Ghi chú đã có của bộ đọc trùng nghĩa với câu trong ngân hàng.
+    if read.get("seo") in ("co", "khong"):
+        facts.setdefault("seo_cu", read["seo"])
+    if read.get("nan_mun") == "co":
+        facts.setdefault("cham_mat", "co")
+    return {"facts": facts, "screening": screening,
             "notes": {n: v for n, v in read.items() if n in NOTES and n not in SCREENING_NOTES}}
 
 

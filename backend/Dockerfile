@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir -r /tmp/r.txt
 RUN useradd --create-home --uid 1000 app && install -d -o app -g app -m 700 /data
 ADD --chmod=644 https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/onnx/model_quantized.onnx /opt/e5/model.onnx
 ADD --chmod=644 https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json /opt/e5/tokenizer.json
+RUN chmod 755 /opt/e5
 ENV E5_DIR=/opt/e5 DATA_DIR=/data USER=app TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor MPLCONFIGDIR=/tmp/mpl
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 YOLO_OFFLINE=1 YOLO_CONFIG_DIR=/tmp/yolo
 COPY console_utf8.py ./

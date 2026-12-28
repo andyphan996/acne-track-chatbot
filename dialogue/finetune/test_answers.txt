@@ -36,7 +36,7 @@ noi_tiet|noi_tiet=co|cứ tới mùa thi là mặt thành bãi chiến trường
 noi_tiet|noi_tiet=co|trước ngày đèn đỏ là biết liền
 noi_tiet|noi_tiet=khong|chả theo quy luật nào, ngủ sớm vẫn lên
 khong_doi|khong_doi=co|từ lúc phát hiện tới giờ nó vẫn lì ra đó
-khong_doi|khong_doi=khong|sáng thấy 2 nốt chiều thành 5 nốt
+khong_doi|khong_doi=khong,dien_tien=nang_len|sáng thấy 2 nốt chiều thành 5 nốt
 san_sui|san_sui=co|rờ vô như giấy nhám
 san_sui|san_sui=khong|rờ trơn tuột à
 hat_trang|hat_trang=co|giống mấy hạt tấm nằm dưới da, cưng cứng

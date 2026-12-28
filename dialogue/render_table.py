@@ -8,7 +8,7 @@ HEAD = ["Trứng cá", "Nấm", "Nang lông", "Corticoid", "Rosacea", "Mụn kê
 
 
 def kind(source):
-    if source == "UOC_LUONG":
+    if source.startswith("UOC_LUONG"):
         return "est"
     return "desc" if all(s.endswith("_MOTA") for s in source.split(",")) else "num"
 
@@ -24,12 +24,16 @@ def render(bank):
            "Sinh tự động từ `data/questions.json`, không sửa tay. **In đậm**: dựa trên số liệu nghiên cứu (có thể đã điều chỉnh, xem Ghi chú). "
            "Dấu °: nguồn chỉ mô tả, con số là ước lượng. Còn lại: ước lượng của nhóm, chưa được bác sĩ xác nhận.", "",
            '## Câu có/không: P("Có" | loại mụn)', "", "| Câu hỏi | " + " | ".join(HEAD) + " |", sep]
+    def title(q):
+        # Câu bổ sung ngữ cảnh chỉ hỏi trên màn chụp ảnh và có trọng số riêng.
+        return f"`{q['id']}` {q['text']}" + (f" *(ngữ cảnh, trọng số {q['power']:g})*".replace(".", ",") if "power" in q else "")
+
     for q in bank["questions"]:
         if len(q["options"]) == 2:
-            out.append(f"| `{q['id']}` {q['text']} | " + " | ".join(cell(q, c, 0) for c in classes) + " |")
+            out.append(f"| {title(q)} | " + " | ".join(cell(q, c, 0) for c in classes) + " |")
     for q in bank["questions"]:
         if len(q["options"]) > 2:
-            out += ["", f"## `{q['id']}` {q['text']}", "", "| Trả lời | " + " | ".join(HEAD) + " |", sep]
+            out += ["", f"## {title(q)}", "", "| Trả lời | " + " | ".join(HEAD) + " |", sep]
             out += [f"| {o['label']} | " + " | ".join(cell(q, c, i) for c in classes) + " |" for i, o in enumerate(q["options"])]
     out += ["", "## Ghi chú từng ô", "", "| Câu hỏi | Loại mụn | Nguồn | Ghi chú |", "|---|---|---|---|"]
     names = dict(zip(classes, HEAD))

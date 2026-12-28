@@ -4,6 +4,7 @@ import { nextReminder, readLocal, writeLocal } from './local'
 import { VIEWS, ViewTabs, hasView, imagePath } from './views'
 import { scoreFromQualityReport } from './ekyc'
 import EkycCamera from './EkycCamera'
+import ContextLayers from './ContextLayers'
 import './ekyc.css'
 import {
   Camera,
@@ -88,7 +89,7 @@ function unassignedReason(item) {
   return 'Không thể tự xếp vào một trong 3 góc chụp. Bạn có thể chọn lẻ cho góc cần bổ sung.'
 }
 
-export default function Capture({ api, navigate, demo, ready }) {
+export default function Capture({ api, navigate, demo, ready, reader }) {
   // Ảnh từng góc: { source: ảnh gốc, file: ảnh gửi đi, report: kết quả kiểm tra, mirror }
   const [shots, setShots] = useState({})
   const [view, setView] = useState(FRONT)
@@ -109,6 +110,8 @@ export default function Capture({ api, navigate, demo, ready }) {
   const [baselineScan, setBaselineScan] = useState(null)
 
   const [consent, setConsent] = useState(false)
+  // Sau khi bấm phân tích: máy chủ phân tích ảnh, trong lúc đó hỏi 3 lớp câu hỏi (ContextLayers).
+  const [analysing, setAnalysing] = useState(null) // { photos, visit, failed } | null
   const [treatment, setTreatment] = useState(false)
   const [startDate, setStartDate] = useState('')
 
@@ -430,6 +433,7 @@ export default function Capture({ api, navigate, demo, ready }) {
     const photos = Object.values(passed).filter(Boolean).length
     setBusy(photos > 1 ? `Đang phân tích ${photos} ảnh, sẽ lâu hơn một ảnh…` : 'Đang phân tích…')
     setError('')
+    setAnalysing({ photos, visit: null, failed: '' })
     try {
       const visit = await api('/api/scans', {
         method: 'POST',
@@ -439,14 +443,27 @@ export default function Capture({ api, navigate, demo, ready }) {
       if (ticket !== task.current || controller.signal.aborted || location.hash !== startRoute)
         return
       if (!visit.demo) writeLocal('remindAt', nextReminder(visit.created_at).toISOString())
-      navigate('chat/' + visit.id)
+      setAnalysing((a) => a && { ...a, visit })
     } catch (e) {
-      if (ticket === task.current) setError(e.message)
+      if (ticket === task.current) {
+        setError(e.message)
+        setAnalysing((a) => a && { ...a, failed: e.message })
+      }
     } finally {
       if (ticket === task.current) setBusy('')
     }
   }
 
+  if (analysing)
+    return (
+      <ContextLayers
+        api={api}
+        navigate={navigate}
+        reader={reader}
+        {...analysing}
+        onBack={() => setAnalysing(null)}
+      />
+    )
   const scoreInfo = report ? readinessMeta(report) : null
   const treatmentMissingDate = treatment && !startDate
   const treatmentFutureDate = treatment && Boolean(startDate) && startDate > today

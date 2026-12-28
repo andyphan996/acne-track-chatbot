@@ -62,10 +62,16 @@ def check(screening=(), facts=None, counts_by_type=None):
         add("tram_cam", "warn", "Bạn có thể chia sẻ với người mình tin tưởng và nên tìm hỗ trợ từ bác sĩ hoặc chuyên gia sức khỏe tâm thần sớm.")
     if "thai_bu" in s:
         add("thai_bu", "warn", "Khi mang thai hoặc cho con bú, hãy hỏi bác sĩ trước khi dùng sản phẩm điều trị mụn.")
-    if "seo" in s:
+    # Câu "seo_cu" trong ngân hàng câu hỏi cùng nghĩa với ghi chú "seo" của bộ đọc.
+    if "seo" in s or facts.get("seo_cu") == "co":
         add("seo", "warn", "Mụn đang để lại sẹo. Bạn nên khám bác sĩ da liễu sớm để hạn chế sẹo thêm.")
     if "ram_long_kinh_nguyet" in s:
         add("noi_tiet", "warn", "Mụn kèm rậm lông hoặc kinh nguyệt không đều có thể liên quan nội tiết. Bạn nên đi khám.")
+    # https://www.nhs.uk/medicines/isotretinoin-roaccutane/
+    if facts.get("isotretinoin") == "co":
+        add("isotretinoin", "warn", "Bạn đang uống isotretinoin. Thuốc này cần bác sĩ kê đơn và theo dõi. "
+            "Không tự dùng thêm sản phẩm trị mụn khác, tránh mang thai khi dùng thuốc, "
+            "và báo ngay cho bác sĩ nếu tâm trạng thay đổi.")
     if facts.get("kem_tron") == "co":
         add("corticoid", "warn", "Bạn có dùng loại kem có thể chứa corticoid. Bạn nên mang sản phẩm đi khám sớm để bác sĩ hướng dẫn cách ngừng an toàn.")
     return out

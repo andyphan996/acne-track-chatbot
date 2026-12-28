@@ -15,7 +15,8 @@ from ..reader import VALUES, parse, prompt, target
 from .traps import Traps
 
 HERE = Path(__file__).parent
-Q = load()["by_id"]
+# Các câu model đọc chữ được train ("seo_cu" lấy từ ghi chú "seo" nên không học riêng).
+Q = {k: q for k, q in load()["by_id"].items() if q.get("reader", True)}
 YN = [q for q in Q if [o["id"] for o in Q[q]["options"]] == ["co", "khong"]]
 N_TRAIN, N_VAL, VAL_SHARE = 14000, 1000, 0.15
 ABBR = {"không": ["k", "ko", "kh", "hok", "khong"], "được": ["dc", "đc"], "mình": ["mk", "mik"], "em": ["e"],
@@ -247,7 +248,9 @@ def build(seed=7):
         else:
             mentions[a, b] = s
     tests = {"test_real": load_test("test_real.txt"), "test_answers": load_test("test_answers.txt"),
-             "test_final": load_test("test_final.txt")}
+             "test_final": load_test("test_final.txt"), "test_v3": load_test("test_v3.txt")}
+    if (HERE / "test_hh.txt").exists():  # chỉ có ở máy, không commit
+        tests["test_hh"] = load_test("test_hh.txt")
     blocked = {plain(r["cau"]).lower().strip(" .") for t in tests.values() for r in t if len(r["cau"].split()) > 2}
     data, seen = {}, set()
     for source in [mentions, answers]:  # câu gốc trùng nguyên văn câu test thì không dùng

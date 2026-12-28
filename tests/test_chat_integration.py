@@ -45,6 +45,8 @@ def test_screening_requires_unambiguous_choices(vision, payload):
 def test_checked_suggestion_needs_explicit_confirmation(vision):
     chat = start(vision)
     assert chat["output"]["checked"] == ["not_sung_dau"]
+    # Cờ đỏ chạy ngầm: chỉ hỏi xác nhận đúng dấu hiệu ảnh gợi ý, không hiện cả danh sách.
+    assert [o["id"] for o in chat["output"]["options"]] == ["not_sung_dau"]
     advance(chat, Reply(revision=0, choices=[]))
     assert chat["output"]["question_id"] == "kem_tron"
     assert chat["state"]["screening"] == []
@@ -52,7 +54,8 @@ def test_checked_suggestion_needs_explicit_confirmation(vision):
     restored = resume(vision, json.loads(json.dumps(chat)))
     advance(restored, Reply(revision=1, reported=["sung_lan"], message="Mình bị sưng quanh mắt"))
     assert restored["output"]["red_flag"] == "sung_lan"
-    assert len(restored["messages"]) == 4
+    # Câu hỏi, trả lời, phản hồi "Cảm ơn bạn đã xác nhận", rồi câu hỏi và trả lời dẫn tới cờ đỏ.
+    assert len(restored["messages"]) == 5 and restored["messages"][2]["kind"] == "ack"
 
 
 @pytest.mark.parametrize("message", ["Sưng đỏ lan nhanh", "Tôi bị sưng quanh mắt"])
@@ -128,7 +131,7 @@ def test_reader_and_followup_agree(finished, message, expected):
 @pytest.mark.parametrize("field", ["screening", "reported"])
 def test_legacy_confirmed_flag_survives_missing_m3(field):
     empty = {"acne_type_probs": {}, "counts_by_type": {}}
-    assert "Chưa phát hiện" in start(empty)["output"]["next_question"]
+    assert "chưa cho thấy tổn thương" in start(empty)["output"]["answer"]
     restored = resume(empty, {field: ["sot"], "result": {"done": True}})
     assert restored["output"]["red_flag"] == "sot"
     with pytest.raises(HTTPException) as error:
@@ -149,25 +152,26 @@ def test_confirmed_followup_warning_is_visible_in_saved_message(finished):
 
 
 @pytest.mark.parametrize("counts", [{}, {"nodule": 0, "papule": 0}])
-def test_empty_photo_still_screens_and_supports_generic_questions(vision, counts):
+def test_empty_photo_supports_generic_questions_and_hidden_screening(vision, counts):
     vision["counts_by_type"] = counts
     chat = start(vision)
-    assert not chat["output"]["done"] and chat["output"]["question_id"] == "sang_loc"
-    assert chat["output"]["probs"] == {} and not chat["output"]["possibilities"]
-    advance(chat, Reply(revision=0, choices=[]))
+    # Không hiện danh sách sàng lọc: ảnh không có tổn thương thì kết thúc, vẫn cho hỏi thêm.
     assert chat["output"]["done"] and not chat["output"]["acne_type_set"]
-    advance(chat, Reply(revision=1, question="Rửa mặt thế nào?"))
+    assert chat["output"]["probs"] == {} and not chat["output"]["possibilities"]
+    advance(chat, Reply(revision=0, question="Rửa mặt thế nào?"))
     assert chat["output"]["answer"] and not chat["output"]["possibilities"]
-    advance(chat, Reply(revision=2, question="Bị sốt và sưng quanh mắt thì phải làm sao?"))
+    advance(chat, Reply(revision=1, question="Bị sốt và sưng quanh mắt thì phải làm sao?"))
     assert set(chat["output"]["checked"]) == {"sot", "sung_lan"}
-    advance(chat, Reply(revision=3, choices=["sot"]))
+    assert {o["id"] for o in chat["output"]["options"]} == {"sot", "sung_lan"}
+    advance(chat, Reply(revision=2, choices=["sot"]))
     assert chat["output"]["red_flag"] == "sot"
 
 
-def test_old_empty_photo_can_now_screen():
+def test_old_empty_photo_record_reopens_for_questions():
     vision = {"counts_by_type": {}, "acne_type_probs": {}}
     old = {"state": vision, "output": {"done": True, "answer": "Cũ"}, "messages": []}
-    assert resume(vision, old)["output"]["question_id"] == "sang_loc"
+    out = resume(vision, old)["output"]
+    assert out["done"] and not out["red_flag"] and "chưa cho thấy tổn thương" in out["answer"]
 
 
 def test_notes_reload_and_undo_one_turn(vision):

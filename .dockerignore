@@ -28,3 +28,8 @@ frontend/*.test.*
 !frontend/public/guide.png
 !frontend/public/mark.svg
 !frontend/public/report-print.js
+# Trang thử nghiệm KH10 (dialogue/kiemthu/compose.yml): thẻ vai đọc cases.tsv qua evaluate.load_cases.
+!dialogue/evaluate.py
+!dialogue/data/cases.tsv
+!dialogue/kiemthu/*.py
+!dialogue/kiemthu/static/index.html

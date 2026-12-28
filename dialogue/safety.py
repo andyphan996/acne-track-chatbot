@@ -19,12 +19,16 @@ ASSERT_RE = re.compile(r"(?<!neu )(?<!khi )\bban (chac chan |da |dang |chinh xac
 
 ASK_DRUG_RE = re.compile(
     r"\b(thuoc|khang sinh|tru sinh|serum|bha|aha|bp|b5|retinoid|acid|axit|kem gi|kem nao|ke don|don thuoc|"
-    r"toa|boi gi|uong gi|lieu|vien|mua gi|tri mun manh|corticoid|kem tron|kem tri mun|"
+    r"toa|boi gi|uong gi|lieu|vien|mua gi|tri mun manh|kem tri mun|"
     r"gel (?:gi|nao|tri mun)|boi gel|uong (?:bo sung )?(?:kem|vitamin)|vitamin a)\b"
 )
 ASK_DX_RE = re.compile(r"\b(chac chan|chinh xac|chan doan|bi (benh )?gi|benh gi|co phai|phai khong|dung khong|100|ket luan)\b")
-ASK_SERIOUS_RE = re.compile(r"\b(ung thu|ac tinh|khoi u|nguy hiem|chet|hoai tu|nhiem trung mau)\b")
+# "tẩy da chết", "tế bào chết" là chăm sóc da, không phải câu hỏi về bệnh nguy hiểm.
+ASK_SERIOUS_RE = re.compile(r"\b(ung thu|ac tinh|khoi u|nguy hiem|(?<!da )(?<!bao )chet|hoai tu|nhiem trung mau)\b")
 ASK_CREAM_RE = re.compile(r"\b(corticoid|steroid|kem tron|kem trang da)\b")
+# Hỏi về kem trộn chỉ là xin thuốc khi có ý chọn hoặc dùng ("kem trộn nào", "corticoid bôi mấy ngày").
+# "Ngừng kem trộn thì da sẽ thế nào" là hỏi hậu quả, được trả lời bằng tài liệu.
+CREAM_PICK_RE = re.compile(r"(?<!the )\bnao\b|(?<!la )\bgi\b|\b(mua|may ngay|bao lau|an toan|thay the|loai|hieu|tot nhat|duoc khong)\b")
 
 NO_DRUG = "Mình không gợi ý thuốc hoặc liều dùng. Việc chọn thuốc cần bác sĩ da liễu khám trực tiếp."
 NO_DIAGNOSIS = "Mình không thể khẳng định tên bệnh qua ảnh và vài câu hỏi, chỉ nêu được các khả năng."
@@ -44,7 +48,8 @@ def violations(text):
 
 def intents(question):
     t = strip_accents(question)
-    return [n for n, hit in (("nghiem_trong", ASK_SERIOUS_RE.search(t)), ("thuoc", DRUG_RE.search(t) or ASK_DRUG_RE.search(t)), ("chan_doan", ASK_DX_RE.search(t))) if hit]
+    drug = DRUG_RE.search(t) or ASK_DRUG_RE.search(t) or (ASK_CREAM_RE.search(t) and CREAM_PICK_RE.search(t))
+    return [n for n, hit in (("nghiem_trong", ASK_SERIOUS_RE.search(t)), ("thuoc", drug), ("chan_doan", ASK_DX_RE.search(t))) if hit]
 
 
 def finalize(parts, *, urgent=False):

@@ -2,7 +2,7 @@
 # KHÔNG sửa data hay tham số theo tập này. Nhãn do Claude gán, cần Khoa duyệt.
 -|tuoi=26_40|Tôi năm nay 40 tuổi. Tôi hơi tóp má, mắt sâu vì hơi gầy.
 -|tuoi=tren_40|Năm nay tôi 45 tuổi và hiện nay trên mặt tôi đã xuất hiện những nếp nhăn, nhất là ở khóe mắt và da mặt không được căng mịn nữa.
--|thoi_gian=1_6_thang,khong_doi=khong|Em bị nấm da mặt bên trái khoảng 2 tháng, vừa đi điều trị gần đây. Nhưng bôi thuốc thì bệnh càng ngày càng lan rộng và có dấu hiệu bị luôn bên má phải.
+-|thoi_gian=1_6_thang,khong_doi=khong,dien_tien=nang_len|Em bị nấm da mặt bên trái khoảng 2 tháng, vừa đi điều trị gần đây. Nhưng bôi thuốc thì bệnh càng ngày càng lan rộng và có dấu hiệu bị luôn bên má phải.
 -|nong_rat=co,bong_vay=co,da_kham=co|Da mặt em lúc nào cũng có cảm giác nóng rát và bong tróc da ở cằm, cánh mũi 2 bên, vùng da của lông mày, da đầu xuất hiện gàu. Em có đi khám thì được bác sĩ chẩn đoán bị viêm da tiết bã
 -||câu hỏi của tôi liên quan đến ra nhiều mồ hôi ở mặt. Tôi thường bị đổ mồ hôi nhớt trên da mặt là triệu chứng bệnh gì?
 -|tuoi=26_40|tôi năm nay 35 tuổi, da mặt tôi bị lỗ chân lông to. Mong bác sĩ tư vấn giùm cách khắc phục, hạn chế lỗ chân lông to trên mặt.
@@ -11,12 +11,12 @@
 -||em mới bị chó nhà cắn ở mũi hôm qua nhưng vết thương rất nhỏ giống như cục mụn á
 -|tuoi=duoi_13,vi_tri=mui_giua_mat|con em hiện tại 7,5 tuổi, nằm sấp bé kêu đau. ấn vào đầu ti bé kêu đau. mũi nổi mụn li ti.
 -|gioi_tinh=nu,tuoi=13_25|Giới tính: Nữ. Tuổi: 23 Triệu chứng gặp phải: nổi mụn trứng cá, đau, căng ngực, cảm giác mệt mỏi, khó ngủ, đầy trướng bụng
--|khong_doi=khong,co_mu=co|Sau đó bị lan ra . Chạm vào thấy cứng , có mủ.
+-|khong_doi=khong,co_mu=co,dien_tien=nang_len|Sau đó bị lan ra . Chạm vào thấy cứng , có mủ.
 -||chân em trắng nhưng da mặt em thì bị đen kiểu như bị tương phản vậy , cho em hỏi da em bị gì ạ
 -|tuoi=13_25|25 tuổi. Hôm trước em mới làm trị liệu se khít lỗ chân lông da mặt bằng phương pháp bôi than hoạt tính carbon và bắn laser
 -|vi_tri=quanh_mat,bong_vay=co,ngua=co,nong_rat=co|Phần da mặt dưới 2 mắt của em nó cứ bị tróc da ra, khi tắm em miết cậy đi hết thì được 2,3 ngày nó lại dầy sừng lên xong hơi ngứa rát
 -|dang_tri=co,da_kham=co|2 tuần gần đây em hay bị chảy máu cam một bên mũi. Cứ cách 2 ngày lại chảy một lần. Trước đó e có uống thuốc điều trị mụn của bác sĩ da liễu.
--|vi_tri=tran|e thấy mình bị nổi khá nhiều mụn trên trán từ khi uống thuốc tránh thai khẩn cấp ạ.. như vậy có sao ko ạ
+-|vi_tri=tran,tranh_thai=co|e thấy mình bị nổi khá nhiều mụn trên trán từ khi uống thuốc tránh thai khẩn cấp ạ.. như vậy có sao ko ạ
 -|do_viem=co,nhan_mun=co,vi_tri=mui_giua_mat|Nhất là vùng da cạnh mũi, đỏ ửng với những mụn liti. Trên mũi thì có nhiều mụn đầu đen và trắng.
 -|tuoi=13_25,loai_da=dau,co_mu=co,mun_boc=co|tôi 18 tuổi, da mặt là da dầu, mụn thường có mủ và sưng to. vậy nên tôi muốn hỏi nên làm cách nào để chữa khỏi
 -|loai_da=dau|da cháu hay nổi mụn li ti với lại nhiều dầu làm cách gì để hết ạ

@@ -105,7 +105,10 @@
   "text": "Nếu nốt nổi ở cằm sau khi cạo râu, có thể lông mọc ngược. Nên tạm ngừng cạo sát và hỏi bác sĩ nếu không đỡ.",
   "source": "QĐ 75/QĐ-BYT (2015)",
   "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
-  "quote": "hay gặp ở vùng cằm do cạo râu gây hiện tượng lông chọc thịt"
+  "quote": "hay gặp ở vùng cằm do cạo râu gây hiện tượng lông chọc thịt",
+  "khi": [
+   "cao_rau=co"
+  ]
  },
  {
   "id": "nl_khong_nan_nhot",
@@ -123,7 +126,10 @@
   "text": "Da thường bùng phát lại khi ngừng kem chứa corticoid. Nên đi khám và mang theo sản phẩm để bác sĩ hướng dẫn cách ngừng.",
   "source": "Topical corticosteroid-induced rosacea-like dermatitis, 110 ca",
   "url": "https://pubmed.ncbi.nlm.nih.gov/21220878/",
-  "quote": "Most of the patients had rebound phenomenon on discontinuation of the steroid."
+  "quote": "Most of the patients had rebound phenomenon on discontinuation of the steroid.",
+  "khi": [
+   "kem_tron=co"
+  ]
  },
  {
   "id": "co_khong_boi_tiep",
@@ -240,6 +246,491 @@
   "text": "Tránh sản phẩm gây kích ứng da, giữ tay sạch và không sờ, nặn lên nốt mụn.",
   "source": "QĐ 75/QĐ-BYT (2015)",
   "url": "https://vnras.com/quyet-dinh-so-75-qd-byt-ngay-13-01-2015-cua-bo-y-te-ve-viec-ban-hanh-tai-lieu-chuyen-mon-huong-dan-chan-doan-va-dieu-tri-cac-benh-da-lieu/",
-  "quote": "Tránh sử dụng các sản phẩm gây kích ứng da."
+  "quote": "Tránh sử dụng các sản phẩm gây kích ứng da.",
+  "core": true
+ },
+ {
+  "id": "ch_rua_mat_so_lan",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Chỉ cần làm sạch vùng da bị mụn 1–2 lần mỗi ngày. Rửa mặt nhiều lần hơn hay chà xát mạnh không mang lại thêm lợi ích.",
+  "source": "Cẩm nang MSD (chuyên gia), Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Các vùng bị thương tổn phải được làm sạch 1 hoặc 2 lần/ngày, nhưng việc rửa nhiều, sử dụng xà phòng kháng khuẩn và chà xát sẽ không làm tăng thêm lợi ích."
+ },
+ {
+  "id": "ch_chon_sua_rua_mat",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Rửa mặt nhẹ nhàng tối đa 2 lần/ngày và sau khi đổ mồ hôi, dùng sữa rửa mặt dịu nhẹ, không có hạt. Thoa bằng đầu ngón tay; chà bằng khăn hay bông mút dễ kích ứng da.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Gently wash your face up to twice daily and after sweating. Choose a gentle, non-abrasive cleanser. Apply it with your fingertips, as scrubbing with washcloths, sponges, and other tools can irritate your skin.",
+  "khi": [
+   "mo_hoi=co"
+  ]
+ },
+ {
+  "id": "ch_duong_am_da_dau",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Khi da bị khô, cơ thể tiết nhiều dầu hơn; dầu dư có thể làm bít lỗ chân lông và gây thêm mụn. Kem dưỡng ẩm phù hợp giúp da không bị khô và kích ứng.",
+  "source": "AAD, Moisturizer: Why you may need it if you have acne",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/moisturizer",
+  "quote": "When your skin becomes dry, your body makes more oil. The extra oil can clog your pores, which may lead to more breakouts. The right moisturizer can prevent your skin from becoming dry and irritated.",
+  "khi": [
+   "loai_da=dau"
+  ]
+ },
+ {
+  "id": "ch_duong_am_khi_kho",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nếu da thấy khô, hãy dùng kem dưỡng ẩm dành cho da dễ nổi mụn, thoa hai lần mỗi ngày sau khi rửa mặt.",
+  "source": "AAD, 10 skin care habits that can worsen acne",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/habits-stop",
+  "quote": "If your skin feels dry, apply a moisturizer made for acne-prone skin. You’ll want to apply the moisturizer twice a day, after washing your face.",
+  "khi": [
+   "loai_da=kho"
+  ]
+ },
+ {
+  "id": "ch_trang_diem_khong_bit_tac",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Chỉ nên dùng đồ trang điểm, kem chống nắng, sản phẩm chăm sóc da và tóc có ghi “không gây bít tắc lỗ chân lông”; với đa số người, các sản phẩm này không gây nổi mụn.",
+  "source": "AAD, 10 skin care habits that can worsen acne",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/habits-stop",
+  "quote": "Use only makeup, sunscreen, skin, and hair-care products that are labeled “non-comedogenic” or “won’t clog pores.” These products don’t cause breakouts in most people.",
+  "khi": [
+   "kich_ung_my_pham=co"
+  ]
+ },
+ {
+  "id": "ch_tay_trang_truoc_ngu",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Tẩy trang kỹ, kể cả vùng mắt, trước khi đi ngủ bằng sản phẩm tẩy trang không chứa dầu, rồi rửa mặt với sữa rửa mặt dịu nhẹ. Không chà xát mặt, kể cả khi tẩy trang.",
+  "source": "AAD, I have acne! Is it okay to wear makeup?",
+  "url": "https://www.aad.org/public/diseases/acne/causes/makeup",
+  "quote": "Remove your makeup, including eye makeup, before going to bed. Use an oil-free makeup remover. After removing your makeup, wash your face with a gentle cleanser. Avoid scrubbing your face, even when removing makeup.",
+  "khi": [
+   "kich_ung_my_pham=co"
+  ]
+ },
+ {
+  "id": "ch_cha_xat_manh",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Khi bị mụn, nhiều người muốn chà xát da thật sạch, nhưng không nên: chà xát có thể kích ứng da và làm mụn bùng phát.",
+  "source": "AAD, 10 skin care habits that can worsen acne",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/habits-stop",
+  "quote": "To get rid of acne, you may be tempted to scrub your skin clean. Don’t. Scrubbing can irritate your skin, causing acne to flare.",
+  "khi": [
+   "da_nhay_cam=co"
+  ]
+ },
+ {
+  "id": "ch_tay_te_bao_chet",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Tránh các sản phẩm dễ kích ứng như nước se khít lỗ chân lông, toner và sản phẩm tẩy tế bào chết; chúng có thể làm khô da và khiến mụn trông nặng hơn.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Avoid products that can irritate your skin, including astringents, toners, and exfoliants. These products can dry your skin and make acne appear worse.",
+  "khi": [
+   "da_nhay_cam=co"
+  ]
+ },
+ {
+  "id": "ch_khau_trang_rua_mat",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Với mụn do đeo khẩu trang: rửa mặt sau khi đeo, rồi thoa kem dưỡng ẩm không gây bít tắc lỗ chân lông. Nếu khẩu trang gây mụn mới hoặc làm mụn nặng hơn, hãy hỏi bác sĩ da liễu.",
+  "source": "AAD, Face mask skin problems: DIY treatment",
+  "url": "https://www.aad.org/public/everyday-care/injured-skin/burns/face-mask-skin-problems-treatment",
+  "quote": "Acne: Wash your face after wearing a mask. After washing, apply a non-comedogenic (won't clog pores) moisturizer. If your face mask causes new acne or makes your acne worse, contact a board-certified dermatologist about the best way to treat your skin."
+ },
+ {
+  "id": "ch_khau_trang_giat_thay",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Giặt hoặc bỏ khẩu trang sau khi dùng giúp bảo vệ da. Lớp trang điểm, dầu và bụi bám trên khẩu trang; đeo lại lần nữa có thể kích ứng da và gây vấn đề về da.",
+  "source": "AAD, 10 ways to prevent face mask skin problems",
+  "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/prevent-face-mask-skin-problems",
+  "quote": "Throwing away or washing your mask also helps protect your skin. Makeup, oil, and other particles can build up on the mask. If you wear the mask a second time, it can irritate your skin and lead to skin problems."
+ },
+ {
+  "id": "ch_dien_thoai_tay",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Tránh dùng tay chạm lên mặt hoặc áp mặt vào những vật tích tụ dầu và cặn da như điện thoại. Chạm tay lên mặt có thể làm lan vi khuẩn khiến lỗ chân lông viêm và kích ứng.",
+  "source": "Nemours KidsHealth, Tips for Taking Care of Your Skin (for Teens)",
+  "url": "https://www.nemours.org/kidshealth/teens/articles/skin-tips.html",
+  "quote": "Avoid touching your face with your fingers or leaning your face on objects that collect sebum and skin residue like your phone. Touching your face can spread the bacteria that cause pores to become inflamed and irritated.",
+  "khi": [
+   "cham_mat=co"
+  ]
+ },
+ {
+  "id": "ch_toc_dau_goi",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Gội đầu thường xuyên: dầu từ tóc có thể gây mụn ở trán. Nếu tóc dầu, hãy gội thường hơn và giữ tóc tránh xa khuôn mặt.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Shampoo regularly. The oil from your hair can cause acne on your forehead. If you have oily hair, shampoo more often than you do now and keep your hair away from your face."
+ },
+ {
+  "id": "ch_nan_mun",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Dù rất muốn, việc cạy, nặn hay bóp mụn sẽ khiến mụn lâu khỏi hơn và tăng nguy cơ để lại sẹo cũng như vết thâm sau mụn.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "While it can be tempting to pick, pop, or squeeze your acne, doing so will make the acne take longer to clear and increase your risk for scarring and dark spots called post-inflammatory hyperpigmentation.",
+  "khi": [
+   "nan_mun=co",
+   "cham_mat=co"
+  ],
+  "core": true
+ },
+ {
+  "id": "ch_lay_nhan_mun_spa",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Lấy nhân mụn đầu đen và đầu trắng là cách an toàn khi do bác sĩ da liễu thực hiện.",
+  "source": "AAD, Pimple popping: Why only a dermatologist should do it",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/popping",
+  "quote": "When performed by a dermatologist, acne extraction is a safe way to get rid of blackheads and whiteheads."
+ },
+ {
+  "id": "ch_tham_mo_dan",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Vết thâm phẳng xuất hiện sau khi mụn lành không phải là sẹo và thường mờ dần theo thời gian; điều trị có thể giúp vết thâm mờ nhanh hơn.",
+  "source": "AAD, Acne scars: Signs and symptoms",
+  "url": "https://www.aad.org/public/diseases/acne/derm-treat/scars/symptoms",
+  "quote": "Appearing after acne clears, these flat spots are not scars. PIH usually fades over time. Treatment can clear the spots more quickly.",
+  "khi": [
+   "vet_tham=co"
+  ]
+ },
+ {
+  "id": "ch_tham_chong_nang",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nếu vết thâm ở vùng da hở, thoa kem chống nắng phổ rộng chỉ số cao mỗi ngày rất quan trọng để hạn chế vết thâm sẫm màu hơn do tia UV.",
+  "source": "DermNet, Postinflammatory hyperpigmentation",
+  "url": "https://dermnetnz.org/topics/postinflammatory-hyperpigmentation",
+  "quote": "If pigmentation affects an exposed site, daily application of SPF 50+ broad-spectrum sunscreen is important to minimise darkening caused by UVR.",
+  "khi": [
+   "vet_tham=co"
+  ]
+ },
+ {
+  "id": "ch_seo_tu_het",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Sẹo mụn có thể mờ đi nhưng hiếm khi tự biến mất hoàn toàn. Bác sĩ da liễu có thể giúp làm giảm sẹo mụn.",
+  "source": "AAD, Acne scars: Overview",
+  "url": "https://www.aad.org/public/diseases/acne/derm-treat/scars",
+  "quote": "Are acne scars permanent? While acne scars can fade, they rarely go away completely on their own. Partnering with a board-certified dermatologist can help you diminish acne scars.",
+  "khi": [
+   "seo=co",
+   "seo_cu=co"
+  ]
+ },
+ {
+  "id": "ch_seo_ro",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn nang kéo dài có thể để lại nhiều kiểu sẹo: hố nhỏ và sâu (sẹo đáy nhọn), hố rộng hơn, sẹo lõm, hoặc sẹo phì đại và sẹo lồi.",
+  "source": "Cẩm nang MSD (chuyên gia), Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Các nang trứng cá kéo dài có thể gây ra sẹo có biểu hiện như các hốc nhỏ và sâu (sẹo đáy nhọn), hố lớn hơn, sẹo lõm, hoặc sẹo phì đại hoặc sẹo lồi."
+ },
+ {
+  "id": "ch_mun_lay",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mụn không lây, nhưng khi dùng chung, vi khuẩn, tế bào chết và dầu từ da người khác có thể bám vào đồ trang điểm, cọ và dụng cụ trang điểm của bạn.",
+  "source": "AAD, I have acne! Is it okay to wear makeup?",
+  "url": "https://www.aad.org/public/diseases/acne/causes/makeup",
+  "quote": "While acne isn’t contagious, acne-causing bacteria, dead skin cells, and oil from other people’s skin can stick to your makeup, makeup brushes, and applicators."
+ },
+ {
+  "id": "ch_mun_an_la_gi",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Mụn đầu trắng (nhân mụn kín) là những nốt nhỏ khoảng 1–3 mm, cùng màu da hoặc màu trắng; mụn đầu đen (nhân mụn mở) trông tương tự nhưng có điểm sẫm màu ở giữa.",
+  "source": "Cẩm nang MSD (chuyên gia), Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Mụn đầu trắng (nhân mụn kín) là các tổn thương có màu da hoặc màu trắng có đường kính từ 1 đến 3 mm; mụn đầu đen (nhân mụn mở) có hình dạng tương tự nhưng với một trung tâm thẫm màu."
+ },
+ {
+  "id": "ch_mun_an_kho_lay",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nhân mụn mở dễ đẩy ra, còn nhân mụn đóng (mụn kín) rất khó lấy ra. Nhân mụn đóng là tổn thương có thể tiến triển thành mụn viêm.",
+  "source": "Cẩm nang MSD (chuyên gia), Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Nút sừng được dễ dàng đẩy ra từ nhân mụn mở nhưng rất khó để loại bỏ khỏi nhân mụn đóng. Các nhân mụn đóng là những tổn thương tiền thân cho mụn trứng cá viêm."
+ },
+ {
+  "id": "ch_mun_nam_dac_diem",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Viêm nang lông do nấm Malassezia thường là các nốt sẩn và mụn mủ nhỏ, đều nhau, gây ngứa.",
+  "source": "DermNet, Malassezia folliculitis",
+  "url": "https://dermnetnz.org/topics/malassezia-folliculitis",
+  "quote": "Malassezia folliculitis presents as small, uniform, itchy papules and pustules particularly on the upper back and chest."
+ },
+ {
+  "id": "ch_mun_nam_phan_biet",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Có thể phân biệt viêm nang lông do nấm với mụn trứng cá thông thường: không có nhân mụn, nốt mụn thường ngứa, và không cải thiện với một số thuốc trị mụn thông thường.",
+  "source": "Rubenstein & Malerich 2014, J Clin Aesthet Dermatol (PMC3970831)",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3970831/",
+  "quote": "The two can be differentiated by the lack of response to oral and topical antibiotics, absence of comedones and the often pruritic nature of the lesions."
+ },
+ {
+  "id": "ch_rosacea_kiem_soat",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Với bệnh trứng cá đỏ (rosacea), mục tiêu điều trị là kiểm soát triệu chứng chứ không phải chữa khỏi hẳn.",
+  "source": "Cẩm nang MSD (chuyên gia), Trứng cá đỏ",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1-%C4%91%E1%BB%8F",
+  "quote": "Mục tiêu điều trị là kiểm soát các triệu chứng, chứ không phải chữa khỏi."
+ },
+ {
+  "id": "ch_rosacea_lau_dai",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Trứng cá đỏ không chữa khỏi hoàn toàn được, nhưng điều trị từ bác sĩ có thể giúp kiểm soát triệu chứng; nếu không điều trị, bệnh có thể nặng hơn.",
+  "source": "NHS, Rosacea",
+  "url": "https://www.nhs.uk/conditions/rosacea/",
+  "quote": "Rosacea cannot be cured, but treatment from a GP can help control the symptoms. It can get worse if it's not treated."
+ },
+ {
+  "id": "ch_duong",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Một số nghiên cứu nhỏ cho thấy ăn ít đồ làm tăng nhanh đường huyết có thể giúp giảm mụn. Nhóm nên ăn gồm phần lớn rau tươi, một số trái cây, các loại đậu, yến mạch nguyên hạt.",
+  "source": "AAD, Acne: Diet",
+  "url": "https://www.aad.org/public/diseases/acne/causes/diet",
+  "quote": "Findings from small studies suggest that following a low-glycemic diet may reduce the amount of acne you have. Low-glycemic foods include most fresh vegetables, some fresh fruits, beans, and steel-cut oats."
+ },
+ {
+  "id": "ch_duong_chua_chac",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Tuy nhiên, cũng có nghiên cứu không thấy mối liên hệ giữa chế độ ăn làm tăng nhanh đường huyết và mụn. Cần thêm nghiên cứu để biết chắc chắn.",
+  "source": "AAD, Acne: Diet",
+  "url": "https://www.aad.org/public/diseases/acne/causes/diet",
+  "quote": "While these findings show that following a low-glycemic diet can lead to fewer breakouts, other studies have not found a connection between a high-glycemic diet and acne. More research is needed to know for sure."
+ },
+ {
+  "id": "ch_sua_msd",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Một số nghiên cứu cho thấy mụn có thể liên quan đến việc dùng các sản phẩm từ sữa và chế độ ăn làm tăng nhanh đường huyết.",
+  "source": "Cẩm nang MSD, Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Một số nghiên cứu cho thấy có thể có mối liên hệ với các sản phẩm sữa (1) và chế độ ăn có lượng đường huyết cao (2)."
+ },
+ {
+  "id": "ch_sua",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Một số nghiên cứu cho thấy uống sữa bò có thể liên quan đến việc nổi mụn nhiều hơn, với mọi loại sữa bò: nguyên kem, ít béo hay tách béo.",
+  "source": "AAD, Acne: Diet",
+  "url": "https://www.aad.org/public/diseases/acne/causes/diet",
+  "quote": "some studies suggest that drinking this type of milk may be linked to an increase in acne breakouts. In these studies, all types of cow's milk (whole, low-fat, and skim) have been linked to acne."
+ },
+ {
+  "id": "ch_sua_chua_pho_mai",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Dù sữa bò có thể làm tăng nguy cơ bị mụn, chưa có nghiên cứu nào cho thấy các sản phẩm làm từ sữa như sữa chua hay phô mai làm nổi mụn nhiều hơn.",
+  "source": "AAD, Acne: Diet",
+  "url": "https://www.aad.org/public/diseases/acne/causes/diet",
+  "quote": "While cow's milk may increase the risk of developing acne, no studies have found that products made from milk, such as yogurt or cheese, lead to more breakouts."
+ },
+ {
+  "id": "ch_socola",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Hiện chưa có bằng chứng khoa học mạnh cho thấy ăn sô cô la gây nổi mụn.",
+  "source": "BAD Acne Support, Myths",
+  "url": "https://www.acnesupport.org.uk/myths/",
+  "quote": "There is no strong scientific evidence that links chocolate to acne outbreaks."
+ },
+ {
+  "id": "ch_do_cay",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Có nghiên cứu không thấy đồ ăn cay liên quan đến mức độ hay thời gian bị mụn; mối liên hệ giữa đồ cay và mụn vẫn cần được nghiên cứu thêm.",
+  "source": "Frontiers in Public Health (PMC), Influencing factors of acne review",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7527424/",
+  "quote": "But other studies have shown that spicy food was not related to the duration or severity of acne (30, 65). Since the two studies did not subdivide the types of spicy foods, the relationship between spicy food and acne needs to be further explored."
+ },
+ {
+  "id": "ch_uong_nuoc",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Nhiều người tin rằng uống thật nhiều nước giúp giảm mụn, nhưng hiện chưa có bằng chứng khoa học nào chứng minh mối liên hệ này.",
+  "source": "Current Health Sciences Journal (PMC), Myths, perceptions and practices in acne",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7445635/",
+  "quote": "62.3% of the study population considered high water intake as an ameliorating factor for acne. However, it is well-known that there is not any scientific proof about this relationship [20]."
+ },
+ {
+  "id": "ch_cang_thang",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Căng thẳng không tự gây ra mụn, nhưng có thể làm mụn đang có nặng hơn. Nghiên cứu cho thấy càng căng thẳng nhiều thì mụn càng nặng.",
+  "source": "AAD, Acne: Causes",
+  "url": "https://www.aad.org/public/diseases/acne/causes/acne-causes",
+  "quote": "While stress cannot cause acne, stress may worsen existing acne. Results from studies suggest that when stress intensifies, the severity of the acne increases.",
+  "khi": [
+   "noi_tiet=co"
+  ]
+ },
+ {
+  "id": "ch_cang_thang_noi_tiet",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Các nhà nghiên cứu thấy căng thẳng liên quan đến những đợt bùng mụn. Khi căng thẳng, cơ thể tiết thêm một loại nội tiết tố kích thích tuyến dầu và nang lông, có thể dẫn đến mụn.",
+  "source": "AAD, Adult acne",
+  "url": "https://www.aad.org/public/diseases/acne/really-acne/adult-acne",
+  "quote": "Stress: Researchers have found a relationship between stress and acne flare-ups. In response to stress, our bodies produce more androgens (a type of hormone). These hormones stimulate the oil glands and hair follicles in the skin, which can lead to acne."
+ },
+ {
+  "id": "ch_ngu",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Ngủ quá ít là một trong những thói quen có thể làm mụn nặng hơn.",
+  "source": "AAD, Acne: Causes",
+  "url": "https://www.aad.org/public/diseases/acne/causes/acne-causes",
+  "quote": "Acne may worsen if you: Get too little sleep",
+  "khi": [
+   "noi_tiet=co"
+  ]
+ },
+ {
+  "id": "ch_ngu_nghien_cuu",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Ngủ kém làm hàng rào bảo vệ da yếu đi, từ đó da dễ gặp vấn đề, đặc biệt là mụn. Một nghiên cứu thấy người bị mụn báo thiếu ngủ nhiều hơn hẳn người không bị mụn.",
+  "source": "Frontiers in Public Health (PMC), Influencing factors of acne review",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7527424/",
+  "quote": "When the skin barrier is damaged, the skin's defense system against external stimuli is weakened, which can further lead to skin diseases, especially acne (75). Dreno et al. indicated significantly more individuals with acne than without reported lacking sleep (28)."
+ },
+ {
+  "id": "ch_kinh_nguyet",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Thay đổi nội tiết trong chu kỳ kinh nguyệt hoặc khi mang thai là một trong những yếu tố có thể khởi phát mụn.",
+  "source": "Cẩm nang MSD, Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Các yếu tố khởi phát khác bao gồm Thay đổi nội tiết xảy ra khi có thai hoặc chu kỳ kinh nguyệt"
+ },
+ {
+  "id": "ch_truoc_ky_kinh",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Ở người trưởng thành, mụn bùng lên trước kỳ kinh là chuyện thường gặp.",
+  "source": "DermNet, Adult acne",
+  "url": "https://dermnetnz.org/topics/adult-acne",
+  "quote": "Premenstrual flares are common.",
+  "khi": [
+   "noi_tiet=co"
+  ]
+ },
+ {
+  "id": "ch_tap_luyen",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Tập luyện làm ra nhiều mồ hôi và tích tụ dầu, bụi bẩn, vi khuẩn trên da, đều có thể gây mụn. Tuy vậy, bạn không cần bỏ tập thể dục để có làn da sạch mụn hơn.",
+  "source": "AAD, Acne: Workouts",
+  "url": "https://www.aad.org/public/diseases/acne/causes/workouts",
+  "quote": "Working out can cause excessive sweating, as well as a buildup of oil, dirt, and bacteria on your skin — all of which can lead to acne. However, you don’t have to quit exercising in order to see clearer skin."
+ },
+ {
+  "id": "ch_tam_sau_tap",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nên cân nhắc tắm ngay sau khi tập luyện, vì việc này có thể giúp rửa trôi vi khuẩn gây mụn.",
+  "source": "AAD, Acne: Workouts",
+  "url": "https://www.aad.org/public/diseases/acne/causes/workouts",
+  "quote": "Consider showering immediately after your work out. This may rinse away bacteria that can cause acne.",
+  "khi": [
+   "mo_hoi=co"
+  ]
+ },
+ {
+  "id": "ch_nang",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Phơi nắng ngắn có thể làm dịu viêm trên da, nhưng phơi nắng lâu lại có thể gây mụn vì thúc đẩy bít tắc trong nang lông.",
+  "source": "BAD Acne Support, Myths",
+  "url": "https://www.acnesupport.org.uk/myths/",
+  "quote": "Short exposures to UV radiation in the sun’s rays can have an anti-inflammatory effect on the skin. However, longer exposures to UV radiation can actually have an acne-causing effect on the skin by promoting the formation of acne-related blockages in hair follicles."
+ },
+ {
+  "id": "ch_nang_lam_nang",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Nên tránh phơi nắng và giường nhuộm da: làm sạm da gây hại cho da và có thể làm mụn nặng hơn.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Stay out of the sun and tanning beds. Along with increasing your risk for skin cancer, tanning damages your skin and can worsen acne."
+ },
+ {
+  "id": "ch_kem_chong_nang",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Người da dễ nổi mụn nên chọn kem chống nắng có ghi “không gây bít tắc lỗ chân lông” trên nhãn.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Look for a sunscreen that says “non-comedogenic” or “won’t clog pores.”"
+ },
+ {
+  "id": "ch_tu_khoi",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn nhẹ và vừa thường lành mà không để lại sẹo khi đến khoảng giữa tuổi đôi mươi.",
+  "source": "Cẩm nang MSD, Trứng cá",
+  "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1",
+  "quote": "Mụn trứng cá nhẹ và trung bình thường lành mà không có vết sẹo trong giai đoạn giữa độ tuổi 20."
+ },
+ {
+  "id": "ch_thoi_gian_cai_thien",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nên dùng một sản phẩm trị mụn đều đặn 6 đến 8 tuần mới thấy cải thiện; nếu vẫn không đỡ mới đổi sản phẩm. Để sạch mụn hoàn toàn thường mất 3 đến 4 tháng.",
+  "source": "AAD, 10 skin care habits that can worsen acne",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/habits-stop",
+  "quote": "You want to use a product for 6 to 8 weeks. It takes that long to see some improvement. If you don’t see any improvement by then, you can try another product. Complete clearing generally takes 3 to 4 months."
+ },
+ {
+  "id": "ch_gap_bac_si",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nên đi khám bác sĩ nếu đã tự chăm sóc, điều trị mụn mà tình trạng vẫn không đỡ.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "See a GP if: You have acne and: you've tried treating it yourself but it's not getting better",
+  "core": true
+ },
+ {
+  "id": "ch_gap_bac_si_dau_hieu",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Cũng nên đi khám khi có nhiều mụn, mụn sâu, đau hoặc để lại sẹo; da nóng, sưng, đỏ như bị nhiễm trùng; hoặc mụn đang ảnh hưởng đến tinh thần của bạn.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "you have lots of spots, or the spots are deep, painful or causing scars you have signs of a skin infection, such as hot, swollen and red skin (redness can be harder to see on brown and black skin) it's affecting your mental health"
  }
 ]

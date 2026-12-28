@@ -56,6 +56,7 @@ const ResultDashboard = React.memo(function ResultDashboard({
   width,
   height,
   notes = EMPTY_NOTES,
+  context = EMPTY_NOTES,
   navigate,
   demo = false,
   done = false,
@@ -187,6 +188,20 @@ const ResultDashboard = React.memo(function ResultDashboard({
               </p>
             )}
             <Probabilities items={predictions} />
+          </details>
+        </section>
+      )}
+
+      {context.length > 0 && (
+        <section className="rd-block">
+          <details className="rd-details">
+            <summary>Thông tin bạn đã cung cấp</summary>
+            {context.map((n) => (
+              <div key={n.id} className="tally">
+                <span>{n.label}</span>
+                <b>{n.value_label}</b>
+              </div>
+            ))}
           </details>
         </section>
       )}

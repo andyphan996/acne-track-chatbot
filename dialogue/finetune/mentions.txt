@@ -26,8 +26,8 @@ cao_rau|co|em cạo râu xong là nổi; mụn lên sau khi cạo lông mặt; c
 cao_rau|khong|em không cạo râu; em không cạo lông mặt; cạo râu hay không cũng bị vậy
 noi_tiet|co|gần tới tháng là em nổi mụn; mụn lên mỗi khi đến kỳ kinh; do em hay thức khuya nên lên mụn; stress là em nổi mụn; mấy hôm thức khuya chạy deadline là mụn lên; em hay nổi mụn trước kỳ kinh nguyệt; em thức đêm nhiều nên nổi mụn
 noi_tiet|khong|mụn không theo kỳ kinh; em ngủ đủ giấc, không stress mà vẫn nổi; thức khuya cũng không nổi thêm; mụn không liên quan kinh nguyệt
-khong_doi|co|mấy nốt đó không thay đổi gì; nốt mụn cứ nằm y nguyên; để hoài không lặn cũng không lan; nốt không to lên cũng không nhỏ đi
-khong_doi|khong|mụn cứ hết lại nổi; nốt này lặn nốt khác mọc; mụn tái đi tái lại; mụn ngày càng nhiều; cục mụn ngày một to hơn [mun_boc=co]; mụn đang lan ra; lúc nhiều lúc ít; đỡ được ít hôm lại tái phát
+khong_doi|co|mấy nốt đó không thay đổi gì [dien_tien=on_dinh]; nốt mụn cứ nằm y nguyên [dien_tien=on_dinh]; để hoài không lặn cũng không lan [dien_tien=on_dinh]; nốt không to lên cũng không nhỏ đi [dien_tien=on_dinh]
+khong_doi|khong|mụn cứ hết lại nổi; nốt này lặn nốt khác mọc; mụn tái đi tái lại; mụn ngày càng nhiều [dien_tien=nang_len]; cục mụn ngày một to hơn [mun_boc=co,dien_tien=nang_len]; mụn đang lan ra [dien_tien=nang_len]; lúc nhiều lúc ít; đỡ được ít hôm lại tái phát
 san_sui|co|da sần sùi; sờ vào thấy sần sần; bề mặt nốt thô ráp; sờ da thấy nhám; nốt mụn xù xì
 san_sui|khong|bề mặt nốt nhẵn; nốt mụn trơn láng; da sờ vẫn mịn; nốt không sần sùi
 hat_trang|co|có mấy hạt trắng cứng như hạt gạo; nổi hạt trắng nhỏ cứng dưới da; nốt như hạt kê trắng cứng
@@ -41,7 +41,7 @@ vi_tri|quanh_mat|em nổi mụn quanh mắt; có mấy nốt dưới mắt; mụ
 vi_tri|mui_giua_mat|em bị mụn ở mũi; hai bên cánh mũi nổi mụn; mũi em toàn mụn; mụn tập trung ở mũi; mụn nổi giữa mặt; đầu mũi có mụn
 -||mụn ở trán và hai bên má; trán, cằm, má đều có mụn; mụn khắp mặt; má với cằm đều bị; nổi đầy mặt luôn
 -||em bị mụn trứng cá; mặt em nhiều mụn; lỗ chân lông to; em nổi mụn li ti
--||em dùng sữa rửa mặt mỗi ngày; em có bôi kem chống nắng; em đang dùng BHA; em dùng sữa rửa mặt 2 tuần nay; em xài serum được 3 tháng; em đắp mặt nạ hàng tuần; em có uống vitamin; em thử nhiều cách mà không hết; em hay ăn đồ ngọt
+-||em dùng sữa rửa mặt mỗi ngày; em có bôi kem chống nắng; em xài serum được 3 tháng; em đắp mặt nạ hàng tuần; em có uống vitamin; em thử nhiều cách mà không hết; em hay ăn đồ ngọt
 -||em nên bôi gì; có cách nào trị dứt không; bác sĩ tư vấn giúp em; em bị gì vậy; em rất tự ti; có cần đi khám không; cho em hỏi sữa rửa mặt nào tốt; em cảm ơn; mong bác sĩ giúp; ăn gì để hết mụn; kem trộn là kem gì; mụn có lây không; em sợ bị sẹo
 -||bạn em bị mụn nấm; mẹ em nói do nóng gan; em gái em dùng kem trộn bị hư da; dạo này em bận; em làm văn phòng; em bị đau đầu; em mất tự tin khi ra đường
 # Nhãn ngoài 20 câu hỏi (xem NOTES trong reader.py)
@@ -68,11 +68,11 @@ loai_da|kho|da em là da khô; da em khô lắm; da mặt khô căng; em thuộc
 loai_da|hon_hop|da em là da hỗn hợp; da hỗn hợp thiên dầu; em thuộc da hỗn hợp; chữ T dầu còn hai má khô; da hỗn hợp thiên khô
 da_nhay_cam|co|da em nhạy cảm; da em dễ kích ứng; da mỏng và nhạy cảm; da em hơi nhạy cảm; da em yếu dễ bị kích ứng; da em khô và nhạy cảm [loai_da=kho]
 da_nhay_cam|khong|da em không nhạy cảm; da em khỏe không dễ kích ứng; da em không thuộc dạng nhạy cảm
-kich_ung_my_pham|co|em bị dị ứng mỹ phẩm; đổi kem dưỡng xong là nổi mụn; dùng serum mới thì lên mụn; em bị kích ứng kem chống nắng; xài sữa rửa mặt mới xong mặt nổi mụn; đắp mặt nạ xong nổi đầy; từ khi dùng kem nền mới thì lên mụn; em trang điểm xong bị nổi mụn
-kich_ung_my_pham|khong|em không bị dị ứng mỹ phẩm; em dùng mỹ phẩm không bị kích ứng; em không đổi mỹ phẩm gì
+kich_ung_my_pham|co|em bị dị ứng mỹ phẩm; đổi kem dưỡng xong là nổi mụn [doi_san_pham=co]; dùng serum mới thì lên mụn [doi_san_pham=co]; em bị kích ứng kem chống nắng; xài sữa rửa mặt mới xong mặt nổi mụn [doi_san_pham=co]; đắp mặt nạ xong nổi đầy; từ khi dùng kem nền mới thì lên mụn [doi_san_pham=co,kem_day=co]; em trang điểm xong bị nổi mụn
+kich_ung_my_pham|khong|em không bị dị ứng mỹ phẩm; em dùng mỹ phẩm không bị kích ứng; em không đổi mỹ phẩm gì [doi_san_pham=khong]
 nan_mun|co|em hay nặn mụn; em lỡ tay nặn mụn; em có đi spa nặn mụn; em tự nặn ở nhà; em vừa nặn hôm qua; em cạy mụn suốt; nặn xong càng nặng; em đi lấy nhân mụn rồi; em nặn mãi mà không ra
 nan_mun|khong|em không nặn mụn; em chưa nặn lần nào; em không dám nặn; em không đụng tay vào mụn
-dang_tri|co|em đang uống thuốc trị mụn; em có bôi thuốc trị mụn; em đang trị mụn theo đơn; em từng uống thuốc trị mụn; em đang bôi gel trị mụn; em uống isotretinoin; em đang bôi adapalene; em điều trị mụn được mấy tháng rồi; em bôi thuốc bác sĩ kê [da_kham=co]
+dang_tri|co|em đang uống thuốc trị mụn; em có bôi thuốc trị mụn; em đang trị mụn theo đơn; em từng uống thuốc trị mụn; em đang bôi gel trị mụn; em uống isotretinoin [isotretinoin=co]; em đang bôi adapalene [retinoid=co]; em điều trị mụn được mấy tháng rồi; em bôi thuốc bác sĩ kê [da_kham=co]
 dang_tri|khong|em chưa dùng thuốc trị mụn; em không bôi thuốc gì hết; em chưa điều trị gì; em chưa uống thuốc trị mụn bao giờ
 da_kham|co|em đã đi khám da liễu rồi; em có khám ở bệnh viện da liễu; bác sĩ da liễu đã khám cho em; em đi khám bác sĩ rồi; em từng khám ở phòng khám da; em có đi khám và được kê đơn [dang_tri=co]; hồi trước em có đi khám mụn
 da_kham|khong|em chưa đi khám; em chưa từng khám da liễu; em chưa gặp bác sĩ; em không đi khám ở đâu cả
@@ -87,11 +87,11 @@ vet_tham|co|mụn lặn xong còn vết đen; chỗ mụn cũ bị đen; mặt l
 seo|co|da lồi lõm vì mụn cũ; mụn để lại lỗ trên mặt; mặt em rỗ do mụn
 loai_da|dau|mặt em đổ dầu như chảo mỡ; da mặt nhiều dầu; trán mũi lúc nào cũng bóng dầu; thấm giấy là ướt dầu
 loai_da|kho|da căng khô khó chịu; mùa lạnh da mặt khô lắm; da em thiếu ẩm khô ráp
-dang_tri|co|em đang thoa thuốc mụn mua ở nhà thuốc; em đang uống acnotin; em bôi benzoyl peroxide; em thoa differin; em uống thuốc mụn được 2 tháng
+dang_tri|co|em đang thoa thuốc mụn mua ở nhà thuốc; em đang uống acnotin [isotretinoin=co]; em bôi benzoyl peroxide [bpo_bha=co]; em thoa differin [retinoid=co]; em uống thuốc mụn được 2 tháng
 da_kham|co|em khám da liễu từ năm ngoái; em có tới viện da liễu; em có được bác sĩ xem da rồi
 gioi_tinh|nam|giới tính nam; nam nha bác sĩ; em là trai; cháu là con trai
 gioi_tinh|nu|giới tính nữ; nữ ạ; em là gái; cháu là con gái
-khong_doi|khong|mụn giảm rồi lại lên; hết đợt này tới đợt khác; mụn lan ra khắp mặt; càng ngày càng nặng; mụn lên nhiều hơn trước; chữa đỡ xong lại bị lại; mụn cứ lên xuống thất thường
+khong_doi|khong|mụn giảm rồi lại lên; hết đợt này tới đợt khác; mụn lan ra khắp mặt [dien_tien=nang_len]; càng ngày càng nặng [dien_tien=nang_len]; mụn lên nhiều hơn trước [dien_tien=nang_len]; chữa đỡ xong lại bị lại; mụn cứ lên xuống thất thường
 noi_tiet|co|mấy ngày sắp có kinh là nổi; cứ căng thẳng là mặt lên mụn; em ngủ trễ nên bị mụn; tới kỳ là lên mụn
 nhan_mun|co|mũi nhiều mụn đầu đen [vi_tri=mui_giua_mat]; mụn đầu trắng li ti; nhiều nhân mụn; mụn cám nhiều
 dau|co|mụn làm em đau nhức; bây giờ rất đau; đau khi rửa mặt; nốt mụn đau buốt
@@ -100,3 +100,50 @@ sung_lan|co|mắt em sưng húp; bị sưng phù cả mặt; chỗ mụn phù to
 bong_vay|co|da mặt tróc vảy từng mảng; da bong ra trắng trắng; da đóng vảy
 ngua|co|da ngứa rát khó chịu [nong_rat=co]; mặt ngứa quá chịu không nổi; hơi ngứa
 nong_rat|co|da mặt bị nóng rát khi thoa kem; cảm giác rát; mặt rát đỏ [do_viem=co]
+# Thêm cho bản 3
+dien_tien|nang_len|dạo này mụn nặng hơn [khong_doi=khong]; mụn ngày càng nhiều hơn [khong_doi=khong]; mấy tuần nay mụn lan ra thêm [khong_doi=khong]; mụn bùng lên nhiều hơn trước [khong_doi=khong]; mặt em nổi thêm nhiều nốt mới [khong_doi=khong]; tình trạng mụn tệ đi [khong_doi=khong]; gần đây mụn nặng lên rõ [khong_doi=khong]
+dien_tien|on_dinh|mụn vẫn y như cũ; tình trạng mụn không thay đổi gì mấy; mụn không tăng cũng không giảm; mụn cứ giữ nguyên như vậy; mặt vẫn bấy nhiêu mụn
+dien_tien|do_dan|mụn đang đỡ dần [khong_doi=khong]; mụn bớt nhiều rồi [khong_doi=khong]; giờ mụn lặn bớt rồi [khong_doi=khong]; mụn giảm hơn trước [khong_doi=khong]; dạo này mụn đỡ hơn [khong_doi=khong]; mụn xẹp gần hết rồi [khong_doi=khong]
+khau_trang|co|em đeo khẩu trang cả ngày; ngày nào em cũng đeo khẩu trang 8 tiếng; em làm y tá nên đeo khẩu trang liên tục; đi làm em phải đeo khẩu trang suốt; em đeo khẩu trang từ sáng tới tối; mụn nổi nhiều chỗ đeo khẩu trang
+khau_trang|khong|em ít khi đeo khẩu trang; em không hay đeo khẩu trang; em hầu như không đeo khẩu trang; em chỉ đeo khẩu trang lúc ra đường một chút
+cham_mat|co|em hay sờ tay lên mặt; em có thói quen chống cằm; em hay áp điện thoại vào má; tay em cứ đưa lên mặt suốt; em hay gãi mặt; em hay lấy tay sờ mụn; em nghe điện thoại áp sát má hàng giờ
+cham_mat|khong|em không hay sờ mặt; em hạn chế đụng tay lên mặt; em dùng tai nghe nên không áp điện thoại vào má; em không có thói quen chống cằm
+toc_mai|co|em để tóc mái dài; tóc mái em che hết trán; em hay bôi dầu dưỡng tóc; em dùng sáp vuốt tóc mỗi ngày; tóc em hay xõa xuống má; em xài gel vuốt tóc
+toc_mai|khong|em không để tóc mái; tóc em luôn cột gọn; em không dùng dầu dưỡng tóc; tóc em ngắn không chạm mặt
+trang_diem|co|em trang điểm mỗi ngày; ngày nào em cũng make up đi làm; em hay đánh phấn; em trang điểm thường xuyên; em dùng kem nền và phấn mỗi ngày [kem_day=co]; tuần nào em cũng trang điểm vài lần
+trang_diem|khong|em không trang điểm; em để mặt mộc; em chỉ trang điểm khi đi tiệc; em ít khi make up
+cha_xat|co|em rửa mặt ngày 4 lần; em hay chà mặt mạnh; em tẩy da chết mỗi ngày; em dùng máy rửa mặt chà kỹ; em hay dùng sữa rửa mặt có hạt scrub; em tẩy tế bào chết mấy lần một tuần
+cha_xat|khong|em rửa mặt nhẹ nhàng; em không tẩy da chết; em chỉ rửa mặt sáng tối; em không chà mạnh khi rửa mặt
+retinoid|co|em đang bôi adapalene [dang_tri=co]; em xài retinol buổi tối; em có thoa tretinoin [dang_tri=co]; em đang dùng differin [dang_tri=co]; em bôi klenzit được 1 tháng [dang_tri=co]; em mới dùng serum retinol
+retinoid|khong|em không dùng retinol; em chưa bôi adapalene; em không xài tretinoin; em không dùng retinoid
+bpo_bha|co|em đang dùng BHA; em chấm benzoyl peroxide lên mụn [dang_tri=co]; em xài toner AHA; em bôi oxy 5 [dang_tri=co]; em dùng sữa rửa mặt có salicylic acid; em có dùng BPO [dang_tri=co]
+bpo_bha|khong|em không dùng BHA; em chưa thử benzoyl peroxide; em không xài AHA hay BHA; em không dùng acid nào
+isotretinoin|co|em đang uống acnotin [dang_tri=co]; em uống isotretinoin được 2 tháng [dang_tri=co]; bác sĩ kê cho em roaccutane [dang_tri=co,da_kham=co]; em đang dùng isotretinoin liều thấp [dang_tri=co]; em uống acnotin 10mg mỗi ngày [dang_tri=co]
+isotretinoin|khong|em không uống acnotin; em chưa uống isotretinoin; em đã ngưng acnotin lâu rồi; em không dùng roaccutane
+tranh_thai|co|em đang uống thuốc tránh thai; em uống diane 35 được nửa năm; em mới ngưng thuốc tránh thai; em dùng thuốc tránh thai hằng ngày; em vừa bỏ thuốc tránh thai tháng trước
+tranh_thai|khong|em không uống thuốc tránh thai; em chưa dùng thuốc tránh thai bao giờ; em không dùng thuốc nội tiết nào
+kem_day|co|em hay thoa kem nền; em dùng kem chống nắng loại đặc; em bôi dầu dừa lên mặt; em dùng dầu dưỡng da mỗi tối; em xài kem dưỡng rất dày; em bôi vaseline lên mặt
+kem_day|khong|em chỉ dùng kem dưỡng mỏng nhẹ; em không đánh kem nền; em không bôi dầu dưỡng lên mặt; em dùng gel dưỡng loại mỏng
+doi_san_pham|co|em mới đổi sữa rửa mặt; tháng trước em mua serum mới; em mới thêm kem dưỡng mới; em vừa đổi kem chống nắng; em mới dùng bộ skincare mới; em mới thử toner mới được 2 tuần
+doi_san_pham|khong|em vẫn dùng đồ skincare cũ; em không đổi sản phẩm nào; em dùng một loại lâu rồi; dạo này em không thêm sản phẩm gì mới
+do_nen|co|hai má em lúc nào cũng đỏ [do_viem=co]; mũi em đỏ quanh năm [do_viem=co]; mặt em đỏ suốt kể cả khi không có mụn [do_viem=co]; da mặt em đỏ ửng liên tục [do_viem=co]; vùng giữa mặt em lúc nào cũng hồng đỏ [do_viem=co]
+do_nen|khong|chỉ chỗ mụn mới đỏ thôi; hết mụn là da hết đỏ; da em không bị đỏ thường xuyên
+mat_kho|co|mắt em hay bị khô; mắt em cộm như có cát; em hay bị xốn mắt; mắt em khô rát; em phải nhỏ nước mắt nhân tạo hoài
+mat_kho|khong|mắt em bình thường; em không bị khô mắt; mắt em không cộm
+noi_thanh_duong|co|mụn mọc thành một hàng; nốt nổi theo vết gãi; mấy nốt nối thành vệt dài; gãi tới đâu nốt mọc tới đó; các nốt xếp thành đường thẳng
+noi_thanh_duong|khong|nốt nổi rải rác không thành hàng; mụn mọc lộn xộn không theo vệt nào; em không thấy nốt mọc thành đường
+tri_khong_do|co|em bôi thuốc 3 tháng mà không đỡ [dang_tri=co]; em trị mụn mãi không hết [dang_tri=co]; em uống thuốc bác sĩ kê nửa năm vẫn không đỡ [dang_tri=co,da_kham=co]; em điều trị lâu rồi mà mụn không bớt [dang_tri=co]; em dùng thuốc trị mụn mấy tháng chẳng ăn thua [dang_tri=co]
+tri_khong_do|khong|em bôi thuốc thì mụn đỡ nhiều [dang_tri=co]; em uống thuốc một tháng là bớt [dang_tri=co]; thuốc trị mụn có tác dụng với em [dang_tri=co]
+long_moc|co|từ khi bôi kem mặt em mọc nhiều lông tơ hơn; em thấy lông tơ trên mặt đậm hơn từ lúc xài kem; bôi kem đó xong lông mặt em rậm ra; mặt em lên lông đen từ khi bôi kem
+long_moc|khong|lông mặt em vẫn bình thường; em không thấy lông tơ mọc nhiều hơn; dùng kem đó lông mặt em không thay đổi
+long_quap|co|em thấy sợi lông mọc ngược vào trong da; râu em mọc quặp đâm vào da; trong nốt có sợi lông xoăn; lông mọc ngầm dưới da chỗ cằm [vi_tri=cam_ham]; nặn nốt ra sợi râu xoăn [nan_mun=co]
+long_quap|khong|em không thấy lông mọc ngược; trong nốt không có sợi lông nào; râu em mọc bình thường
+# Bản 3.1: câu đối chứng cho các lỗi đọc thừa của bản 3 (sưng to ≠ sưng lan, tái phát ≠ diễn tiến, mắt/má bình thường, thâm ≠ sẹo)
+mun_boc|co|mụn sưng to và đau [dau=co]; nốt mụn sưng to đỏ [do_viem=co]; mụn viêm sưng to [do_viem=co]; mụn sưng lên to tướng; mấy nốt mụn sưng to lắm; mụn mủ sưng to [co_mu=co]; mụn sưng to rồi xẹp dần
+khong_doi|khong|mụn tái phát liên tục; lúc đỡ lúc nặng; đỡ được một thời gian lại bị lại; lúc thì nhiều lúc thì ít; hết rồi lại tái; cứ tái đi tái lại không dứt; bớt cục này mọc cục kia; tự khỏi rồi lại bị
+dien_tien|nang_len|mụn lan sang cả má bên kia [khong_doi=khong]; giờ nốt đó to hơn trước [khong_doi=khong]; mụn lan ra khắp mặt rồi [khong_doi=khong]; bôi thuốc mà mụn vẫn lan rộng [khong_doi=khong,dang_tri=co]; lúc đầu nhỏ giờ to hơn nhiều [khong_doi=khong]
+do_viem|co|da mặt rát và đỏ sau khi nặn [nan_mun=co,nong_rat=co]; mấy nốt mụn đỏ tấy; mụn mới nổi đỏ lên; chỗ mụn sưng đỏ; da mặt ửng đỏ chỗ có mụn
+vet_tham|co|hết mụn còn lại những vết đỏ; mụn lặn để lại vết thâm đỏ; mụn xẹp rồi để lại vết đỏ; chỗ mụn cũ còn đỏ đỏ
+cham_mat|co|em hay cậy da tróc trên mặt; em hay bóc da chết bằng tay; em hay cạy vảy trên mặt; em hay lấy móng gảy mụn [nan_mun=co]
+-||mắt em sâu; em hơi hóp má; em bị quầng thâm mắt; mắt em hơi sụp mí; em đeo kính cận; má em hơi bầu; mắt em một mí; mặt em gầy; em hơi gầy; em mới cắt tóc ngắn
+-||em chỉ rửa mặt bằng sữa rửa mặt bình thường; em chỉ dùng kem dưỡng ẩm thôi; em chỉ rửa mặt với nước; em dùng sữa rửa mặt của mẹ; em không biết chọn kem dưỡng nào

@@ -59,6 +59,7 @@ export const Summary = React.memo(function Summary({ visit, navigate, onJumpToCh
       width={visit.width}
       height={visit.height}
       notes={visit.notes}
+      context={visit.context}
       navigate={navigate}
       demo={visit.demo}
       done={visit.done}
@@ -66,6 +67,28 @@ export const Summary = React.memo(function Summary({ visit, navigate, onJumpToCh
     />
   )
 })
+
+// Câu hỏi gợi ý sau khi có nhận định. Bỏ các câu người dùng đã hỏi.
+export function Suggestions({ items, asked = [], disabled, onPick }) {
+  const said = new Set(asked.filter((m) => m.role === 'user').map((m) => m.text))
+  const left = (items ?? []).filter((q) => !said.has(q))
+  if (!left.length) return null
+  return (
+    <div className="suggestions" role="group" aria-label="Câu hỏi gợi ý">
+      {left.map((q) => (
+        <button
+          key={q}
+          type="button"
+          className="secondary"
+          disabled={disabled}
+          onClick={() => onPick(q)}
+        >
+          {q}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export function canType(out, reader) {
   return !out.multi_select && !out.red_flag && (out.done || reader === 'that')
@@ -80,6 +103,8 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
     [parsed, setParsed] = useState(null)
   const latest = useRef(null)
   const threadRef = useRef(null)
+  // Lời tự mô tả từ màn phân tích ảnh (ContextLayers): đọc một lần, người dùng xác nhận hoặc sửa.
+  const [draft, setDraft] = useState(() => (id && sessionStorage.getItem('draft:' + id)) || '')
   const out = visit?.output
 
   useEffect(() => {
@@ -151,29 +176,39 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
     }
   }
 
-  async function submit(e) {
-    e.preventDefault()
-    if (!text.trim() || busy) return
-    if (out.done) return answer({ question: text.trim() })
+  async function read(message, questionId, quiet) {
     setBusy(true)
     setError('')
     try {
-      const data = await api(
-        '/dialogue/read',
-        post({ message: text, question_id: out.question_id }),
-      )
+      const data = await api('/dialogue/read', post({ message, question_id: questionId }))
       if (
         !Object.keys(data.facts).length &&
         !data.screening.length &&
         !Object.keys(data.notes ?? {}).length
-      )
-        setError('Chưa nhận diện được câu trả lời. Hãy chọn một phương án ở trên.')
-      else setParsed(data)
+      ) {
+        if (!quiet) setError('Chưa nhận diện được câu trả lời. Hãy chọn một phương án ở trên.')
+      } else setParsed(data)
     } catch (e) {
-      setError(e.message)
+      if (!quiet) setError(e.message)
     } finally {
       setBusy(false)
     }
+  }
+
+  useEffect(() => {
+    if (!draft || !visit || busy || parsed || visit.output.done || !canType(visit.output, reader))
+      return
+    sessionStorage.removeItem('draft:' + visit.id)
+    setDraft('')
+    setText(draft)
+    read(draft, null, true)
+  })
+
+  function submit(e) {
+    e.preventDefault()
+    if (!text.trim() || busy) return
+    if (out.done) return answer({ question: text.trim() })
+    read(text, out.question_id)
   }
 
   if (!visit)
@@ -220,6 +255,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
           width={visit.width}
           height={visit.height}
           notes={visit.notes}
+          context={visit.context}
           navigate={navigate}
           demo={visit.demo}
           done={visit.done}
@@ -324,6 +360,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
             )}
             {parsed && (
               <div className="confirm">
+                {text && <p className="hint">Bạn đã viết: “{text}”</p>}
                 <b>Thông tin này có đúng không?</b>
                 {parsed.understood.map((o) => (
                   <p key={o.id}>
@@ -360,6 +397,14 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
               <small>
                 Hãy chọn một câu trả lời ở trên. Bạn có thể gõ câu hỏi sau khi có kết quả.
               </small>
+            )}
+            {out.done && !out.red_flag && !parsed && (
+              <Suggestions
+                items={out.suggestions}
+                asked={visit.messages}
+                disabled={busy}
+                onPick={(q) => answer({ question: q })}
+              />
             )}
             {!parsed && canType(out, reader) && (
               <form onSubmit={submit} className="composer">

@@ -185,7 +185,10 @@ def test_doctor_ready_report_and_demo_3angle_consistency(client):
     s1 = upload(c, face()).json()
     s2 = upload(c, cv2.flip(face(), 1), on_treatment="true", treatment_start_date=s1["created"][:10]).json()
     # Hoàn thành hội thoại để có nhận định gần nhất trong báo cáo.
-    r1 = c.post(f"/api/scans/{s1['id']}/chat", json={"revision": 0, "choices": []}).json()
+    # Cờ đỏ chạy ngầm: lượt đầu có thể là câu hỏi một lựa chọn, không phải danh sách sàng lọc.
+    out = s1["output"]
+    first = [] if out["multi_select"] else [out["options"][0]["id"]]
+    r1 = c.post(f"/api/scans/{s1['id']}/chat", json={"revision": 0, "choices": first}).json()
     assert r1["revision"] == 1
     rep = c.get("/api/report?demo=true")
     assert rep.status_code == 200

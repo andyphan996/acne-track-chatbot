@@ -1,4 +1,6 @@
 """Một bước hội thoại, không giữ trạng thái: client gửi lại `facts` và `screening` mỗi lần."""
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from . import advice, engine, reader, redflags, safety
@@ -26,6 +28,10 @@ class StepIn(BaseModel):
     # Số câu đã hỏi người dùng (không tính câu sàng lọc). Một tin nhắn tự do có thể cho nhiều facts,
     # nên giới hạn 5 câu phải đếm câu đã hỏi, không đếm facts. None = coi như bằng số facts (cách cũ).
     asked: int | None = Field(None, ge=0)
+    # "list": hỏi cả danh sách dấu hiệu cảnh báo trước (cách cũ, trang KH10).
+    # "silent": không hiện danh sách; cờ đỏ chạy ngầm từ câu người dùng kể, thông tin bổ sung và ảnh.
+    # Chỉ hỏi xác nhận đúng dấu hiệu đã phát hiện (ví dụ ảnh thấy nốt/nang).
+    screening_mode: Literal["list", "silent"] = "list"
 
 
 class Option(BaseModel):
@@ -54,6 +60,7 @@ class StepOut(BaseModel):
     warnings: list[str] = []
     answer: str | None = None
     citations: list[dict] = []
+    suggestions: list[str] = []  # câu hỏi gợi ý sau khi có nhận định (không có khi gặp cờ đỏ)
 
 
 def _validate(x: StepIn):
@@ -102,12 +109,17 @@ def step(x: StepIn) -> StepOut:
         out.probs = {c: round(v, 4) for c, v in p.items()}
         out.acne_type_set = engine.prediction_set(p, x.set_threshold)
         out.possibilities = _possibilities(p0, p, x.facts)
-    if x.screening is None:
+    hinted = redflags.suggested(x.counts_by_type)
+    if x.screening is None and (x.screening_mode == "list" or hinted):
         out.question_id, out.next_question, out.multi_select = "sang_loc", redflags.SCREENING_TEXT, True
-        out.options = [Option(id=k, label=v) for k, v in redflags.SCREENING_OPTIONS.items()]
+        shown = redflags.SCREENING_OPTIONS if x.screening_mode == "list" else {k: redflags.SCREENING_OPTIONS[k] for k in hinted}
+        out.options = [Option(id=k, label=v) for k, v in shown.items()]
+        if x.screening_mode == "silent":
+            out.next_question = ("Ảnh có vẻ có nốt hoặc nang lớn. Nếu đúng là bạn có dấu hiệu dưới đây, hãy giữ dấu tick. "
+                                 "Nếu không, bỏ tick rồi bấm Xác nhận.")
         if no_lesions:
             out.next_question = "Chưa phát hiện tổn thương để phân loại trên ảnh này. " + out.next_question
-        out.checked = redflags.suggested(x.counts_by_type)
+        out.checked = hinted
         return out
     confident = not no_lesions and engine.can_conclude(p, x.facts, x.set_threshold)
     # Một tin nhắn tự do có thể cho nhiều facts cùng lúc, nên câu bắt buộc vẫn phải hỏi dù đã đủ 5.
@@ -124,7 +136,9 @@ def step(x: StepIn) -> StepOut:
         if suggested and x.question_screening is None:
             out.question_id, out.multi_select = "xac_nhan", True
             out.next_question = "Bạn vừa nhắc đến một số dấu hiệu. Hãy chỉ giữ các ô đúng với bạn hiện tại."
-            out.options = [Option(id=k, label=v) for k, v in redflags.SCREENING_OPTIONS.items()]
+            # Chế độ cờ đỏ ngầm: chỉ hỏi lại đúng dấu hiệu vừa nhắc, không hiện cả danh sách.
+            shown = suggested if x.screening_mode == "silent" else redflags.SCREENING_OPTIONS
+            out.options = [Option(id=k, label=redflags.SCREENING_OPTIONS[k]) for k in shown]
             out.checked = suggested
             return out
         out.done = True
@@ -132,8 +146,10 @@ def step(x: StepIn) -> StepOut:
         out.answer, out.citations = advice.answer_question(
             x.question, out.acne_type_set if confident else [], out.warnings if x.question_screening else []
         )
+        out.suggestions = advice.suggestions(x.facts, x.notes)
         return out
     out.done = True
+    out.suggestions = advice.suggestions(x.facts, x.notes)
     if no_lesions:
         out.answer = safety.finalize(out.warnings + [
             "Ảnh chưa cho thấy tổn thương để phân loại. Bạn có thể hỏi thêm về chăm sóc da nói chung."
@@ -147,6 +163,6 @@ def step(x: StepIn) -> StepOut:
         text = "Chưa đủ thông tin để phân biệt rõ."
     shown = ", ".join(f"{o.name} {o.prob:.0%}" for o in out.possibilities)
     text += f" Mức phù hợp ước tính: {shown}."
-    care, out.citations = advice.care_advice(out.acne_type_set if confident else [])
+    care, out.citations = advice.care_advice(out.acne_type_set if confident else [], x.facts, x.notes)
     out.answer = safety.finalize([text] + out.warnings + care)
     return out

@@ -2,7 +2,8 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import BeforeAfterSlider from './BeforeAfterSlider'
-import { Summary, canType } from './Chat'
+import { Suggestions, Summary, canType } from './Chat'
+import { shown, toggle } from './ContextLayers'
 import FaceHeatmap from './FaceHeatmap'
 import { Result } from './History'
 import ResultDashboard from './ResultDashboard'
@@ -521,4 +522,57 @@ it('không kết luận diễn tiến từ hai ảnh cùng ngày', () => {
   expect(html).toContain('Cùng ngày')
   expect(html).toContain('Chưa đủ thời gian đánh giá')
   expect(html).not.toContain('Xấu đi')
+})
+
+describe('Ba lớp câu hỏi', () => {
+  const groups = [
+    {
+      id: 'san_pham',
+      questions: [{ id: 'kem_tron' }, { id: 'ngung_kem', requires: { kem_tron: 'co' } }],
+    },
+  ]
+  it('chỉ hiện câu hỏi phụ khi câu gốc được chọn đúng', () => {
+    const q = groups[0].questions[1]
+    expect(shown(q, {})).toBe(false)
+    expect(shown(q, { kem_tron: 'khong' })).toBe(false)
+    expect(shown(q, { kem_tron: 'co' })).toBe(true)
+  })
+  it('bỏ câu trả lời phụ khi đổi câu gốc, bấm lại để bỏ chọn', () => {
+    let c = toggle(groups, {}, 'kem_tron', 'co')
+    c = toggle(groups, c, 'ngung_kem', 'co')
+    expect(c).toEqual({ kem_tron: 'co', ngung_kem: 'co' })
+    expect(toggle(groups, c, 'kem_tron', 'khong')).toEqual({ kem_tron: 'khong' })
+    expect(toggle(groups, c, 'kem_tron', 'co')).toEqual({})
+  })
+})
+
+describe('Câu hỏi gợi ý', () => {
+  const items = ['Bao lâu thì mụn đỡ?', 'Khi nào mình nên đi khám?']
+
+  it('ẩn câu người dùng đã hỏi', () => {
+    const html = renderToStaticMarkup(
+      <Suggestions items={items} asked={[{ role: 'user', text: items[0] }]} onPick={() => {}} />,
+    )
+    expect(html).not.toContain(items[0])
+    expect(html).toContain(items[1])
+  })
+
+  it('không hiện gì khi đã hỏi hết hoặc không có gợi ý', () => {
+    const asked = items.map((text) => ({ role: 'user', text }))
+    expect(
+      renderToStaticMarkup(<Suggestions items={items} asked={asked} onPick={() => {}} />),
+    ).toBe('')
+    expect(renderToStaticMarkup(<Suggestions items={undefined} onPick={() => {}} />)).toBe('')
+  })
+
+  it('câu của trợ lý trùng chữ không làm mất gợi ý', () => {
+    const html = renderToStaticMarkup(
+      <Suggestions
+        items={items}
+        asked={[{ role: 'assistant', text: items[0] }]}
+        onPick={() => {}}
+      />,
+    )
+    expect(html).toContain(items[0])
+  })
 })

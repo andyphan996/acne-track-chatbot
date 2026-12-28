@@ -17,12 +17,33 @@ NAME = {"mun_trung_ca": "mụn trứng cá", "mun_nam": "mụn nấm", "viem_nan
 STOP = set("co khong la thi nen cho minh bi cua va duoc lam gi the nao toi ban em a oi nhu hay mun mat nhe voi vay de khi nhung cac mot".split())
 
 
-SYNONYMS = {"stress": "căng thẳng", "đồ ngọt": "đường", "do ngot": "đường", "lột mụn": "nặn"}
+# Cách nói thường ngày -> từ trong tài liệu. Khóa viết có dấu, để "nặng" không khớp "nắng";
+# chỉ khi người dùng gõ không dấu mới so trên chữ không dấu (xem expand).
+SYNONYMS = {"stress": "căng thẳng", "áp lực": "căng thẳng", "đồ ngọt": "đường huyết", "ăn ngọt": "đường huyết", "trà sữa": "đường huyết",
+            "lột mụn": "nặn", "bóp mụn": "nặn", "cạy mụn": "nặn", "spa": "lấy nhân mụn", "lấy nhân": "lấy nhân mụn",
+            "mụn ẩn": "nhân mụn kín đóng", "mụn đầu trắng": "nhân mụn kín", "mụn đầu đen": "nhân mụn mở",
+            "thâm": "vết thâm", "rỗ": "sẹo mụn mờ đi", "tẩy da chết": "tẩy tế bào chết chà xát",
+            "kỳ kinh": "kinh nguyệt", "đến tháng": "kinh nguyệt", "nắng": "phơi nắng ánh nắng tia UV", "chống nắng": "kem chống nắng",
+            "thức khuya": "ngủ quá ít thiếu ngủ", "mất ngủ": "ngủ quá ít thiếu ngủ", "uống nước": "uống nhiều nước", "socola": "sô cô la", "chocolate": "sô cô la",
+            "bao lâu": "tuần tháng cải thiện", "tự hết": "tự khỏi thường lành", "đi khám": "bác sĩ khám", "lây": "không lây",
+            "dưỡng ẩm": "kem dưỡng ẩm", "make up": "trang điểm", "gội đầu": "gội đầu tóc", "tập gym": "tập luyện mồ hôi",
+            "thể dục": "tập luyện mồ hôi", "khác": "phân biệt", "phân biệt": "phân biệt",
+            "trang điểm": "đồ trang điểm không gây bít tắc lỗ chân lông", "phấn": "đồ trang điểm",
+            "da dầu": "tiết nhiều dầu dầu dư kiềm dầu", "da nhờn": "tiết nhiều dầu dầu dư kiềm dầu"}
+
+
+def _words(s):
+    return " " + " ".join(re.findall(r"\w+", s.lower())) + " "
+
+
+def synonyms(query):
+    low = _words(query)
+    plain = low == _words(strip_accents(query))  # người dùng gõ không dấu
+    return [v for k, v in SYNONYMS.items() if f" {k} " in low or (plain and f" {strip_accents(k)} " in low)]
 
 
 def expand(query):
-    low = query.lower()
-    return " ".join([query] + [v for k, v in SYNONYMS.items() if k in low])
+    return " ".join([query] + synonyms(query))
 
 
 def strip_accents(s):
@@ -31,9 +52,15 @@ def strip_accents(s):
 
 
 def tokens(s):
-    """Âm tiết không dấu + cặp âm tiết liền nhau, để "rua mat" và "rửa mặt" khớp nhau."""
-    w = re.findall(r"\w+", strip_accents(s))
-    return [t for t in w if t not in STOP] + [f"{a}_{b}" for a, b in zip(w, w[1:])]
+    """Âm tiết không dấu + cặp âm tiết liền nhau, để "rua mat" và "rửa mặt" khớp nhau.
+
+    Thêm bản có dấu khi khác bản không dấu, để câu gõ có dấu "nắng" xếp trên "nặng" hay "nang lông"."""
+    raw = re.findall(r"\w+", s.lower())
+    w = [strip_accents(t) for t in raw]
+    out = [t for t in w if t not in STOP] + [f"{a}_{b}" for a, b in zip(w, w[1:])]
+    out += [r for r, t in zip(raw, w) if r != t and t not in STOP]
+    out += [f"{a}_{b}" for (a, b), (c, d) in zip(zip(raw, raw[1:]), zip(w, w[1:])) if (a, b) != (c, d)]
+    return out
 
 
 def doc_text(d):
@@ -102,34 +129,73 @@ def _cached_vectors():
     return embed(["passage: " + doc_text(d) for d in KB])
 
 
+VECTOR_WEIGHT = float(os.environ.get("RAG_VECTOR_WEIGHT", "0.3"))
+
+
 def search(query, loai=None, k=3, use_vectors=True):
-    """Chỉ tìm trong các `loai` cho phép. Trả [] khi không có từ nào khớp VÀ không dùng được vector."""
+    """Chỉ tìm trong các `loai` cho phép. Trả [] khi không có từ nào khớp VÀ không dùng được vector.
+
+    Điểm = BM25 chia cho điểm cao nhất + VECTOR_WEIGHT x độ gần E5 (chuẩn hóa 0-1 trên 8 đoạn đầu của BM25).
+    Gộp theo thứ hạng (RRF) bỏ qua độ chênh điểm, nên E5 từng đẩy "ngủ ít làm mụn nặng hơn" lên trên
+    "phơi nắng làm mụn nặng hơn" cho câu hỏi về nắng. Đoạn không trùng từ nào thì cổng has_lexical_match
+    cũng chặn, nên E5 chỉ xếp lại các đoạn BM25 đã tìm thấy."""
     ok = [i for i, d in enumerate(KB) if loai is None or d["loai"] in loai]
     lex = bm25(query)
-    rankings = [sorted((i for i in ok if lex[i] > 0), key=lambda i: -lex[i])]
-    if use_vectors and _model():
-        sim = _doc_vectors() @ embed(["query: " + query])[0]
-        rankings.append(sorted(ok, key=lambda i: -sim[i]))
-    score = Counter()
-    for r in rankings:
-        for pos, i in enumerate(r):
-            score[i] += 1 / (60 + pos)
-    return [KB[i] for i, _ in score.most_common(k)]
+    found = sorted((i for i in ok if lex[i] > 0), key=lambda i: -lex[i])
+    vectors = use_vectors and _model()
+    if not vectors:
+        return [KB[i] for i in found[:k]]
+    sim = _doc_vectors() @ embed(["query: " + query])[0]
+    if not found:
+        return [KB[i] for i in sorted(ok, key=lambda i: -sim[i])[:k]]
+    pool = found[:8]
+    lo, hi = min(sim[i] for i in pool), max(sim[i] for i in pool)
+    top = lex[pool[0]]
+    score = {i: lex[i] / top + VECTOR_WEIGHT * ((sim[i] - lo) / (hi - lo) if hi > lo else 0) for i in pool}
+    return [KB[i] for i in sorted(pool, key=lambda i: -score[i])[:k]]
 
 
 def has_lexical_match(query, docs):
     """Kho tài liệu có nói tới câu hỏi không: trùng một cụm hai âm tiết, hoặc ít nhất nửa số từ nội dung."""
     q = set(tokens(expand(query)))
     names = {t for n in NAME.values() for t in tokens(n)}
-    words = {t for t in q if "_" not in t} - names
+    # Đếm "nửa số từ" trên câu gốc: từ đồng nghĩa thêm vào chỉ giúp khớp cụm, không làm câu dài ra.
+    words = {t for t in tokens(query) if "_" not in t} - names
+    alt = [set(tokens(v)) for v in synonyms(query)]
     for d in docs:
-        hit = q & set(tokens(d["text"]))
-        if any("_" in t and not set(t.split("_")) & STOP for t in hit) or (words and len(hit & words) * 2 >= len(words)):
+        text = set(tokens(d["text"]))
+        hit = q & text
+        # Mỗi từ đồng nghĩa khớp được tính như một từ của câu gốc (vd. "mụn ẩn" -> "nhân mụn kín").
+        n = len(hit & words) + sum(bool(a & text) for a in alt)
+        if any("_" in t and not {strip_accents(x) for x in t.split("_")} & STOP for t in hit) or (words and n * 2 >= len(words)):
             return True
     return False
 
 
 def care(loai):
-    """Các đoạn chăm sóc của một loại, theo thứ tự chăm sóc, phòng bệnh, khi nào khám."""
+    """Các đoạn chăm sóc của một loại, theo thứ tự chăm sóc, phòng bệnh, khi nào khám.
+
+    Nhóm "chung" có nhiều đoạn trả lời câu hỏi riêng lẻ, nên chỉ lấy các đoạn đánh dấu "core"."""
     order = list(SECTION)
-    return sorted((d for d in KB if d["loai"] == loai), key=lambda d: order.index(d["muc"]))
+    docs = (d for d in KB if d["loai"] == loai and (loai != "chung" or d.get("core")))
+    return sorted(docs, key=lambda d: order.index(d["muc"]))
+
+
+# Cách người dùng gọi tên từng loại. Câu hỏi nhắc tên loại nào thì được tìm cả trong đoạn của loại đó.
+ALIASES = {
+    "mun_trung_ca": ["mun trung ca", "trung ca thong thuong"], "mun_nam": ["mun nam", "nam da", "nam men"],
+    "viem_nang_long": ["viem nang long", "viem chan long"], "mun_corticoid": ["corticoid", "kem tron", "steroid"],
+    "rosacea": ["rosacea", "trung ca do", "chung do mat"], "mun_ke": ["mun ke", "hat ke"], "mun_thit": ["mun thit"],
+    "mun_coc": ["mun coc", "hat com"], "khac": ["viem da"],
+}
+
+
+def named_types(question):
+    t = strip_accents(question)
+    return {k for k, names in ALIASES.items() if any(re.search(rf"\b{n}\b", t) for n in names)}
+
+
+def personal(facts, notes, limit=3):
+    """Đoạn gắn với điều người dùng đã kể (trường "khi", ví dụ ["trang_diem=co"])."""
+    told = {f"{k}={v}" for k, v in {**facts, **notes}.items()}
+    return [d for d in KB if told & set(d.get("khi", []))][:limit]

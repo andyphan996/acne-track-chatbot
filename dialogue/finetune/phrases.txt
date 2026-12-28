@@ -29,8 +29,8 @@ cao_rau|co|cạo râu xong là nổi; mới cạo lông mặt hôm qua; nhổ r�
 cao_rau|khong|không cạo râu; mình là nữ không cạo gì [gioi_tinh=nu]; không liên quan cạo râu; chưa cạo lông mặt bao giờ; cạo hay không cũng bị; mấy tháng nay không cạo; không nhổ lông mặt
 noi_tiet|co|gần tới tháng là nổi; trước kỳ kinh hay bị; stress là nổi; thức khuya là mọc; tới tháng mụn lên; thi cử căng thẳng nổi đầy; mất ngủ là lên mụn; đến kỳ là nổi vài nốt
 noi_tiet|khong|không theo kỳ kinh; mình là nam không có kinh nguyệt, stress cũng không ảnh hưởng [gioi_tinh=nam]; ngủ đủ vẫn bị; không liên quan tới tháng; lúc nào cũng vậy không theo chu kỳ; thức khuya cũng không nổi thêm; căng thẳng không làm nặng hơn
-khong_doi|co|mấy tháng nay y nguyên; để hoài không hết không lan; không to lên cũng không xẹp; cả năm nay vẫn vậy [thoi_gian=tren_6_thang]; nằm im một chỗ; không thay đổi gì; mãi không lặn; vẫn từng đó nốt
-khong_doi|khong|lúc nổi lúc lặn; nốt này hết nốt kia lên; lặn rồi nổi lại; mỗi ngày một nhiều; đang lan ra; mới nổi mấy hôm [thoi_gian=duoi_1_tuan]; thay đổi liên tục; vài ngày là xẹp
+khong_doi|co|mấy tháng nay y nguyên [dien_tien=on_dinh]; để hoài không hết không lan [dien_tien=on_dinh]; không to lên cũng không xẹp [dien_tien=on_dinh]; cả năm nay vẫn vậy [thoi_gian=tren_6_thang,dien_tien=on_dinh]; nằm im một chỗ [dien_tien=on_dinh]; không thay đổi gì [dien_tien=on_dinh]; mãi không lặn; vẫn từng đó nốt [dien_tien=on_dinh]
+khong_doi|khong|lúc nổi lúc lặn; nốt này hết nốt kia lên; lặn rồi nổi lại; mỗi ngày một nhiều [dien_tien=nang_len]; đang lan ra [dien_tien=nang_len]; mới nổi mấy hôm [thoi_gian=duoi_1_tuan]; thay đổi liên tục; vài ngày là xẹp
 san_sui|co|sần sùi như bông cải; thô ráp; bề mặt xù xì; sờ cứng và nhám; nhám nhám; như mụn cơm; sờ ráp tay; mặt nốt gồ ghề
 san_sui|khong|bề mặt nhẵn; trơn láng; sờ mịn; không sần; nhẵn bóng; mềm và trơn; không thô ráp; láng o
 hat_trang|co|hạt trắng nhỏ như hạt gạo; trắng cứng dưới da; như hạt kê; hạt trắng li ti cứng; sờ như hạt cát dưới da; nốt trắng ngà cứng cứng; nhìn như hạt gạo
@@ -55,3 +55,42 @@ cao_rau|khong|mình không có râu; làm gì có râu mà cạo; không có lô
 vi_tri|tran|gần chân tóc; sát mái tóc; chỗ tóc mái phủ xuống
 khang_sinh|khong|lâu rồi chưa uống thuốc gì; không có uống; dạo này không dùng thuốc tây
 nong_rat|khong|da khỏe lắm bôi gì cũng được; thoa kem gì cũng không sao; không thấy rát
+# Thêm cho bản 3: câu chỉ nhận khi người dùng tự gõ, và câu ngữ cảnh
+dien_tien|nang_len|nặng hơn trước [khong_doi=khong]; ngày càng nhiều [khong_doi=khong]; lên thêm mấy nốt mới [khong_doi=khong]; dạo này nổi nhiều hơn [khong_doi=khong]; càng lúc càng lan [khong_doi=khong]; tệ hơn hồi trước [khong_doi=khong]; mọc thêm hoài [khong_doi=khong]; nhiều gấp đôi tháng trước [khong_doi=khong]; đang bùng lên [khong_doi=khong]; lan rộng ra [khong_doi=khong]
+dien_tien|on_dinh|vẫn vậy; cũng như cũ; không thay đổi mấy; y chang hồi trước; không tăng không giảm; vẫn bấy nhiêu nốt; chẳng khác gì; giữ nguyên như vậy
+dien_tien|do_dan|đỡ hơn rồi [khong_doi=khong]; bớt nhiều rồi [khong_doi=khong]; đang lặn dần [khong_doi=khong]; giảm rồi [khong_doi=khong]; ít hơn trước [khong_doi=khong]; xẹp bớt [khong_doi=khong]; đỡ được phân nửa [khong_doi=khong]; dạo này đỡ [khong_doi=khong]; khá hơn tháng trước [khong_doi=khong]
+khau_trang|co|có, đeo suốt; đi làm đeo cả ngày; ngày nào cũng đeo khẩu trang; đeo từ sáng tới chiều; làm ở bệnh viện nên đeo liên tục; đeo khẩu trang 8 tiếng mỗi ngày; ra đường lúc nào cũng đeo; đeo nhiều lắm; chạy xe đường xa nên đeo mấy tiếng liền
+khau_trang|khong|không hay đeo; ít khi đeo khẩu trang; chỉ đeo lúc chạy xe chút xíu; hầu như không đeo; đeo có mười phút đi chợ thôi; làm ở nhà nên không đeo; lâu lâu mới đeo
+cham_mat|co|hay sờ lắm; tay cứ đưa lên mặt; hay nặn mụn [nan_mun=co]; rảnh là nặn [nan_mun=co]; hay chống cằm; nghe điện thoại áp vào má suốt; cứ ngứa tay là cạy [nan_mun=co]; hay lấy tay sờ mụn; ngủ hay úp mặt vào tay; có, hay gãi mặt
+cham_mat|khong|không đụng vào; hạn chế sờ tay lên mặt; không nặn [nan_mun=khong]; ít khi sờ mặt; dùng tai nghe nên không áp điện thoại; không có thói quen sờ mặt; tránh đụng tay vào mụn
+toc_mai|co|có để tóc mái; tóc mái dài che trán; hay bôi dầu dưỡng tóc; xài sáp vuốt tóc; tóc mái chạm trán cả ngày; dùng gel vuốt tóc mỗi sáng; tóc dài hay xõa xuống má; có xịt dưỡng tóc
+toc_mai|khong|không để mái; tóc cột gọn; tóc ngắn không chạm mặt; không xài dầu dưỡng tóc; không bôi sáp hay gel; tóc vén ra sau; đầu cắt ngắn
+trang_diem|co|ngày nào cũng trang điểm; đi làm là phải make up; có, đánh phấn mỗi ngày; trang điểm nhẹ thường xuyên; hay dùng kem nền với phấn [kem_day=co]; tuần trang điểm 5-6 ngày; makeup suốt; có kẻ mắt đánh son mỗi ngày
+trang_diem|khong|ít khi trang điểm; để mặt mộc; chỉ trang điểm lúc đi tiệc; không make up; hầu như không đánh phấn; không trang điểm gì; mặt mộc đi học
+cha_xat|co|rửa mặt 4-5 lần một ngày; hay chà mạnh lắm; dùng máy rửa mặt chà kỹ; tẩy da chết mấy lần một tuần; hay dùng scrub hạt; rửa xong lấy khăn chà mạnh; có, rửa liên tục cho sạch nhờn; tẩy tế bào chết hàng ngày
+cha_xat|khong|rửa ngày 2 lần thôi; rửa nhẹ nhàng; không tẩy da chết; ít khi tẩy tế bào chết; không chà mạnh; chỉ rửa buổi tối; rửa bằng nước rồi thấm khô
+retinoid|co|có bôi adapalene [dang_tri=co]; đang dùng differin [dang_tri=co]; bôi tretinoin buổi tối [dang_tri=co]; có xài retinol; dùng klenzit [dang_tri=co]; đang thoa retin-a [dang_tri=co]; bôi epiduo [bpo_bha=co,dang_tri=co]; có, serum retinol; xài tretinoin 0.025 [dang_tri=co]
+retinoid|khong|không xài retinol; chưa bôi adapalene bao giờ; không dùng tretinoin; không có retinoid; ngưng retinol rồi; chỉ dùng kem dưỡng; không bôi mấy loại đó
+bpo_bha|co|có xài BHA; bôi benzoyl peroxide [dang_tri=co]; dùng toner AHA; có, BHA 2%; chấm BPO 2.5% lên mụn [dang_tri=co]; xài salicylic acid; dùng sữa rửa mặt có BHA; bôi oxy 5 [dang_tri=co]; dùng AHA buổi tối
+bpo_bha|khong|không xài BHA; không dùng benzoyl; không có AHA BHA gì; chưa thử BPO; không dùng acid gì; ngưng BHA lâu rồi; chỉ dùng sữa rửa mặt thường
+isotretinoin|co|đang uống acnotin [dang_tri=co]; uống isotretinoin được 2 tháng [dang_tri=co]; có, bác sĩ kê roaccutane [dang_tri=co,da_kham=co]; đang dùng isotretinoin 10mg [dang_tri=co]; uống acnotin liều thấp [dang_tri=co]; đang uống roaccutane tháng thứ ba [dang_tri=co]; uống thuốc isotretinoin theo đơn [dang_tri=co,da_kham=co]
+isotretinoin|khong|không uống acnotin; chưa uống isotretinoin bao giờ; không dùng roaccutane; ngưng acnotin nửa năm rồi; không uống thuốc trị mụn nào [dang_tri=khong]; không, chỉ bôi thôi; chưa dám uống acnotin
+tranh_thai|co|đang uống thuốc tránh thai; uống diane 35; mới ngưng thuốc tránh thai tháng trước; dùng yaz được nửa năm; có, uống marvelon; vừa bỏ thuốc tránh thai; uống thuốc tránh thai hằng ngày; vừa uống thuốc tránh thai khẩn cấp
+tranh_thai|khong|không uống thuốc tránh thai; chưa dùng bao giờ; không dùng thuốc nội tiết; mình là nam [gioi_tinh=nam]; không xài loại đó; ngưng lâu lắm rồi, cả năm nay không uống
+kem_day|co|ngày nào cũng thoa kem nền; dùng kem chống nắng loại đặc; hay bôi dầu dừa lên mặt; dùng dầu dưỡng da buổi tối; kem dưỡng dày cộm; đánh nền dày; bôi vaseline lên mặt; dùng kem chống nắng nâng tông dày
+kem_day|khong|chỉ dùng kem mỏng nhẹ; không đánh kem nền; không bôi dầu dưỡng; dùng gel dưỡng mỏng thôi; chống nắng dạng sữa lỏng; không thoa gì đặc; da dầu nên toàn dùng đồ mỏng [loai_da=dau]
+doi_san_pham|co|mới đổi sữa rửa mặt; tháng trước có mua serum mới; mới thêm kem dưỡng; đổi kem chống nắng hai tuần trước; có, mới xài toner mới; bắt đầu dùng mỹ phẩm mới cách đây 3 tuần; vừa đổi cả bộ skincare; mới thử mặt nạ mới
+doi_san_pham|khong|vẫn dùng đồ cũ; không đổi gì; xài một loại lâu rồi; không thêm sản phẩm nào; dùng cả năm nay không đổi; chưa thay đổi gì trong skincare; vẫn bộ cũ
+do_nen|co|lúc nào hai má cũng đỏ [do_viem=co]; mũi đỏ quanh năm [do_viem=co]; đỏ suốt kể cả khi hết mụn [do_viem=co]; mặt cứ đỏ ửng cả ngày [do_viem=co]; hai má đỏ như bị cháy nắng [do_viem=co]; da đỏ liên tục [do_viem=co]; đỏ hoài không hết [do_viem=co]; vùng giữa mặt lúc nào cũng hồng đỏ [do_viem=co]
+do_nen|khong|chỉ đỏ chỗ mụn thôi; hết mụn là hết đỏ; da bình thường không đỏ; không đỏ gì cả; chỉ đỏ lúc nóng thôi [do_bung=co]; không, da sáng màu bình thường; đỏ ít hôm rồi hết
+mat_kho|co|mắt hay khô; mắt cộm như có cát; hay xốn mắt; mắt khô rát; mắt lúc nào cũng cộm; hay phải nhỏ nước mắt nhân tạo; mắt khô lắm
+mat_kho|khong|mắt bình thường; không khô mắt; mắt không cộm; không có vấn đề gì về mắt; mắt khỏe; chưa bị khô mắt bao giờ; chỉ mỏi mắt do nhìn máy tính thôi
+noi_thanh_duong|co|có, mọc thành một hàng; nổi theo vết gãi; mọc thành vệt dài; mấy nốt nối nhau thành đường; chỗ cạo râu mọc thành dải [cao_rau=co]; gãi tới đâu mọc tới đó; nốt xếp thành đường thẳng
+noi_thanh_duong|khong|không thành hàng; nổi rải rác; lấm tấm lộn xộn; mọc lung tung không theo đường nào; không thấy thành vệt; rải rác mỗi chỗ một nốt
+tri_khong_do|co|bôi thuốc 3 tháng mà không đỡ [dang_tri=co]; uống kháng sinh cả tháng vẫn vậy [khang_sinh=co,dang_tri=co]; trị mãi không hết [dang_tri=co]; xài thuốc bác sĩ kê lâu rồi vẫn nổi [dang_tri=co,da_kham=co]; điều trị nửa năm không ăn thua [dang_tri=co]; càng bôi thuốc càng nặng [dang_tri=co,dien_tien=nang_len,khong_doi=khong]; dùng thuốc trị mụn mấy tháng chẳng thấy gì [dang_tri=co]
+tri_khong_do|khong|bôi thuốc thì đỡ [dang_tri=co]; uống thuốc một tháng là đỡ nhiều [dang_tri=co]; thuốc có tác dụng [dang_tri=co]; trị thì bớt [dang_tri=co]; xài thuốc vài tuần là thấy xẹp [dang_tri=co]
+tri_khong_do|khong_biet|chưa trị gì nên không biết [dang_tri=khong]; mới dùng thuốc được 1 tuần [dang_tri=co]; chưa dùng thuốc lâu như vậy
+long_moc|co|lông tơ mọc nhiều hơn; mặt lên lông đậm hơn trước; lông mặt rậm ra từ khi bôi kem; có, lông tơ dài ra; thấy mọc lông đen trên má; lông mọc dày hơn
+long_moc|khong|lông vẫn bình thường; không thấy mọc thêm lông; lông tơ như cũ; không có lông mọc thêm; không rậm lông gì
+long_quap|co|có sợi lông mọc ngược vào da; thấy lông quặp dưới nốt; râu mọc đâm vào trong; lông mọc ngầm dưới da; nặn ra sợi lông xoăn [nan_mun=co]; râu mọc quặp ở cổ
+long_quap|khong|không thấy lông mọc ngược; nốt không có sợi lông; râu mọc bình thường; không có lông quặp; không thấy sợi lông nào trong nốt

@@ -356,7 +356,7 @@ function App() {
                   onPrefillConsumed={onPrefillConsumed}
                 />
               ) : (
-                <Capture {...props} ready={health.ok} />
+                <Capture {...props} ready={health.ok} reader={health.modules?.reader} />
               )}
             </Suspense>
           </ErrorBoundary>

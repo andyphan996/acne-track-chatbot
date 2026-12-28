@@ -1333,3 +1333,21 @@ select,
     display: none;
   }
 }
+/* Trang trò chuyện: nhắc lại lời người dùng tự mô tả trước khi xác nhận */
+.confirm .hint {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 6px;
+}
+/* Câu hỏi gợi ý sau khi có nhận định */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 6px;
+}
+.suggestions button {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+}

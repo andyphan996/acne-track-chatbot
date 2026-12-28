@@ -38,9 +38,11 @@ def test_every_answer_is_in_train(data):
 
 def test_split_keeps_engine_facts_clean():
     r = split({"dau": "co", "mun_boc": "co", "sot": "co", "seo": "khong", "loai_da": "dau"})
-    assert r == {"facts": {"dau": "co"}, "screening": ["sot", "not_sung_dau"], "notes": {"mun_boc": "co", "loai_da": "dau"}}
+    # Ghi chú "seo" của bộ đọc cũng điền câu "seo_cu" của ngân hàng.
+    assert r == {"facts": {"dau": "co", "seo_cu": "khong"}, "screening": ["sot", "not_sung_dau"],
+                 "notes": {"mun_boc": "co", "loai_da": "dau"}}
     assert set(split({q: "co" for q in VALUES})["screening"]) == set(SCREENING)
-    assert set(r["facts"]) <= set(Q)
+    assert set(r["facts"]) <= set(Q) | {"seo_cu"}
 
 
 def test_build_is_repeatable(data):

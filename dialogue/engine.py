@@ -68,7 +68,11 @@ def next_question(p, facts, bank):
     for qid in MANDATORY:
         if qid in bank["by_id"] and qid not in facts:
             return bank["by_id"][qid]
-    todo = [q for q in bank["questions"] if q["id"] not in facts and applicable(q, facts)]
+    # Chỉ hỏi lại 15 câu bấm chọn của ba lớp; câu khác chỉ nhận khi người dùng tự kể.
+    todo = [
+        q for q in bank["questions"]
+        if q["id"] not in facts and "layer" in q and applicable(q, facts)
+    ]
     return max(todo, key=lambda q: information_gain(p, q), default=None)
 
 

@@ -23,7 +23,7 @@ def run(case, bank, policy="ig", noise=0.0, rng=None):
     p0 = engine.prior(case["image_probs"], bank["classes"])
     facts, p = {}, p0
     while len(facts) < engine.MAX_QUESTIONS and not engine.can_conclude(p, facts):
-        todo = [q for q in bank["questions"] if q["id"] not in facts and engine.applicable(q, facts)]
+        todo = [q for q in bank["questions"] if q["id"] not in facts and "layer" in q and engine.applicable(q, facts)]
         q = engine.next_question(p, facts, bank) if policy == "ig" or not facts else rng.choice(todo)
         a = case["answers"].get(q["id"], UNKNOWN)
         if noise and a != UNKNOWN and rng.random() < noise:

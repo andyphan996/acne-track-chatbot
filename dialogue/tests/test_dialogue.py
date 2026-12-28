@@ -13,13 +13,14 @@ PROBS = {"mun_trung_ca": .46, "mun_nam": .38, "viem_nang_long": .11, "khac": .05
 
 
 def toy(**rows):
-    qs = [dict(id=k, text=k, options=[{"id": "co"}, {"id": "khong"}],
+    qs = [dict(id=k, text=k, layer="tinh_trang", options=[{"id": "co"}, {"id": "khong"}],
                likelihood={"a": [x, 1 - x], "b": [y, 1 - y]}) for k, (x, y) in rows.items()]
     return dict(questions=qs, by_id={q["id"]: q for q in qs})
 
 
 def test_bank_size_and_bad_row_rejected():
-    assert 15 <= len(BANK["questions"]) <= 25
+    # 15 câu bấm chọn (5 mỗi lớp, Khoa 27/12/2026); câu khác chỉ nhận khi người dùng tự gõ.
+    assert len([q for q in BANK["questions"] if "layer" in q]) == 15
     bad = copy.deepcopy(BANK)
     bad["questions"][0]["p"]["khac"] = [.9, .9]
     with pytest.raises(AssertionError):

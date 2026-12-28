@@ -1,0 +1,42 @@
+# Bản 3: câu viết tay cho nhãn mới, cách nói khác hẳn phrases.txt/mentions.txt. Claude gán nhãn ngày 27/12/2026, cần người thứ hai duyệt.
+# ma_cau_hoi hoặc - | facts | câu
+-|retinoid=co,dang_tri=co|tối nào em cũng thoa adapalene 0.1% được hơn tháng rồi
+-|isotretinoin=co,dang_tri=co,da_kham=co|bác sĩ da liễu cho em uống acnotin 20mg từ tháng 9
+-|bpo_bha=co|em có dùng thêm toner chứa BHA cách ngày
+-|bpo_bha=co,dang_tri=co,vi_tri=cam_ham|mụn ở cằm em chấm benzoyl peroxide mà vẫn lên
+-|tranh_thai=co,noi_tiet=co|em uống thuốc ngừa thai, mỗi lần gần kỳ kinh là cằm nổi mụn
+-|khau_trang=co|công việc bắt em đeo khẩu trang y tế gần như cả ca 12 tiếng
+-|trang_diem=co,kem_day=co|em là nhân viên bán hàng nên ngày nào cũng phải đánh kem nền dày
+-|cha_xat=co|em sợ dơ nên rửa mặt tới 5, 6 lần mỗi ngày, còn chà bằng bông tẩy trang nữa
+-|toc_mai=co,vi_tri=tran|tóc mái của em lúc nào cũng phủ xuống trán, mụn nổi đúng chỗ đó
+-|cham_mat=co|em có tật hay đưa tay lên mặt, ngồi học cũng chống cằm suốt
+-|cham_mat=co,nan_mun=co|em không nhịn được nên cứ thấy mụn là nặn
+-|doi_san_pham=co,kich_ung_my_pham=co|em mới đổi qua dùng kem chống nắng hãng khác được 2 tuần thì mặt lên mụn li ti
+-|doi_san_pham=khong|bộ skincare em dùng cả năm nay rồi, không có thay gì
+-|dien_tien=nang_len,khong_doi=khong|tuần này mụn mọc ra nhiều hơn hẳn tuần trước
+-|dien_tien=do_dan,khong_doi=khong,dang_tri=co,da_kham=co|từ hồi bôi thuốc bác sĩ cho thì mụn xẹp được kha khá
+-|do_nen=co,do_viem=co,vi_tri=mui_giua_mat|cái mũi với hai bên má em đỏ quanh năm suốt tháng, không có mụn cũng đỏ
+-|do_nen=khong|da em chỉ đỏ ngay chỗ có mụn thôi, chỗ khác vẫn bình thường
+-|mat_kho=co|dạo này mắt em hay khô và cộm như có hạt cát trong mắt
+-|noi_thanh_duong=co|em gãi chỗ nào là mấy nốt sần mọc theo một đường dài chỗ đó
+-|tri_khong_do=co,dang_tri=co,khang_sinh=co|em uống kháng sinh với bôi thuốc 3 tháng liền mà mụn vẫn y vậy
+-|tri_khong_do=khong,dang_tri=co,dien_tien=do_dan,khong_doi=khong|bôi thuốc khoảng 3 tuần là thấy bớt rõ rồi
+-|long_quap=co,cao_rau=co|sau khi cạo râu em thấy lông mọc quặp vào da ở cổ rồi sưng lên
+-|retinoid=khong,bpo_bha=khong|em chưa dùng retinol hay BHA gì cả, chỉ rửa mặt bằng nước
+-|isotretinoin=khong|em chưa bao giờ uống acnotin vì sợ tác dụng phụ
+-|tranh_thai=khong|em không dùng thuốc tránh thai
+-|trang_diem=khong|em ít trang điểm lắm, chủ yếu để mặt mộc
+-|khau_trang=khong|em làm ở nhà nên gần như không đeo khẩu trang
+-|seo=co,vet_tham=co|mụn lặn thì để lại thâm với mấy cái sẹo rỗ
+-|isotretinoin=khong|bạn em đang uống acnotin, em thì chưa
+-||chị em nói đeo khẩu trang nhiều dễ nổi mụn, có đúng không ạ
+-||retinol có làm da mỏng không bác sĩ
+-||em định mua BHA về dùng thử, nên chọn loại nào
+cham_mat|cham_mat=co,nan_mun=co|có, em hay nặn lắm
+cham_mat|cham_mat=khong|em không hay đụng vào mặt
+kem_tron|kem_tron=co,long_moc=co|có, em xài kem trộn nửa năm, giờ mặt còn mọc lông tơ nhiều
+kem_tron|kem_tron=khong,retinoid=co,dang_tri=co,da_kham=co|không, em chỉ bôi differin bác sĩ kê
+bpo_bha|bpo_bha=co|có ạ, em dùng sữa rửa mặt có salicylic
+isotretinoin|isotretinoin=khong|ngưng acnotin được một năm rồi
+mo_hoi|mo_hoi=co,khau_trang=co|có, đeo khẩu trang lâu bị bí là nổi thêm
+vi_tri|vi_tri=ma,cham_mat=co|chủ yếu má phải, chỗ em hay áp điện thoại
