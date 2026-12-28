@@ -392,7 +392,13 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                 {error}
               </p>
             )}
-            {busy && <p role="status">Đang xử lý…</p>}
+            {busy && (
+              <p role="status">
+                {out.done
+                  ? 'Trợ lý đang xem hồ sơ và tài liệu để trả lời, có thể mất khoảng 10–20 giây…'
+                  : 'Đang xử lý…'}
+              </p>
+            )}
             {reader === 'tat' && !out.done && !out.multi_select && (
               <small>
                 Hãy chọn một câu trả lời ở trên. Bạn có thể gõ câu hỏi sau khi có kết quả.

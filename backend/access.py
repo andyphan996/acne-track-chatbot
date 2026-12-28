@@ -21,7 +21,10 @@ COOKIE = "acne_session"
 
 
 class ReaderHealth:
-    def __init__(self):
+    """Tình trạng một máy chủ llama.cpp, hỏi lại nhiều nhất 15 giây một lần."""
+
+    def __init__(self, url=None):
+        self.url = url
         self.last_check = float("-inf")
         self.available = False
         self.lock = Lock()
@@ -29,7 +32,8 @@ class ReaderHealth:
     def healthy(self):
         if time.monotonic() - self.last_check >= 15 and self.lock.acquire(blocking=False):
             try:
-                self.available = llm.healthy()
+                # url=None: máy chủ mặc định (bộ đọc). url="": chưa cấu hình, khỏi hỏi.
+                self.available = llm.healthy() if self.url is None else bool(self.url) and llm.healthy(self.url)
                 self.last_check = time.monotonic()
             finally:
                 self.lock.release()
@@ -68,7 +72,8 @@ def health(request: Request):
         "demo": vision.demo,
         "mode": vision.mode,
         "modules": vision.status()
-        | {"reader": "that" if request.app.state.reader_health.healthy() else "tat"},
+        | {"reader": "that" if request.app.state.reader_health.healthy() else "tat"}
+        | {"advisor": "that" if request.app.state.advisor_health.healthy() else "tat"},
     }
 
 

@@ -26,7 +26,10 @@ Gọi thẳng từ Python: `dialogue.step.step(StepIn(...))`. Module không gi�
 Trang thử nghiệm và cách tổ chức buổi thử: [kiemthu/HUONG_DAN.md](kiemthu/HUONG_DAN.md).
 
 ## Lời khuyên và bộ lọc (Giai đoạn 2)
-- `data/knowledge.json`: 27 đoạn chăm sóc, mỗi đoạn có câu gốc nguyên văn và link. Không chứa thuốc điều trị.
+- `data/knowledge.json`: 124 đoạn chăm sóc, mỗi đoạn có câu gốc nguyên văn và link ("…" là chỗ lược). Không chứa thuốc điều trị.
+  - `khi`: gắn đoạn với điều người dùng đã kể. `hoi`: các cách người dùng hay hỏi, chỉ để tìm, không hiện ra.
+- `data/rag_heldout.json`: 30 câu hỏi viết trước khi chỉnh thuật toán, trong đó 8 câu kho không có (câu đúng là "chưa có tài liệu").
+- Một đoạn chỉ được dùng khi phủ ít nhất nửa trọng số các từ mang nội dung của câu hỏi (`has_lexical_match`).
 - `rag.py`: BM25 + multilingual-e5-small (ONNX, chạy CPU). Thiếu model thì tự chuyển sang chỉ BM25.
 - `safety.py`: chặn tên thuốc, liều dùng, lời khẳng định chẩn đoán; luôn gắn câu tham khảo.
 - Gửi `question` trong `StepIn` để trả lời câu hỏi thêm sau khi `done`.
@@ -36,6 +39,36 @@ Trang thử nghiệm và cách tổ chức buổi thử: [kiemthu/HUONG_DAN.md](
   `question_screening` chứa các mã đã xác nhận. Chỉ gửi `[]` nếu người dùng
   xác nhận không có dấu hiệu nào. Gộp các mã đã chọn vào `reported` cho những
   lượt tiếp theo. Dừng hội thoại nếu có `red_flag`.
+
+## Người tư vấn (`advisor.py`)
+Dùng **Qwen3-4B gốc, chưa fine-tune**, chạy riêng với bộ đọc. Bộ đọc (bản fine-tune) chỉ biết đổi chữ thành JSON.
+
+1. System prompt giao vai trò, cách suy luận và quy tắc chọn. Model nhận hồ sơ (kết quả ảnh, điều người dùng kể), 8-9 đoạn
+   tài liệu, câu hỏi và câu hỏi liền trước.
+2. Model trả JSON theo khuôn cố định: câu hỏi hỏi về gì, suy luận ngắn, số của các đoạn trả lời đúng.
+3. Mã lệnh ghép câu trả lời từ số liệu ảnh và **nguyên văn** đoạn được chọn, rồi qua `safety.finalize`.
+
+Model không tự viết lời khuyên. Khi thử cho viết (28/12/2026), nó khuyên "nên ngừng dùng kem trộn" trong khi tài liệu dặn
+phải để bác sĩ hướng dẫn, và bịa rằng cà phê gây kích ứng da. Cờ đỏ, câu xin thuốc và xin chẩn đoán không bao giờ tới model.
+Model tắt, bận hoặc lỗi thì giữ câu trả lời theo luật. Phần nhận định cuối luôn do luật viết nên hiện ngay.
+
+```
+curl -L --create-dirs -o models/qwen3-4b-base/Qwen3-4B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+ACNE_MODE=real docker compose --profile advisor up -d --build
+```
+Biến môi trường: `ADVISOR_URL` (rỗng là tắt), `ADVISOR_TIMEOUT` (90 giây), `ADVISOR_THREADS`, `ADVISOR_CPUS`, `ADVISOR_MEM_LIMIT`.
+SHA-256 của tệp GGUF: `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
+
+Kết quả ngày 28/12/2026 (nhãn do Claude gán, cần người thứ hai duyệt):
+
+| Bộ câu hỏi | Theo luật | Có người tư vấn |
+|---|---|---|
+| 20 câu mới, viết sau khi chỉnh xong | 12 | **17** |
+| `rag_heldout.json`, 30 câu (đã xem lỗi để chỉnh; lần chạy đầu theo luật là 22) | 28 | 26 |
+
+Trung vị 12 giây mỗi câu, lâu nhất 17 giây (6 luồng, Core Ultra 7 155H), RAM khoảng 4 GB. Lỗi còn lại: đôi khi model chọn
+đoạn gần giống khi kho không có (mặt nạ đất sét, clo hồ bơi), hoặc bỏ sót đoạn đúng (hút vape). Các lỗi này làm câu trả lời
+lạc đề, không tạo ra lời khuyên sai với tài liệu.
 
 ## Fine-tune model đọc câu trả lời (Giai đoạn 3)
 - `reader.py`: tạo prompt và lọc JSON model trả về. Mã lạ bị bỏ, model không tự quyết định gì.

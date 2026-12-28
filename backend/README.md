@@ -50,6 +50,7 @@ kaggle datasets download phannhatdangkhoa/acne-reader-qwen3-4b-model -p models/q
 | `ACNE_MODE=auto` | Mặc định. Nạp M1/M2 và M3 độc lập. Nếu thiếu một module, đánh dấu cả lần chụp là demo. |
 | `ACNE_MODE=real` | Yêu cầu đủ M1/M2, phân loại tổn thương, bộ kết hợp `fusion`, tệp hiệu chỉnh không cũ, M3 và `face_landmarker.task`. Khi chưa nạp đủ, health trả `ok=false` và dự đoán trả 503. |
 | `ACNE_MODE=demo` | Số liệu minh họa cố định (tọa độ tổn thương khớp 5 vùng mặt cho cả 3 góc). Biến cũ `MOCK=1` cũng ép chế độ này. |
+| `ADVISOR_URL` | Địa chỉ người tư vấn (Qwen3-4B gốc) chọn tài liệu cho câu hỏi thêm. Chạy bằng `docker compose --profile advisor up -d`, cần thêm khoảng 4 GB RAM. Nếu vắng, câu hỏi thêm được trả lời bằng tìm kiếm từ khóa. Xem [dialogue/README.md](../dialogue/README.md#người-tư-vấn-advisorpy). |
 | `READER_URL` | Địa chỉ dịch vụ đọc tin nhắn nội bộ. Nếu vắng, vẫn có lựa chọn trên giao diện. |
 | `DATA_DIR` | Thư mục SQLite và ảnh. Mặc định là `backend/data`, trong Docker là `/data`. |
 | `SFACE_MODEL` | Đường dẫn tùy chọn tới `face_recognition_sface_2021dec.onnx` (mặc định `models/face_recognition_sface_2021dec.onnx`). |

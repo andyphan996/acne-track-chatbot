@@ -3,7 +3,7 @@
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from dialogue import reader, redflags
+from dialogue import advisor, reader, redflags
 from dialogue.bank import LAYERS, UNKNOWN
 from dialogue.step import BANK, NAMES, StepIn, step
 
@@ -75,6 +75,14 @@ def context_items(state: dict) -> list[dict]:
     return items
 
 
+def respond(state: StepIn, vision: dict, before: str | None = None) -> dict:
+    """Luật (step) quyết định trước. Câu hỏi thêm thì người tư vấn chọn lại tài liệu, nếu model đang chạy."""
+    output = step(state).model_dump()
+    fields = state.model_dump()
+    output["answer"] = advisor.assess(vision, fields, output)
+    return output | (advisor.consult(vision, fields, output, before) or {}) | {"question": state.question}
+
+
 def start(vision: dict, context: dict | None = None) -> dict:
     # counts_by_type đã gộp cả ảnh nghiêng (backend.views.merge), nên nốt/nang chỉ thấy ở má vẫn được hỏi lại.
     counts = dict(vision["counts_by_type"])
@@ -89,7 +97,7 @@ def start(vision: dict, context: dict | None = None) -> dict:
     )
     return {
         "state": state.model_dump(),
-        "output": step(state).model_dump(),
+        "output": respond(state, vision),
         "messages": [],
         "notes": [],
         "can_undo": False,
@@ -169,7 +177,7 @@ def acknowledge(before: StepIn, after: StepIn, old: dict, new: dict) -> str | No
     return " ".join(parts) or None
 
 
-def advance(chat: dict, reply: Reply) -> None:
+def advance(chat: dict, reply: Reply, vision: dict | None = None) -> None:
     if reply.undo:
         if reply.model_fields_set - {"revision", "undo"}:
             raise HTTPException(422, "Hãy gửi riêng yêu cầu quay lại.")
@@ -234,7 +242,8 @@ def advance(chat: dict, reply: Reply) -> None:
             if choices or reply.facts or reply.reported:
                 state.asked = (state.asked or 0) + 1
     try:
-        output = step(state).model_dump()
+        # Câu hỏi liền trước giúp hiểu câu nói tắt, ví dụ "còn buổi tối thì sao".
+        output = respond(state, vision or {}, current.get("question"))
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     if output.get("question_id") != "xac_nhan":

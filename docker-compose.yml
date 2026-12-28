@@ -20,6 +20,22 @@ services:
     cap_drop:
       - ALL
     restart: unless-stopped
+  # Người tư vấn (Qwen3-4B gốc, 4-bit): chọn tài liệu trả lời câu hỏi thêm. Tùy chọn, cần thêm khoảng 3,5 GB RAM:
+  #   docker compose --profile advisor up -d
+  # Không chạy thì câu hỏi thêm được trả lời bằng tìm kiếm từ khóa.
+  advisor:
+    profiles: [advisor]
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:f023d5250214d4f28efa3edba6d095d8fe60cd8717d18f195135bf51827c4170
+    command: ["-m", "/model.gguf", "-c", "4096", "-np", "1", "-t", "${ADVISOR_THREADS:-6}", "--host", "0.0.0.0", "--port", "8080"]
+    volumes: ["./${ADVISOR_MODEL:-models/qwen3-4b-base/Qwen3-4B-Q4_K_M.gguf}:/model.gguf:ro,z"]
+    mem_limit: ${ADVISOR_MEM_LIMIT:-4608m}
+    cpus: ${ADVISOR_CPUS:-6}
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
   app:
     build: {context: ., dockerfile: backend/Dockerfile}
     image: acne-app
@@ -30,6 +46,7 @@ services:
       ACNE_ENABLE_EVALUATION: "${ACNE_ENABLE_EVALUATION:-0}"
       FORWARDED_ALLOW_IPS: "${FORWARDED_ALLOW_IPS:-127.0.0.1}"
       READER_URL: http://reader:8080
+      ADVISOR_URL: http://advisor:8080
       MODELS_DIR: /models
       FACE_LANDMARKER_MODEL: /models/face_landmarker.task
       DATA_DIR: /data
@@ -39,9 +56,9 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     ports: ["${BIND:-127.0.0.1}:8000:8000"]
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=8)"]
       interval: 30s
-      timeout: 5s
+      timeout: 10s  # bộ đọc hoặc người tư vấn không chạy thì /api/health chờ vài giây
       retries: 3
       start_period: 30s
     mem_limit: ${APP_MEM_LIMIT:-3584m}

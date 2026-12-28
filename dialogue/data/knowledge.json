@@ -24,7 +24,8 @@
   "text": "Về ăn uống, hướng dẫn 2023 của Bộ Y tế khuyên tránh ăn uống quá nhiều đường, sữa. Bằng chứng về từng món ăn vẫn còn tranh cãi.",
   "source": "QĐ 4416/QĐ-BYT (2023)",
   "url": "https://bvtn.org.vn/wp-content/uploads/securepdfs/2024/06/Huong-dan-Chan-doan-va-dieu-tri-cac-benh-da-lieu-2023.pdf",
-  "quote": "Tránh các yếu tố khởi động, kích thích làm bệnh nặng lên như stress, thức khuya, làm việc quá sức, ăn uống quá nhiều đường, sữa."
+  "quote": "Tránh các yếu tố khởi động, kích thích làm bệnh nặng lên như stress, thức khuya, làm việc quá sức, ăn uống quá nhiều đường, sữa.",
+  "hoi": "đồ ngọt, bánh kẹo, trà sữa"
  },
  {
   "id": "tc_stress",
@@ -147,7 +148,10 @@
   "text": "Ghi lại và tránh những thứ làm mặt đỏ bừng: nắng, căng thẳng, thời tiết nóng hoặc lạnh, rượu bia, đồ cay, đồ uống nóng, tắm nước nóng.",
   "source": "Cẩm nang MSD, Trứng cá đỏ",
   "url": "https://www.msdmanuals.com/vi/professional/r%E1%BB%91i-lo%E1%BA%A1n-da-li%E1%BB%85u/tr%E1%BB%A9ng-c%C3%A1-v%C3%A0-c%C3%A1c-b%E1%BB%87nh-l%C3%BD-li%C3%AAn-quan/tr%E1%BB%A9ng-c%C3%A1-%C4%91%E1%BB%8F",
-  "quote": "tiếp xúc với ánh nắng mặt trời, căng thẳng tinh thần, thời tiết lạnh hoặc nóng, rượu, thực phẩm nhiều gia vị, tập thể dục, gió, mỹ phẩm, và tắm nước nóng hoặc đồ uống nóng"
+  "quote": "tiếp xúc với ánh nắng mặt trời, căng thẳng tinh thần, thời tiết lạnh hoặc nóng, rượu, thực phẩm nhiều gia vị, tập thể dục, gió, mỹ phẩm, và tắm nước nóng hoặc đồ uống nóng",
+  "khi": [
+   "do_bung=co"
+  ]
  },
  {
   "id": "ro_chong_nang",
@@ -280,7 +284,8 @@
   "quote": "When your skin becomes dry, your body makes more oil. The extra oil can clog your pores, which may lead to more breakouts. The right moisturizer can prevent your skin from becoming dry and irritated.",
   "khi": [
    "loai_da=dau"
-  ]
+  ],
+  "hoi": "da dầu, da nhờn"
  },
  {
   "id": "ch_duong_am_khi_kho",
@@ -340,7 +345,8 @@
   "quote": "Avoid products that can irritate your skin, including astringents, toners, and exfoliants. These products can dry your skin and make acne appear worse.",
   "khi": [
    "da_nhay_cam=co"
-  ]
+  ],
+  "hoi": "nước hoa hồng, toner, tẩy da chết"
  },
  {
   "id": "ch_khau_trang_rua_mat",
@@ -349,7 +355,10 @@
   "text": "Với mụn do đeo khẩu trang: rửa mặt sau khi đeo, rồi thoa kem dưỡng ẩm không gây bít tắc lỗ chân lông. Nếu khẩu trang gây mụn mới hoặc làm mụn nặng hơn, hãy hỏi bác sĩ da liễu.",
   "source": "AAD, Face mask skin problems: DIY treatment",
   "url": "https://www.aad.org/public/everyday-care/injured-skin/burns/face-mask-skin-problems-treatment",
-  "quote": "Acne: Wash your face after wearing a mask. After washing, apply a non-comedogenic (won't clog pores) moisturizer. If your face mask causes new acne or makes your acne worse, contact a board-certified dermatologist about the best way to treat your skin."
+  "quote": "Acne: Wash your face after wearing a mask. After washing, apply a non-comedogenic (won't clog pores) moisturizer. If your face mask causes new acne or makes your acne worse, contact a board-certified dermatologist about the best way to treat your skin.",
+  "khi": [
+   "khau_trang=co"
+  ]
  },
  {
   "id": "ch_khau_trang_giat_thay",
@@ -369,8 +378,10 @@
   "url": "https://www.nemours.org/kidshealth/teens/articles/skin-tips.html",
   "quote": "Avoid touching your face with your fingers or leaning your face on objects that collect sebum and skin residue like your phone. Touching your face can spread the bacteria that cause pores to become inflamed and irritated.",
   "khi": [
-   "cham_mat=co"
-  ]
+   "cham_mat=co",
+   "vi_tri=ma"
+  ],
+  "hoi": "mụn ở má, hai bên má, áp điện thoại"
  },
  {
   "id": "ch_toc_dau_goi",
@@ -393,7 +404,8 @@
    "nan_mun=co",
    "cham_mat=co"
   ],
-  "core": true
+  "core": true,
+  "hoi": "nặn mụn, bóp mụn, cạy mụn"
  },
  {
   "id": "ch_lay_nhan_mun_spa",
@@ -616,7 +628,8 @@
   "quote": "Acne may worsen if you: Get too little sleep",
   "khi": [
    "noi_tiet=co"
-  ]
+  ],
+  "hoi": "thức khuya, mất ngủ"
  },
  {
   "id": "ch_ngu_nghien_cuu",
@@ -694,7 +707,8 @@
   "text": "Người da dễ nổi mụn nên chọn kem chống nắng có ghi “không gây bít tắc lỗ chân lông” trên nhãn.",
   "source": "AAD, Acne: Tips for managing",
   "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
-  "quote": "Look for a sunscreen that says “non-comedogenic” or “won’t clog pores.”"
+  "quote": "Look for a sunscreen that says “non-comedogenic” or “won’t clog pores.”",
+  "hoi": "kem chống nắng"
  },
  {
   "id": "ch_tu_khoi",
@@ -731,6 +745,579 @@
   "text": "Cũng nên đi khám khi có nhiều mụn, mụn sâu, đau hoặc để lại sẹo; da nóng, sưng, đỏ như bị nhiễm trùng; hoặc mụn đang ảnh hưởng đến tinh thần của bạn.",
   "source": "NHS, Acne",
   "url": "https://www.nhs.uk/conditions/acne/",
-  "quote": "you have lots of spots, or the spots are deep, painful or causing scars you have signs of a skin infection, such as hot, swollen and red skin (redness can be harder to see on brown and black skin) it's affecting your mental health"
+  "quote": "you have lots of spots, or the spots are deep, painful or causing scars you have signs of a skin infection, such as hot, swollen and red skin (redness can be harder to see on brown and black skin) it's affecting your mental health",
+  "hoi": "mụn nặng, khi nào đi khám"
+ },
+ {
+  "id": "ch_thu_tu_san_pham",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Thứ tự dùng sản phẩm: rửa mặt, sản phẩm điều trị (nếu có), kem dưỡng ẩm và/hoặc kem chống nắng, cuối cùng mới tới trang điểm.",
+  "source": "AAD, Should I apply my skin care products in a certain order?",
+  "url": "https://www.aad.org/public/skin-hair-nails/skin-care/skin-care-products",
+  "quote": "Wash your face. … Apply medication or treatment. … Apply moisturizer and/or sunscreen. … Apply makeup, if desired.",
+  "hoi": "các bước chăm sóc da cơ bản, quy trình skincare, buổi sáng, buổi tối, làm gì trước làm gì sau"
+ },
+ {
+  "id": "ch_chong_nang_thu_tu",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Thoa kem dưỡng ẩm trước rồi tới kem chống nắng, trang điểm sau cùng.",
+  "source": "AAD, How to apply sunscreen",
+  "url": "https://www.aad.org/public/diseases/skin-cancer/prevent/sunscreen-apply",
+  "quote": "apply the products in this order: Medication first, moisturizer next, and then sunscreen. … Apply makeup last.",
+  "hoi": "kem dưỡng trước hay kem chống nắng trước, thứ tự"
+ },
+ {
+  "id": "ch_chong_nang_boi_lai",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Khi ở ngoài trời, thoa lại kem chống nắng mỗi hai giờ và ngay sau khi bơi hoặc đổ mồ hôi.",
+  "source": "AAD, How to apply sunscreen",
+  "url": "https://www.aad.org/public/diseases/skin-cancer/prevent/sunscreen-apply",
+  "quote": "reapply sunscreen every two hours, and immediately after swimming or sweating.",
+  "hoi": "bôi lại kem chống nắng, dặm lại, mấy tiếng"
+ },
+ {
+  "id": "ch_chong_nang_chon",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Chọn kem chống nắng phổ rộng, chống nước, SPF từ 30 trở lên.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "broad-spectrum, water-resistant sunscreen with an SPF of 30 or higher",
+  "hoi": "chỉ số SPF bao nhiêu, chọn kem chống nắng"
+ },
+ {
+  "id": "ch_san_pham_diu_nhe",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nên dùng sản phẩm chăm sóc da dịu nhẹ, trên nhãn có ghi “không chứa cồn”.",
+  "source": "AAD, Acne: Tips for managing",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/tips",
+  "quote": "Use gentle skin care products and ones that say “alcohol-free” on the label.",
+  "hoi": "da nhạy cảm, dễ kích ứng, chọn sản phẩm",
+  "khi": [
+   "da_nhay_cam=co",
+   "nong_rat=co"
+  ]
+ },
+ {
+  "id": "ch_non_comedogenic",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Nhãn “non-comedogenic” nghĩa là sản phẩm không làm bít lỗ chân lông. Nên chọn đồ chăm sóc da và trang điểm có nhãn này.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "use skincare and make-up products that are non-comedogenic (this means they will not clog pores)",
+  "hoi": "non comedogenic là gì, oil free, không gây mụn, mỹ phẩm, skincare",
+  "khi": [
+   "kem_day=co",
+   "trang_diem=co"
+  ]
+ },
+ {
+  "id": "ch_thu_san_pham_moi",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Trước khi dùng sản phẩm mới, thử trên một vùng da nhỏ hai lần mỗi ngày trong 7 đến 10 ngày. Nếu da có phản ứng, rửa sạch và không dùng lại.",
+  "source": "AAD, How to test skin care products",
+  "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products",
+  "quote": "Apply the product to a test spot twice daily for seven to 10 days. … If you develop a skin reaction, gently wash the product off as soon as possible, and don’t use it again.",
+  "hoi": "mỹ phẩm mới, đổi sản phẩm, thử kích ứng, dị ứng mỹ phẩm, patch test",
+  "khi": [
+   "kich_ung_my_pham=co",
+   "doi_san_pham=co"
+  ]
+ },
+ {
+  "id": "ch_da_do_rat",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Không chà mạnh lên da, vì chỉ làm da tổn thương thêm, đau rát, đỏ và loang lổ.",
+  "source": "BAD Acne Support, Prevention",
+  "url": "https://www.acnesupport.org.uk/prevention/",
+  "quote": "Do not scrub your skin harshly as this will only damage your skin and leave it sore, red and blotchy.",
+  "hoi": "da đỏ rát, bong tróc, chà mặt",
+  "khi": [
+   "cha_xat=co"
+  ]
+ },
+ {
+  "id": "ch_ngung_khi_kich_ung",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nếu một sản phẩm làm da kích ứng nặng (đỏ rát, bong tróc nhiều), hãy ngừng dùng và hỏi bác sĩ.",
+  "source": "DermNet, Acne treatment",
+  "url": "https://dermnetnz.org/topics/acne-treatment",
+  "quote": "Discontinue using a product if severe irritation results. See your doctor for advice.",
+  "hoi": "da đỏ rát, bong tróc, châm chích, cháy da, kích ứng",
+  "khi": [
+   "nong_rat=co",
+   "kich_ung_my_pham=co"
+  ]
+ },
+ {
+  "id": "ch_chuom_da",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Với nốt mụn đau, chườm đá giúp giảm đau và giảm viêm.",
+  "source": "AAD, Pimple popping: Why only a dermatologist should do it",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/popping",
+  "quote": "Relieve pain with ice. … Ice reduces the inflammation.",
+  "hoi": "chườm lạnh, chườm đá, mụn sưng đau, mụn viêm đỏ",
+  "khi": [
+   "dau=co"
+  ]
+ },
+ {
+  "id": "ch_lo_nan",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Nếu đã lỡ nặn, đừng chạm hay cạy tiếp và giữ tay xa mặt. Tự nặn còn có nguy cơ nhiễm trùng do vi khuẩn trên tay.",
+  "source": "AAD, Pimple popping: Why only a dermatologist should do it",
+  "url": "https://www.aad.org/public/diseases/acne/skin-care/popping",
+  "quote": "When you pop pimples yourself, you also run the risk of getting an infection from the bacteria on your hands. … Keep your hands away from your face.",
+  "hoi": "lỡ nặn mụn, đã nặn mụn, mụn vỡ, chảy mủ, chảy máu",
+  "khi": [
+   "nan_mun=co"
+  ]
+ },
+ {
+  "id": "ch_mieng_dan",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Miếng dán mụn có ích nhất với nốt đã hở miệng, đang rỉ dịch. Chúng kém hiệu quả với mụn kín, ít giúp với mụn đầu đen và không phòng được mụn mới.",
+  "source": "Cleveland Clinic, Can Pimple Patches Make a Zit Go Away?",
+  "url": "https://health.clevelandclinic.org/how-do-pimple-patches-work",
+  "quote": "Pimple patches are most effective when placed over open-and-oozing zits … zit stickers don’t work as well on closed pimples. … They cannot prevent acne from coming … They also don’t offer much help when it comes to eliminating blackheads",
+  "hoi": "miếng dán mụn, dán mụn, mụn vỡ, chảy mủ"
+ },
+ {
+  "id": "ch_nuoc_am",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Rửa mặt bằng nước ấm vừa (không nóng) và đầu ngón tay, không chà, rồi thấm khô bằng khăn mềm.",
+  "source": "AAD, Face washing 101",
+  "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101",
+  "quote": "Wet your face with lukewarm water and use your fingertips … Rinse with lukewarm water and pat dry with a soft towel.",
+  "hoi": "nước nóng, nước lạnh, cách rửa mặt đúng"
+ },
+ {
+  "id": "ch_kem_danh_rang",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Không bôi kem đánh răng lên nốt mụn: nhiều khả năng hại nhiều hơn lợi, nốt mụn có thể đỏ và kích ứng hơn.",
+  "source": "Cleveland Clinic, Why You Should Never Put Toothpaste on a Pimple",
+  "url": "https://health.clevelandclinic.org/toothpaste-on-pimples",
+  "quote": "you end up with a redder, more irritated pimple than you started with. … Toothpaste will likely do more harm than good for your skin",
+  "hoi": "kem đánh răng trị mụn, mẹo"
+ },
+ {
+  "id": "ch_ga_goi",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Thay ga giường đều đặn, khoảng vài tuần một lần, để bớt mồ hôi, dầu và bụi bẩn bám lên da.",
+  "source": "Cleveland Clinic, Sweat pimples",
+  "url": "https://health.clevelandclinic.org/sweat-pimples",
+  "quote": "Change your sheets regularly (like every couple of weeks) to reduce the buildup of sweat, oil and dirt on your skin.",
+  "hoi": "vỏ gối, áo gối, ga gối, chăn, giặt"
+ },
+ {
+  "id": "ch_cao_rau_mun",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Khi đang có mụn: cạo nhẹ tay, theo chiều lông mọc, không cố cạo phẳng nốt mụn vì sẽ làm mụn nặng hơn. Có thể thử dao cạo điện và dao thường xem loại nào hợp.",
+  "source": "AAD, Hair removal: How to shave",
+  "url": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+  "quote": "Shave lightly to prevent nicks and never try to shave off the acne as both can make acne worse. … Shave in the direction that the hair grows. … try experimenting with electric or disposable blade razors to see which work best for you.",
+  "hoi": "cạo râu, con trai, nam giới, dao cạo",
+  "khi": [
+   "cao_rau=co"
+  ]
+ },
+ {
+  "id": "ch_dao_cao",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Thay lưỡi dao cạo sau 5 đến 7 lần cạo để giảm kích ứng da.",
+  "source": "AAD, Hair removal: How to shave",
+  "url": "https://www.aad.org/public/everyday-care/skin-care-basics/hair/how-to-shave",
+  "quote": "change your blade or throw away disposable razors after 5 to 7 shaves to minimize irritation.",
+  "hoi": "thay dao cạo, lưỡi lam, cạo râu"
+ },
+ {
+  "id": "ch_nguyen_nhan",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mụn hình thành khi nang lông bị bít bởi dầu thừa và tế bào chết. Vi khuẩn phát triển trong nang lông bị bít có thể gây viêm và mủ.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "Acne can happen when hair follicles (where hair grows on the skin) become blocked with excess oil and dead skin cells. … Bacteria can grow in blocked hair follicles and cause inflammation and pus.",
+  "hoi": "nguyên nhân gây mụn, vì sao, tại sao nổi mụn, do đâu, mụn từ đâu ra"
+ },
+ {
+  "id": "ch_androgen",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Nội tiết tố androgen làm tuyến dầu trên da to lên, nên nội tiết có vai trò trong việc nổi mụn.",
+  "source": "AAD, Acne: Who gets and causes",
+  "url": "https://www.aad.org/public/diseases/acne/causes/acne-causes",
+  "quote": "hormones called androgens increase the size of the skin’s oil glands.",
+  "hoi": "mụn nội tiết là gì, hormone, vì sao da tiết nhiều dầu, da nhờn"
+ },
+ {
+  "id": "ch_ve_sinh",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mụn không phải do ở bẩn hay do bụi bẩn trên da.",
+  "source": "BAD Acne Support, Prevention",
+  "url": "https://www.acnesupport.org.uk/prevention/",
+  "quote": "It is not true that acne occurs as a result of poor hygiene or the presence of dirt on the skin.",
+  "hoi": "ở dơ, mất vệ sinh, da bẩn, mặt dơ"
+ },
+ {
+  "id": "ch_cam_ham",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Phụ nữ nổi mụn dọc đường viền hàm và phần dưới khuôn mặt thường đáp ứng tốt với điều trị nội tiết do bác sĩ chỉ định. Nếu mụn vùng này dai dẳng, nên đi khám.",
+  "source": "AAD, Stubborn acne? Hormonal therapy may help",
+  "url": "https://www.aad.org/public/diseases/acne/derm-treat/hormonal-therapy",
+  "quote": "Women who have acne along their jawline and lower face tend to have good results from hormonal therapy for acne.",
+  "hoi": "mụn ở cằm, quai hàm, xương hàm, quanh cằm, mụn nội tiết",
+  "khi": [
+   "vi_tri=cam_ham"
+  ]
+ },
+ {
+  "id": "ch_tran_toc",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Sản phẩm cho tóc có thể làm bít nang lông khi cọ vào da, ví dụ sáp vuốt tóc dính từ tóc mái xuống trán.",
+  "source": "BAD Acne Support, Cosmetics",
+  "url": "https://www.acnesupport.org.uk/cause/cosmetics/",
+  "quote": "Hair products can also block hair follicles if they rub against the skin … hair wax on a fringe rubbing off onto the forehead.",
+  "hoi": "mụn ở trán, tóc mái, sáp tóc, dầu gội, dầu dưỡng tóc",
+  "khi": [
+   "vi_tri=tran",
+   "toc_mai=co"
+  ]
+ },
+ {
+  "id": "ch_ma_sat",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mũ chật, băng đô và quai đeo cọ sát lên da cũng có thể làm khởi phát mụn.",
+  "source": "BAD Acne Support, Prevention",
+  "url": "https://www.acnesupport.org.uk/prevention/",
+  "quote": "Tight-fitting hats, hairbands and back-pack straps can also result in the onset of the condition.",
+  "hoi": "mũ bảo hiểm, đội nón, băng đô, cọ xát"
+ },
+ {
+  "id": "ch_di_truyen",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Việc bị mụn chịu ảnh hưởng nhiều từ gen (di truyền).",
+  "source": "BAD Acne Support, Prevention",
+  "url": "https://www.acnesupport.org.uk/prevention/",
+  "quote": "Whilst the development of acne is largely influenced by your genes",
+  "hoi": "di truyền, bố mẹ, ba mẹ, gia đình bị mụn, con có bị"
+ },
+ {
+  "id": "ch_day_thi",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mụn rất phổ biến ở tuổi thiếu niên và người trẻ: khoảng 85% người 16–18 tuổi bị ảnh hưởng.",
+  "source": "DermNet, Acne",
+  "url": "https://dermnetnz.org/topics/acne",
+  "quote": "It is prevalent in adolescents and young adults, with 85% of 16 to 18 year-olds affected.",
+  "hoi": "dậy thì, tuổi teen, học sinh, thiếu niên, có bình thường không"
+ },
+ {
+  "id": "ch_nguoi_lon",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mụn thường đỡ dần sau 25 tuổi nhưng có thể kéo dài, nhất là ở nữ.",
+  "source": "DermNet, Acne",
+  "url": "https://dermnetnz.org/topics/acne",
+  "quote": "Acne tends to improve after the age of 25 years but may persist, especially in females.",
+  "hoi": "người lớn, trưởng thành, 25 tuổi, 30 tuổi, mấy tuổi thì hết mụn, dậy thì bao giờ hết",
+  "khi": [
+   "tuoi=26_40",
+   "tuoi=tren_40"
+  ]
+ },
+ {
+  "id": "ch_hut_thuoc",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Mối liên quan giữa hút thuốc lá và mụn vẫn còn tranh cãi, các nghiên cứu chưa thống nhất.",
+  "source": "Frontiers in Public Health, Influencing factors of acne review",
+  "url": "https://www.frontiersin.org/articles/10.3389/fpubh.2020.00450/full",
+  "quote": "The relationship between acne and smoking remains controversial.",
+  "hoi": "hút thuốc lá, thuốc lá điện tử, vape, khói thuốc"
+ },
+ {
+  "id": "ch_che_do_an",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Nhìn chung hiện chưa có bằng chứng nghiên cứu mạnh nối chế độ ăn với mụn.",
+  "source": "BAD Acne Support, Prevention",
+  "url": "https://www.acnesupport.org.uk/prevention/",
+  "quote": "There is currently no strong research-based evidence that connects diet with acne.",
+  "hoi": "ăn kiêng, kiêng ăn gì, chế độ ăn, thực phẩm"
+ },
+ {
+  "id": "ch_pcos",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn dai dẳng kèm da dầu có thể là một biểu hiện của hội chứng buồng trứng đa nang, thường đi cùng rậm lông ở mặt hoặc thân. Nếu có các dấu hiệu này, nên đi khám.",
+  "source": "DermNet, Polycystic ovary syndrome",
+  "url": "https://dermnetnz.org/topics/polycystic-ovary-syndrome",
+  "quote": "Persistent acne and oily skin … Hyperandrogenism (increased serum levels of male hormones) resulting in excess hair growth on the face, chest, abdomen, thumbs or toes",
+  "hoi": "buồng trứng đa nang, đa nang, PCOS, rậm lông, kinh nguyệt không đều",
+  "khi": [
+   "ram_long_kinh_nguyet=co"
+  ]
+ },
+ {
+  "id": "ch_san_mu",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Sẩn (nốt đỏ) hình thành khi vi khuẩn sinh sôi trong nang lông bị bít. Mụn mủ thường xuất hiện vài ngày sau đó, khi mủ dâng lên bề mặt.",
+  "source": "BAD Acne Support, Acne types",
+  "url": "https://www.acnesupport.org.uk/acne-types/",
+  "quote": "Papules form when bacteria multiply within a blocked hair follicle. … Pustules normally form a few days after a papule as the pocket of pus rises to the surface of the inflammation.",
+  "hoi": "mụn mủ là gì, mụn đỏ, mụn viêm, sẩn, các loại mụn"
+ },
+ {
+  "id": "ch_mun_boc",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn bọc (nốt, nang) là những cục lớn hơn nằm dưới da, có thể nối liền nhau và gây đau.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "Nodules and cysts are larger lumps under your skin. They may join together and can be painful.",
+  "hoi": "mụn bọc là gì, mụn nang, mụn cục, khác mụn mủ",
+  "khi": [
+   "mun_boc=co"
+  ]
+ },
+ {
+  "id": "ch_do_am",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Độ ẩm môi trường cao là một trong các yếu tố liên quan đến mụn.",
+  "source": "DermNet, Acne",
+  "url": "https://dermnetnz.org/topics/acne",
+  "quote": "High environmental humidity",
+  "hoi": "trời nồm, nóng ẩm, mùa hè, thời tiết"
+ },
+ {
+  "id": "ch_man_tinh",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn thường là tình trạng mạn tính: người có da dễ nổi mụn có thể gặp nhiều đợt bùng phát, nên việc tái lại là thường gặp.",
+  "source": "BAD Acne Support, Treatment",
+  "url": "https://www.acnesupport.org.uk/treatment/",
+  "quote": "Acne is often a chronic condition, meaning that if you have acne prone skin you will probably suffer from acne outbreaks",
+  "hoi": "tái đi tái lại, bị lại, tái phát, hết rồi lại nổi, phòng ngừa mụn quay lại",
+  "khi": [
+   "thoi_gian=tren_6_thang"
+  ]
+ },
+ {
+  "id": "ch_tham_bao_lau",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Thay đổi màu da sau mụn thường đỡ dần theo thời gian, nhưng có thể mất vài tháng hoặc lâu hơn.",
+  "source": "DermNet, Acne scarring",
+  "url": "https://dermnetnz.org/topics/acne-scarring",
+  "quote": "Colour changes associated with acne often improve with time, however this may take months or longer.",
+  "hoi": "vết thâm bao lâu hết, mấy tháng, khi nào mờ",
+  "khi": [
+   "vet_tham=co"
+  ]
+ },
+ {
+  "id": "ch_tham_do_nau",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Vết đỏ sau mụn (hay gặp ở da sáng) được cho là do thay đổi mạch máu nhỏ, còn vết nâu đen (hay gặp ở da sẫm hơn) là do lắng đọng sắc tố melanin.",
+  "source": "DermNet, Acne scarring",
+  "url": "https://dermnetnz.org/topics/acne-scarring",
+  "quote": "Postinflammatory erythema (more common in lighter skin) is thought to relate to microvascular changes … Postinflammatory hyperpigmentation (more common in darker skin types) occurs due to the deposition of melanin",
+  "hoi": "thâm đỏ, thâm đen, thâm nâu khác nhau"
+ },
+ {
+  "id": "ch_lan_kim",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Lăn kim trị sẹo mụn là thủ thuật tạo hàng nghìn vết chích siêu nhỏ xuống lớp giữa của trung bì. Nên để bác sĩ da liễu đánh giá xem có phù hợp không.",
+  "source": "DermNet, Acne scarring",
+  "url": "https://dermnetnz.org/topics/acne-scarring",
+  "quote": "involves thousands of micro-punctures to the level of the mid-dermis",
+  "hoi": "lăn kim, phi kim, vi kim, sẹo rỗ"
+ },
+ {
+  "id": "ch_laser_seo",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Laser có vai trò đã được công nhận trong điều trị sẹo mụn. Bác sĩ da liễu sẽ đánh giá loại nào hợp với bạn.",
+  "source": "DermNet, Lasers, lights and acne",
+  "url": "https://dermnetnz.org/topics/lasers-lights-and-acne",
+  "quote": "Lasers have a well-established role in managing acne scarring.",
+  "hoi": "laser trị sẹo, bắn laser, sẹo rỗ, sẹo lõm"
+ },
+ {
+  "id": "ch_tri_mun_truoc_seo",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Cần điều trị mụn đang hoạt động trước rồi mới bắt đầu xử lý sẹo.",
+  "source": "DermNet, Acne scarring",
+  "url": "https://dermnetnz.org/topics/acne-scarring",
+  "quote": "Active acne should be treated prior to commencing scar management.",
+  "hoi": "đang mụn có trị sẹo được không, trị sẹo khi nào",
+  "khi": [
+   "seo_cu=co",
+   "seo=co"
+  ]
+ },
+ {
+  "id": "ch_day_mun",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nhiều người dùng sản phẩm trị mụn nhóm dẫn xuất vitamin A thấy mụn nặng hơn trong khoảng tuần đầu rồi mới đỡ. Nếu da kích ứng nặng thì ngừng và hỏi bác sĩ.",
+  "source": "BAD Acne Support, Retinoids",
+  "url": "https://www.acnesupport.org.uk/treatment/retinoids/",
+  "quote": "Many people who take retinoids find that their acne symptoms worsen in the first week or so before getting better.",
+  "hoi": "đẩy mụn, purging, dùng sản phẩm mụn lên nhiều hơn",
+  "khi": [
+   "retinoid=co"
+  ]
+ },
+ {
+  "id": "ch_tam_ly",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Mụn có thể ảnh hưởng đến tâm lý, gây lo âu, buồn bã và tự ti. Cảm giác đó là có thật và là lý do chính đáng để tìm hỗ trợ.",
+  "source": "NHS, Acne",
+  "url": "https://www.nhs.uk/conditions/acne/",
+  "quote": "Having acne can also affect your mental health, causing anxiety, depression and low self-esteem.",
+  "hoi": "tự ti, xấu hổ, ngại giao tiếp, buồn vì mụn, chán nản"
+ },
+ {
+  "id": "ch_tam_ly_giup",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nếu mụn làm bạn khổ tâm, hãy sớm tìm bác sĩ gia đình hoặc bác sĩ da liễu để được giúp.",
+  "source": "DermNet, Psychological effects of acne",
+  "url": "https://dermnetnz.org/topics/psychological-effects-of-acne",
+  "quote": "seek help promptly from your family physician (GP) and/or dermatologist.",
+  "hoi": "tự ti, xấu hổ, buồn, áp lực vì mụn"
+ },
+ {
+  "id": "ch_chuan_bi_kham",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Trước khi khám da liễu: ghi lại mọi thuốc, vitamin, thực phẩm bổ sung đang dùng, kể cả sản phẩm trị mụn không kê đơn. Hôm khám không trang điểm hay thoa nhiều kem.",
+  "source": "AAD, How to select a dermatologist",
+  "url": "https://www.aad.org/public/fad/how-to-select-a-derm",
+  "quote": "All medications, vitamins, and supplements you take. … Be sure to include non-prescription medications like ones for acne or other conditions. … Do not wear makeup, nail polish, heavy amounts of moisturizer, or another skin treatment.",
+  "hoi": "chuẩn bị đi khám da liễu, mang theo gì, trước khi khám"
+ },
+ {
+  "id": "ch_kham_lam_gi",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Phần lớn trường hợp mụn không cần xét nghiệm. Khi đặc điểm không điển hình, bác sĩ có thể lấy mẫu da hoặc xét nghiệm nội tiết ở nữ.",
+  "source": "DermNet, Acne",
+  "url": "https://dermnetnz.org/topics/acne",
+  "quote": "In most cases, tests are unnecessary. If features are atypical consider: … Skin swabs for microscopy and culture … Hormonal tests in females.",
+  "hoi": "bác sĩ khám mụn làm gì, xét nghiệm, khám mụn thế nào"
+ },
+ {
+  "id": "ch_khang_sinh",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Kháng sinh trị mụn cần bác sĩ kê đơn. Nếu đang được kê, dùng đủ đợt, trừ khi nhân viên y tế bảo ngừng.",
+  "source": "BAD Acne Support, Antibiotics",
+  "url": "https://www.acnesupport.org.uk/treatment/antibiotics/",
+  "quote": "They can be used to help treat acne and are available through a prescription from your doctor or healthcare provider. … Fully complete any prescribed course of antibiotics unless instructed to stop by a healthcare professional.",
+  "hoi": "tự ngừng kháng sinh, đang uống kháng sinh",
+  "khi": [
+   "khang_sinh=co"
+  ]
+ },
+ {
+  "id": "ch_nhieu_san_pham",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Hỏi bác sĩ hoặc dược sĩ nếu bạn định dùng nhiều sản phẩm trị mụn khác nhau cùng lúc.",
+  "source": "BAD Acne Support, Treatment",
+  "url": "https://www.acnesupport.org.uk/treatment/",
+  "quote": "Speak to a doctor or pharmacist if you are thinking of using different acne treatments at the same time.",
+  "hoi": "kết hợp nhiều sản phẩm, dùng chung, layer nhiều lớp",
+  "khi": [
+   "bpo_bha=co"
+  ]
+ },
+ {
+  "id": "ch_khong_do_sau_6_tuan",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Nên hỏi bác sĩ nếu mụn không đỡ trong vòng sáu tuần hoặc mụn nặng.",
+  "source": "DermNet, Acne treatment",
+  "url": "https://dermnetnz.org/topics/acne-treatment",
+  "quote": "See your doctor or dermatologist for advice if your pimples fail to clear up within six weeks or you have severe acne.",
+  "hoi": "trị hoài không hết, không đỡ, mụn lì, tái đi tái lại",
+  "khi": [
+   "tri_khong_do=co",
+   "dang_tri=co",
+   "dien_tien=nang_len"
+  ]
+ },
+ {
+  "id": "ch_kho_da_khi_tri",
+  "loai": "chung",
+  "muc": "cham_soc",
+  "text": "Một số sản phẩm trị mụn làm da khô. Có thể thoa kem dưỡng ẩm để hạn chế.",
+  "source": "BAD Acne Support, Antibiotics",
+  "url": "https://www.acnesupport.org.uk/treatment/antibiotics/",
+  "quote": "Some acne treatments can cause the skin to become dry. You may wish to apply a moisturiser to help prevent this.",
+  "hoi": "khô da khi trị mụn, bong tróc",
+  "khi": [
+   "bpo_bha=co",
+   "retinoid=co",
+   "isotretinoin=co"
+  ]
+ },
+ {
+  "id": "ch_nhay_nang_khi_tri",
+  "loai": "chung",
+  "muc": "phong_benh",
+  "text": "Một số sản phẩm trị mụn làm da nhạy với ánh nắng hơn, nên chú ý chống nắng khi dùng.",
+  "source": "BAD Acne Support, Antibiotics",
+  "url": "https://www.acnesupport.org.uk/treatment/antibiotics/",
+  "quote": "It is also common for some acne treatments to make your skin more sensitive to sunlight.",
+  "hoi": "bắt nắng khi trị mụn, đang trị mụn đi nắng",
+  "khi": [
+   "retinoid=co",
+   "bpo_bha=co",
+   "isotretinoin=co"
+  ]
+ },
+ {
+  "id": "ch_thai_ky",
+  "loai": "chung",
+  "muc": "khi_nao_kham",
+  "text": "Khi mang thai, nên hỏi bác sĩ sản khoa hoặc bác sĩ da liễu trước khi dùng bất kỳ sản phẩm trị mụn nào.",
+  "source": "AAD, Is any acne treatment safe to use during pregnancy?",
+  "url": "https://www.aad.org/public/diseases/acne/derm-treat/pregnancy",
+  "quote": "it helps to get expert advice from your obstetrician or a dermatologist before using any acne treatment.",
+  "hoi": "mang thai, có bầu, bà bầu, thai kỳ",
+  "khi": [
+   "thai_bu=co"
+  ]
  }
 ]
