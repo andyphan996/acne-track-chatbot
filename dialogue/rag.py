@@ -23,12 +23,12 @@ SYNONYMS = {"stress": "căng thẳng", "áp lực": "căng thẳng", "đồ ng�
             "lột mụn": "nặn", "bóp mụn": "nặn", "cạy mụn": "nặn", "spa": "lấy nhân mụn", "lấy nhân": "lấy nhân mụn",
             "mụn ẩn": "nhân mụn kín đóng", "mụn đầu trắng": "nhân mụn kín", "mụn đầu đen": "nhân mụn mở",
             "thâm": "vết thâm", "rỗ": "sẹo mụn mờ đi", "tẩy da chết": "tẩy tế bào chết chà xát",
-            "kỳ kinh": "kinh nguyệt", "đến tháng": "kinh nguyệt", "nắng": "phơi nắng ánh nắng tia UV", "chống nắng": "kem chống nắng",
+            "kỳ kinh": "kinh nguyệt", "đến tháng": "kinh nguyệt", "nắng": "phơi nắng ánh nắng tia UV", "chống nắng": "kem chống nắng da dễ nổi mụn",
             "thức khuya": "ngủ quá ít thiếu ngủ", "mất ngủ": "ngủ quá ít thiếu ngủ", "uống nước": "uống nhiều nước", "socola": "sô cô la", "chocolate": "sô cô la",
             "bao lâu": "tuần tháng cải thiện", "tự hết": "tự khỏi thường lành", "đi khám": "bác sĩ khám", "lây": "không lây",
             "dưỡng ẩm": "kem dưỡng ẩm", "make up": "trang điểm", "gội đầu": "gội đầu tóc", "tập gym": "tập luyện mồ hôi",
             "thể dục": "tập luyện mồ hôi", "khác": "phân biệt", "phân biệt": "phân biệt",
-            "trang điểm": "đồ trang điểm không gây bít tắc lỗ chân lông", "phấn": "đồ trang điểm",
+            "trang điểm": "đồ trang điểm sản phẩm chăm sóc da", "phấn": "đồ trang điểm",
             "da dầu": "tiết nhiều dầu dầu dư kiềm dầu", "da nhờn": "tiết nhiều dầu dầu dư kiềm dầu"}
 
 
@@ -39,7 +39,10 @@ def _words(s):
 def synonyms(query):
     low = _words(query)
     plain = low == _words(strip_accents(query))  # người dùng gõ không dấu
-    return [v for k, v in SYNONYMS.items() if f" {k} " in low or (plain and f" {strip_accents(k)} " in low)]
+    keys = [k for k in SYNONYMS if f" {k} " in low or (plain and f" {strip_accents(k)} " in low)]
+    # Cụm dài thắng cụm nằm trong nó: "chống nắng" không kéo theo từ đồng nghĩa của "nắng" (phơi nắng, tia UV).
+    keys = [k for k in keys if not any(k != o and f" {k} " in f" {o} " for o in keys)]
+    return [SYNONYMS[k] for k in keys]
 
 
 def expand(query):

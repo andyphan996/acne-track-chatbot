@@ -223,3 +223,15 @@ def test_cream_consequence_questions_are_answered(q):
 @pytest.mark.parametrize("q", ["kem trộn nào an toàn", "corticoid bôi mấy ngày thì ngừng", "mua kem trộn loại gì", "bôi corticoid được không"])
 def test_cream_picking_questions_are_refused(q):
     assert "thuoc" in safety.intents(q)
+
+
+@pytest.mark.parametrize("q, first", [("có cần dùng kem chống nắng không", "ch_kem_chong_nang"),
+                                      ("trang điểm có làm mụn nặng hơn không", "ch_trang_diem_khong_bit_tac"),
+                                      ("trang diem co lam mun nang hon khong", "ch_trang_diem_khong_bit_tac")])
+def test_first_line_answers_the_question(q, first):
+    assert rag.search(q, {"chung"}, 1)[0]["id"] == first
+
+
+def test_longer_phrase_wins_over_the_word_inside_it():
+    assert not any("tia UV" in v for v in rag.synonyms("có cần dùng kem chống nắng không"))
+    assert any("tia UV" in v for v in rag.synonyms("ra nắng có sao không"))
