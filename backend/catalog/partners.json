@@ -1,0 +1,97 @@
+{
+  "demo": true,
+  "partners": [
+    {
+      "id": "pk-minh-khang",
+      "slug": "pk-minh-khang",
+      "name": "Phòng khám Da liễu Minh Khang",
+      "display_name": "Phòng khám Da liễu Minh Khang (Đối tác minh họa - Demo)",
+      "type": "clinic",
+      "type_label": "Phòng khám Da liễu",
+      "demo": true,
+      "demo_badge": "Đối tác minh họa (Demo)",
+      "tagline": "Khám da liễu chuẩn y khoa · Soi da & phục hồi hàng rào da an toàn",
+      "address": "128 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh (Địa chỉ minh họa)",
+      "city": "TP. Hồ Chí Minh",
+      "phone": "1900 0000 (Số minh họa Demo)",
+      "hours": "08:00 – 20:00 (Thứ 2 – Chủ Nhật)",
+      "doctor_lead": "BS. CKII Nguyễn Minh Khang (Minh họa)",
+      "specialties": [
+        "Điều trị mụn trứng cá trung bình – nặng",
+        "Phục hồi da sau kem trộn / corticoid",
+        "Chẩn đoán phân biệt mụn nấm & viêm nang lông",
+        "Đánh giá vết thâm đỏ (PIE), thâm nâu (PIH) & sẹo mụn"
+      ],
+      "services": [
+        "Khám da liễu trực tiếp & soi da chuyên sâu",
+        "Tư vấn phục hồi hàng rào da nghi kích ứng / kem trộn",
+        "Đánh giá thâm sau mụn (PIE / PIH) & dự phòng sẹo",
+        "Tư vấn chu trình chăm sóc da cùng bác sĩ"
+      ],
+      "slots": [
+        "09:00 – 10:00",
+        "10:30 – 11:30",
+        "14:00 – 15:00",
+        "16:00 – 17:00",
+        "18:30 – 19:30"
+      ],
+      "demo_partner_key": "demo-clinic-key",
+      "sponsor_code": "MINHKHANG-DEMO",
+      "sponsor_extra_scans": 5,
+      "allowed_origins": [
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5173",
+        "http://localhost:5173"
+      ],
+      "brand_color": "#165340",
+      "verified_license": "GP-DEMO-00182/HCM-GPHĐ (Minh họa)"
+    },
+    {
+      "id": "duoc-my-pham-lanh-da",
+      "slug": "duoc-my-pham-lanh-da",
+      "name": "Dược mỹ phẩm Lành Da",
+      "display_name": "Dược mỹ phẩm Lành Da (Đối tác minh họa - Demo)",
+      "type": "pharmacy",
+      "type_label": "Nhà thuốc & Dược mỹ phẩm",
+      "demo": true,
+      "demo_badge": "Đối tác minh họa (Demo)",
+      "tagline": "Chăm sóc da dịu nhẹ minh bạch thành phần · Kiểm duyệt 4 trụ cột",
+      "address": "45 Phố Huế, Quận Hai Bà Trưng, Hà Nội (Địa chỉ minh họa)",
+      "city": "Hà Nội",
+      "phone": "1900 0001 (Số minh họa Demo)",
+      "hours": "08:30 – 21:00 (Thứ 2 – Chủ Nhật)",
+      "doctor_lead": "DS. Đại học Trần Lan Anh (Minh họa)",
+      "specialties": [
+        "Tư vấn sữa rửa mặt & dưỡng ẩm dịu nhẹ không bít tắc",
+        "Đọc và đối chiếu bảng thành phần INCI",
+        "Chống nắng mỏng nhẹ cho da dễ nổi mụn",
+        "Chăm sóc hỗ trợ vùng da lưng & ngực"
+      ],
+      "services": [
+        "Tư vấn chu trình làm sạch & dưỡng ẩm tối giản cùng dược sĩ",
+        "Kiểm tra tương thích thành phần mỹ phẩm đang dùng",
+        "Tư vấn chăm sóc dịu nhẹ cho da vùng lưng / ngực",
+        "Hẹn trải nghiệm sản phẩm đạt kiểm duyệt 4 trụ cột"
+      ],
+      "slots": [
+        "09:00 – 10:00",
+        "11:00 – 12:00",
+        "14:30 – 15:30",
+        "17:00 – 18:00",
+        "19:00 – 20:00"
+      ],
+      "demo_partner_key": "demo-brand-key",
+      "sponsor_code": "LANHDA-DEMO",
+      "sponsor_extra_scans": 5,
+      "allowed_origins": [
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+        "http://127.0.0.1:5173",
+        "http://localhost:5173"
+      ],
+      "brand_color": "#1d5b49",
+      "verified_license": "GP-DEMO-00419/HN-GPP (Minh họa)"
+    }
+  ]
+}

@@ -38,8 +38,21 @@ from tracking.api import router as tracking_router
 from tracking.compare import compare, compare_views
 from tracking.pose import FRONTAL, LEFT, RIGHT
 
-from . import access, chat, config, identity, preprocess, quality, views
-from .access import user
+from . import (
+    access,
+    chat,
+    config,
+    identity,
+    partners,
+    preprocess,
+    product_ocr,
+    products,
+    quality,
+    quota,
+    vetting,
+    views,
+)
+from .access import embed_or_user, optional_embed_or_user, user
 from .db import DB, now
 from .services import DISCLAIMER, Vision
 
@@ -112,22 +125,44 @@ app.include_router(tracking_router, dependencies=[Depends(access.evaluation)])
 app.add_middleware(access.Limits)
 
 
+_EMBED_CROSS_SITE_PATHS = {
+    "/api/embed/session",
+    "/api/embed/config",
+    "/api/bookings",
+    "/api/scans",
+    "/api/quality",
+}
+
+
 @app.middleware("http")
 async def privacy(request, call_next):
+    path = request.url.path.rstrip("/") or "/"
     if (
         request.method not in {"GET", "HEAD"}
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
-        return JSONResponse({"detail": "Yêu cầu khác nguồn."}, status_code=403)
+        allowed_cross_site = path == "/api/embed/session" or (
+            path in _EMBED_CROSS_SITE_PATHS
+            and partners.verify_embed_token(request.headers.get("x-embed-session")) is not None
+        )
+        if not allowed_cross_site:
+            return JSONResponse({"detail": "Yêu cầu khác nguồn."}, status_code=403)
     response = await call_next(request)
+    is_embed_page = path == "/embed"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "DENY"
+    if not is_embed_page:
+        response.headers["X-Frame-Options"] = "DENY"
     if request.url.scheme == "https":
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
     if request.url.path not in {"/docs", "/docs/oauth2-redirect", "/redoc"}:
+        ancestors = (
+            partners.embed_frame_ancestors(request.query_params.get("partner"))
+            if is_embed_page
+            else "'none'"
+        )
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
+            f"default-src 'self'; object-src 'none'; frame-ancestors {ancestors}; base-uri 'none'; "
             "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
             "img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
         )
@@ -175,13 +210,13 @@ def face_landmarker_asset():
     )
 
 
-@app.post("/api/quality", dependencies=[Depends(user)])
+@app.post("/api/quality", dependencies=[Depends(embed_or_user)])
 def check_quality(image: UploadFile = File(...), view: View = Form(FRONTAL)):
     with INFERENCE:
         return quality.inspect_upload(read_upload(image), view, app.state.vision.looks_like_skin)[1]
 
 
-@app.post("/api/quality/batch", dependencies=[Depends(user)])
+@app.post("/api/quality/batch", dependencies=[Depends(embed_or_user)])
 def check_quality_batch(images: list[UploadFile] = File(...)):
     if not images or len(images) > 3:
         raise HTTPException(422, "Vui lòng chọn từ 1 đến 3 ảnh để kiểm tra.")
@@ -278,11 +313,14 @@ def new_scan(
     consent: bool = Form(False),
     treatment_start_date: date | None = Form(None),
     same_person_confirmed: bool = Form(False),
-    uid: str = Depends(user),
+    actor: tuple[str, str | None] = Depends(embed_or_user),
 ):
+    uid, embed_partner = actor
     if not consent:
         raise HTTPException(422, "Cần đồng ý lưu ảnh và hội thoại.")
     start = treatment_date(on_treatment, treatment_start_date, date.today())
+    if embed_partner is None:
+        quota.enforce_b2c_quota(db(), uid)
     uploads = {FRONTAL: image, LEFT: image_left, RIGHT: image_right}
     raw_photos, reports = {}, {}
     photos, prep_by_view = {}, {}
@@ -357,6 +395,7 @@ def new_scan(
         "vision": vision,
         "demo": bool(vision.get("demo") or vision.get("mock")),
         "dialogue": chat.start(vision),
+        "source": f"embed:{embed_partner}" if embed_partner else "b2c",
     }
     try:
         for name, data in files.items():
@@ -382,17 +421,30 @@ def get_scan(sid: str, uid: str) -> dict:
 
 
 @app.get("/api/scans/{sid}")
-def scan_detail(sid: str, uid: str = Depends(user)):
-    return public(get_scan(sid, uid))
+def scan_detail(sid: str, actor: tuple[str, str | None] = Depends(embed_or_user)):
+    return public(get_scan(sid, actor[0]))
 
 
 @app.get("/api/scans/{sid}/image")
-def scan_image(sid: str, view: View = FRONTAL, uid: str = Depends(user)):
-    image = get_scan(sid, uid)["image"]
+def scan_image(sid: str, view: View = FRONTAL, actor: tuple[str, str | None] = Depends(embed_or_user)):
+    image = get_scan(sid, actor[0])["image"]
     path = config.DATA_DIR / (image if view == FRONTAL else views.side_path(image, view))
     if not path.is_file():
         raise HTTPException(404, "Ảnh không còn trên máy chủ.")
     return FileResponse(path, media_type="image/jpeg")
+
+
+@app.get("/api/scans/{sid}/recommendations")
+def scan_recommendations(
+    sid: str,
+    partner: str | None = None,
+    actor: tuple[str, str | None] = Depends(embed_or_user),
+):
+    uid, embed_partner = actor
+    scan = get_scan(sid, uid)
+    pid = partner or embed_partner
+    extra = db().list_partner_products(pid) if pid else []
+    return products.recommend_for_scan(scan, partner_id=pid, extra_partner_products=extra)
 
 
 @app.delete("/api/scans/{sid}")
@@ -853,6 +905,327 @@ button{{background:#165340;color:#fff;border:0;font:inherit;padding:11px 20px;bo
 <table><tr><th>Ngày</th><th>Số tổn thương</th><th>Theo loại</th><th>Vết thâm</th><th>Vùng tập trung nhất</th><th>Mức độ (ước tính)</th><th>So với lần đầu</th></tr>
 {"".join(rows)}</table>{warnings}{assessment}{context}
 <p class="note">{html.escape(DISCLAIMER)}</p><script defer src="/report-print.js"></script><button id="print">In / lưu PDF</button></body></html>"""
+
+
+# ---------- Quota B2C, Soi sản phẩm (#shield), Đối tác B2B & Widget nhúng (Hackathon v2) ----------
+class QuotaRedeemIn(BaseModel):
+    code: str = Field(min_length=1, max_length=64)
+
+
+@app.get("/api/quota")
+def quota_status(uid: str = Depends(user)):
+    return quota.get_quota(db(), uid)
+
+
+@app.post("/api/quota/redeem")
+def quota_redeem(body: QuotaRedeemIn, uid: str = Depends(user)):
+    return quota.redeem_code(db(), uid, body.code)
+
+
+@app.post("/api/quota/demo-reset")
+def quota_demo_reset(uid: str = Depends(user)):
+    return quota.demo_reset(db(), uid)
+
+
+@app.get("/api/products/presets")
+def product_presets():
+    return {"demo": True, "presets": products.list_presets()}
+
+
+@app.post("/api/products/inspect-image")
+def product_inspect_image(image: UploadFile = File(...)):
+    raw = read_upload(image)
+    try:
+        return product_ocr.inspect_product_image(raw)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+class ProductAnalyzeIn(BaseModel):
+    name: str = Field(default="", max_length=200)
+    category: str = Field(default="sua_rua_mat", max_length=64)
+    ingredients: str = Field(default="", max_length=4000)
+    claims: str = Field(default="", max_length=3000)
+    manufacturer: str = Field(default="", max_length=240)
+    registration_number: str = Field(default="", max_length=120)
+    cgmp_certified: bool = False
+    packaging_complete: bool = True
+    has_inci_label: bool | None = None
+    has_expiry_lot: bool | None = None
+    has_vn_sublabel: bool | None = None
+    sealed_packaging: bool | None = None
+    scan_id: str | None = Field(default=None, max_length=64)
+    source: str = Field(default="manual", max_length=32)
+    extracted_text: str | None = Field(default=None, max_length=5000)
+
+
+@app.post("/api/products/analyze")
+def product_analyze(
+    body: ProductAnalyzeIn,
+    actor: tuple[str, str | None] = Depends(optional_embed_or_user),
+):
+    uid = actor[0]
+    latest = None
+    if uid:
+        latest = db().scan(body.scan_id, uid) if body.scan_id else db().latest_scan(uid)
+    result = products.analyze_product_for_user(body.model_dump(), latest_scan=latest)
+    db().add_product_check(
+        {
+            "id": secrets.token_hex(12),
+            "user_id": uid,
+            "scan_id": latest["id"] if latest else None,
+            "product_name": result["product_name"],
+            "source": body.source,
+            "extracted_text": body.extracted_text,
+            "vetting": result["vetting"],
+            "compatibility": result["compatibility"],
+        }
+    )
+    return result
+
+
+@app.get("/api/partners")
+def list_partners():
+    return {
+        "demo": True,
+        "partners": [
+            partners.public_partner(p, include_demo_key=True) for p in partners.load_partners()
+        ],
+    }
+
+
+@app.get("/api/embed/config")
+def embed_config(partner: str = "pk-minh-khang"):
+    item = partners.get_partner(partner)
+    if item is None:
+        raise HTTPException(404, "Không tìm thấy đối tác minh họa này.")
+    extra = db().list_partner_products(item["id"])
+    return {
+        "demo": True,
+        "partner": partners.public_partner(item, include_demo_key=False),
+        "products": products.partner_vetted_products(
+            item["id"], extra_rows=extra, approved_only=True
+        ),
+        "disclaimer": products.RECOMMENDATION_DISCLAIMER,
+    }
+
+
+class EmbedSessionIn(BaseModel):
+    partner_id: str | None = Field(default=None, max_length=64)
+    partner: str | None = Field(default=None, max_length=64)
+
+
+@app.post("/api/embed/session")
+def open_embed_session(body: EmbedSessionIn | None = None):
+    pid = (
+        (body.partner_id if body else None)
+        or (body.partner if body else None)
+        or "pk-minh-khang"
+    ).strip()
+    token, uid, exp = partners.issue_embed_token(pid)
+    db().ensure_user(uid)
+    return {
+        "token": token,
+        "partner_id": pid,
+        "expires": exp,
+        "header": "X-Embed-Session",
+        "demo": True,
+    }
+
+
+class BookingIn(BaseModel):
+    partner_id: str = Field(min_length=2, max_length=64)
+    source: Literal["b2c", "embed"] | None = None
+    scan_id: str | None = Field(default=None, max_length=64)
+    patient_name: str = Field(min_length=2, max_length=120)
+    contact: str = Field(min_length=4, max_length=120)
+    service: str = Field(min_length=1, max_length=200)
+    slot: str = Field(min_length=1, max_length=120)
+    note: str | None = Field(default=None, max_length=600)
+    attach_ai_summary: bool = False
+
+
+def _booking_ai_summary(scan: dict) -> dict:
+    vis = visible_vision(scan["vision"])
+    resumed = chat.resume(vis, scan["dialogue"])
+    out = resumed["output"]
+    rec = products.recommend_for_scan(scan)
+    probs = out.get("probs") or vis.get("acne_type_probs") or {}
+    return {
+        "scan_id": scan["id"],
+        "captured_at": scan["created"],
+        "demo": scan["demo"],
+        "total_lesions": sum(vis["counts_by_type"].values()),
+        "counts_by_type": vis["counts_by_type"],
+        "counts_by_region": vis["counts_by_region"],
+        "dark_spots_count": len(vis.get("dark_spots", [])),
+        "post_acne_breakdown": vis.get("post_acne_breakdown"),
+        "skin_barrier_alert": vis.get("skin_barrier_alert"),
+        "severity": vis.get("severity"),
+        "severity_label": SEVERITY_NAMES.get(vis.get("severity"), "Chưa phân loại"),
+        "top_possibilities": [
+            {"id": k, "name": products.ACNE_TYPE_LABELS.get(k, k), "prob": round(float(v), 3)}
+            for k, v in sorted(probs.items(), key=lambda kv: -kv[1])[:3]
+        ],
+        "red_flag": out.get("red_flag"),
+        "warnings": out.get("warnings", []),
+        "safety_locked": rec["locked"],
+        "lock_reason": rec["lock_reason"],
+        "disclaimer": (
+            "Phiếu tóm tắt AI tham khảo do người dùng chủ động đính kèm; không bao gồm ảnh khuôn mặt gốc."
+        ),
+    }
+
+
+@app.post("/api/bookings", status_code=201)
+def create_booking(
+    body: BookingIn,
+    actor: tuple[str, str | None] = Depends(embed_or_user),
+):
+    uid, embed_partner = actor
+    partner = partners.get_partner(body.partner_id)
+    if partner is None:
+        raise HTTPException(404, "Không tìm thấy đối tác minh họa này.")
+    source = body.source or ("embed" if embed_partner else "b2c")
+    ai_summary = None
+    linked_scan_id = None
+    if body.attach_ai_summary and body.scan_id:
+        scan = db().scan(body.scan_id, uid)
+        if scan is not None:
+            ai_summary = _booking_ai_summary(scan)
+            linked_scan_id = scan["id"]
+    saved = db().add_booking(
+        {
+            "id": f"BK-{secrets.token_hex(3).upper()}",
+            "partner_id": partner["id"],
+            "user_id": uid,
+            "source": source,
+            "scan_id": linked_scan_id,
+            "patient_name": body.patient_name.strip(),
+            "contact": body.contact.strip(),
+            "service": body.service.strip(),
+            "slot": body.slot.strip(),
+            "note": body.note.strip() if body.note else None,
+            "ai_summary": ai_summary,
+            "status": "moi",
+        }
+    )
+    return {"ok": True, "partner_name": partner["name"], "demo": True, "booking": saved}
+
+
+class BookingStatusIn(BaseModel):
+    status: Literal["moi", "da_xac_nhan", "hoan_tat", "da_huy"]
+
+
+@app.get("/api/partner/{pid}/bookings")
+def partner_list_bookings(partner: dict = Depends(partners.require_partner)):
+    return {
+        "partner_id": partner["id"],
+        "demo": True,
+        "bookings": db().list_bookings(partner["id"]),
+    }
+
+
+@app.patch("/api/partner/{pid}/bookings/{bid}")
+def partner_update_booking(
+    bid: str,
+    body: BookingStatusIn,
+    partner: dict = Depends(partners.require_partner),
+):
+    updated = db().update_booking_status(partner["id"], bid, body.status)
+    if updated is None:
+        raise HTTPException(404, "Không tìm thấy lịch hẹn này.")
+    return {"ok": True, "booking": updated}
+
+
+class PartnerProductIn(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    category: str = Field(default="sua_rua_mat", max_length=64)
+    brand: str = Field(default="", max_length=120)
+    price_hint: str = Field(default="", max_length=80)
+    ingredients: str = Field(default="", max_length=4000)
+    claims: str = Field(default="", max_length=3000)
+    manufacturer: str = Field(default="", max_length=240)
+    registration_number: str = Field(default="", max_length=120)
+    cgmp_certified: bool = False
+    packaging_complete: bool = True
+    has_inci_label: bool | None = None
+    has_expiry_lot: bool | None = None
+    has_vn_sublabel: bool | None = None
+    sealed_packaging: bool | None = None
+
+
+@app.get("/api/partner/{pid}/products")
+def partner_list_products(partner: dict = Depends(partners.require_partner)):
+    extra = db().list_partner_products(partner["id"])
+    return {
+        "partner_id": partner["id"],
+        "demo": True,
+        "products": products.partner_vetted_products(
+            partner["id"], extra_rows=extra, approved_only=False
+        ),
+    }
+
+
+@app.post("/api/partner/{pid}/products/vet", status_code=201)
+def partner_vet_product(
+    body: PartnerProductIn,
+    partner: dict = Depends(partners.require_partner),
+):
+    payload = body.model_dump()
+    vet = vetting.evaluate_product(payload)
+    saved = db().add_partner_product(
+        {
+            "id": f"PP-{secrets.token_hex(4).upper()}",
+            "partner_id": partner["id"],
+            "payload": payload,
+            "vetting": vet,
+            "status": vet["status"],
+        }
+    )
+    formatted = products.format_partner_product_row(saved)
+    return {"ok": True, "product": formatted, "vetting": vet}
+
+
+@app.get("/api/partner/{pid}/stats")
+def partner_stats(partner: dict = Depends(partners.require_partner)):
+    bookings = db().list_bookings(partner["id"])
+    extra = db().list_partner_products(partner["id"])
+    all_prods = products.partner_vetted_products(
+        partner["id"], extra_rows=extra, approved_only=False
+    )
+    return {
+        "partner_id": partner["id"],
+        "demo": True,
+        "total_bookings": len(bookings),
+        "pending_bookings": sum(b["status"] == "moi" for b in bookings),
+        "confirmed_bookings": sum(b["status"] == "da_xac_nhan" for b in bookings),
+        "completed_bookings": sum(b["status"] == "hoan_tat" for b in bookings),
+        "bookings_with_ai_summary": sum(b["ai_summary"] is not None for b in bookings),
+        "total_products": len(all_prods),
+        "approved_products": sum(p["status"] == "dat" for p in all_prods),
+        "warning_products": sum(p["status"] == "canh_bao" for p in all_prods),
+        "rejected_products": sum(p["status"] == "tu_choi" for p in all_prods),
+        "embed_scans": db().partner_scan_count(partner["id"]),
+        "sponsor_code": partner["sponsor_code"],
+        "sponsor_redemptions": db().count_code_redemptions(partner["sponsor_code"]),
+    }
+
+
+def _spa_index():
+    index = FRONTEND / "index.html"
+    if not index.is_file():
+        raise HTTPException(
+            503, "Hãy chạy npm ci và npm run build trong frontend, sau đó khởi động lại."
+        )
+    return FileResponse(index)
+
+
+@app.get("/embed", include_in_schema=False)
+@app.get("/partner-demo", include_in_schema=False)
+@app.get("/partner", include_in_schema=False)
+def spa_pages():
+    return _spa_index()
 
 
 # FastAPI chỉ phục vụ bản dựng Vite. Vẫn dùng được API khi chạy Vite riêng.

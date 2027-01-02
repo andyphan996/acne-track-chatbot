@@ -13,7 +13,8 @@ from pydantic import BaseModel, SecretStr
 
 from dialogue import llm
 from tracking.api import MAX_IMAGE_BYTES as TRACKING_MAX_BYTES
-from . import config
+
+from . import config, partners
 from .views import image_paths
 
 router = APIRouter()
@@ -56,6 +57,33 @@ def user(request: Request) -> str:
     if not uid:
         raise HTTPException(401, "Phiên đã hết hạn. Tải lại trang để bắt đầu lại.")
     return uid
+
+
+def embed_or_user(request: Request) -> tuple[str, str | None]:
+    """Chấp nhận cookie phiên B2C hoặc header X-Embed-Session ký HMAC cho widget nhúng."""
+    token = request.headers.get("x-embed-session")
+    if token is not None:
+        claims = partners.verify_embed_token(token)
+        if not claims:
+            raise HTTPException(401, "Phiên widget nhúng không hợp lệ hoặc đã hết hạn.")
+        request.app.state.db.ensure_user(claims["uid"])
+        return claims["uid"], claims["partner_id"]
+    uid = cookie_user(request)
+    if not uid:
+        raise HTTPException(401, "Phiên đã hết hạn. Tải lại trang để bắt đầu lại.")
+    return uid, None
+
+
+def optional_embed_or_user(request: Request) -> tuple[str | None, str | None]:
+    """Đọc người dùng từ X-Embed-Session hoặc cookie nếu có; từ chối token nhúng sai."""
+    token = request.headers.get("x-embed-session")
+    if token is not None:
+        claims = partners.verify_embed_token(token)
+        if not claims:
+            raise HTTPException(401, "Phiên widget nhúng không hợp lệ hoặc đã hết hạn.")
+        request.app.state.db.ensure_user(claims["uid"])
+        return claims["uid"], claims["partner_id"]
+    return cookie_user(request), None
 
 
 def evaluation(uid: str = Depends(user)):
@@ -186,6 +214,7 @@ class Limits:
             "/api/scans",
             "/api/quality",
             "/api/quality/batch",
+            "/api/products/inspect-image",
         }
         group, limit = {
             "/api/session": ("session", 30),

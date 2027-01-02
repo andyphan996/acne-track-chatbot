@@ -9,7 +9,7 @@ COPY frontend/public/ ./public/
 RUN npm run build
 
 FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
-RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libegl1 libgles2 tesseract-ocr tesseract-ocr-vie tesseract-ocr-eng && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY backend/requirements.txt /tmp/r.txt
 RUN pip install --no-cache-dir -r /tmp/r.txt
@@ -21,6 +21,7 @@ ENV E5_DIR=/opt/e5 DATA_DIR=/data USER=app TORCHINDUCTOR_CACHE_DIR=/tmp/torchind
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 YOLO_OFFLINE=1 YOLO_CONFIG_DIR=/tmp/yolo
 COPY console_utf8.py ./
 COPY backend/*.py ./backend/
+COPY backend/catalog/*.json ./backend/catalog/
 COPY dialogue/*.py ./dialogue/
 COPY dialogue/data/questions.json dialogue/data/knowledge.json ./dialogue/data/
 COPY tracking/*.py tracking/canonical_face.json ./tracking/

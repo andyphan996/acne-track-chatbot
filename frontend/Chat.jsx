@@ -10,6 +10,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import ResultDashboard from './ResultDashboard'
+import CareRecommendations from './CareRecommendations'
 
 const post = (data) => ({
   method: 'POST',
@@ -474,6 +475,12 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
           </div>
         </section>
       </div>
+      <CareRecommendations
+        api={api}
+        scanId={visit.id}
+        revision={visit.revision}
+        demo={visit.demo}
+      />
     </section>
   )
 }

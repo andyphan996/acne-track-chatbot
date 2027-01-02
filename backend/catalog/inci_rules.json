@@ -1,0 +1,225 @@
+{
+  "version": "1.0",
+  "hard_fail_ingredients": [
+    {
+      "id": "clobetasol",
+      "patterns": ["clobetasol", "clobetasol propionate", "dermovate"],
+      "group": "corticoid",
+      "reason": "Corticoid nhóm rất mạnh, cấm dùng trong mỹ phẩm không kê đơn; dễ gây teo da, giãn mạch và bùng phát mụn nặng.",
+      "source": "Cục Quản lý Dược - Bộ Y tế (Hiệp định Mỹ phẩm ASEAN)"
+    },
+    {
+      "id": "betamethasone",
+      "patterns": ["betamethasone", "betamethasone dipropionate", "betamethasone valerate", "gentrisone", "silkron"],
+      "group": "corticoid",
+      "reason": "Corticoid nhóm mạnh, cấm đưa vào mỹ phẩm chăm sóc da thông thường.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "dexamethasone",
+      "patterns": ["dexamethasone", "dexamethasone acetate", "dexamethasone sodium phosphate"],
+      "group": "corticoid",
+      "reason": "Corticoid thường bị trộn trái phép trong kem trộn làm trắng/giảm mụn cấp tốc, gây lệ thuộc da.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "fluocinolone",
+      "patterns": ["fluocinolone", "fluocinolone acetonide", "flucinar"],
+      "group": "corticoid",
+      "reason": "Corticoid bôi kê đơn, bị cấm trong thành phần mỹ phẩm không kê đơn.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "triamcinolone",
+      "patterns": ["triamcinolone", "triamcinolone acetonide"],
+      "group": "corticoid",
+      "reason": "Corticoid nhóm trung bình đến mạnh, không được phép có trong mỹ phẩm OTC.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "hydrocortisone",
+      "patterns": ["hydrocortisone", "hydrocortisone acetate", "hydrocortisone butyrate"],
+      "group": "corticoid",
+      "reason": "Corticoid bôi thuộc danh mục thuốc quản lý, không được tự ý pha trộn vào mỹ phẩm trị mụn.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "mometasone",
+      "patterns": ["mometasone", "mometasone furoate"],
+      "group": "corticoid",
+      "reason": "Corticoid nhóm mạnh, bị cấm trong mỹ phẩm lưu hành tự do.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "prednisolone",
+      "patterns": ["prednisolone", "methylprednisolone", "corticosteroid", "corticoid"],
+      "group": "corticoid",
+      "reason": "Hoạt chất nhóm corticoid không được phép chứa trong mỹ phẩm chăm sóc da tự do.",
+      "source": "Cục Quản lý Dược - Bộ Y tế"
+    },
+    {
+      "id": "mercury",
+      "patterns": ["mercury", "thuy ngan", "calomel", "mercuric chloride", "ammoniated mercury", "mercurous chloride", "ci 77760"],
+      "group": "kim_loai_nang",
+      "reason": "Thủy ngân là kim loại nặng cực độc bị cấm tuyệt đối trong mỹ phẩm làm trắng, gây tổn thương da và độc tính toàn thân.",
+      "source": "Cục Quản lý Dược - Bộ Y tế (Phụ lục II ASEAN)"
+    },
+    {
+      "id": "hydroquinone",
+      "patterns": ["hydroquinone", "1,4-benzenediol"],
+      "group": "chat_tay_cam",
+      "reason": "Hydroquinone không được phép lưu hành tự do trong mỹ phẩm làm trắng da; dùng sai dễ gây tăng sắc tố ngoại sinh (ochronosis).",
+      "source": "Cục Quản lý Dược - Bộ Y tế (Phụ lục II ASEAN)"
+    }
+  ],
+  "malassezia_triggers": [
+    {
+      "id": "coconut_oil",
+      "patterns": ["coconut oil", "cocos nucifera", "cocos nucifera oil", "dau dua"],
+      "reason": "Giàu axit béo chuỗi trung bình-dài dễ nuôi nấm Malassezia và gây bít tắc cổ nang lông."
+    },
+    {
+      "id": "olive_oil",
+      "patterns": ["olive oil", "olea europaea", "olea europaea fruit oil", "dau o liu", "dau oliu"],
+      "reason": "Chứa tỷ lệ cao axit oleic dễ kích hoạt nấm Malassezia và nặng mặt trên da dầu mụn."
+    },
+    {
+      "id": "isopropyl_myristate",
+      "patterns": ["isopropyl myristate", "isopropyl palmitate"],
+      "reason": "Este axit béo có nguy cơ cao gây nhân mụn và nuôi nấm Malassezia."
+    },
+    {
+      "id": "polysorbate",
+      "patterns": ["polysorbate 20", "polysorbate 60", "polysorbate 80", "polysorbate"],
+      "reason": "Chất nhũ hóa gốc axit béo thường làm nặng thêm tình trạng mụn nấm Malassezia."
+    },
+    {
+      "id": "lauric_oleic_acid",
+      "patterns": ["lauric acid", "oleic acid", "myristic acid", "palmitic acid", "stearic acid"],
+      "reason": "Axit béo chuỗi C12–C24 là nguồn dinh dưỡng trực tiếp cho nấm men Malassezia."
+    },
+    {
+      "id": "shea_butter",
+      "patterns": ["shea butter", "butyrospermum parkii", "bo hat mo"],
+      "reason": "Bơ thực vật giàu axit béo chuỗi dài, dễ gây bí da và kích mụn nấm trên nền da dầu."
+    },
+    {
+      "id": "fatty_esters",
+      "patterns": ["ethylhexyl palmitate", "glyceryl stearate", "sorbitan oleate", "peg-40 hydrogenated castor oil"],
+      "reason": "Este axit béo/dầu thầu dầu dễ làm bùng phát sẩn nhỏ đồng đều ở da nghi mụn nấm."
+    }
+  ],
+  "irritants_on_inflamed": [
+    {
+      "id": "alcohol_denat",
+      "patterns": ["alcohol denat", "sd alcohol", "denatured alcohol", "con kho", "ethanol cao"],
+      "reason": "Cồn khô nồng độ cao dễ làm khô rát, tổn hại hàng rào da khi đang có mụn viêm hoặc da nhạy cảm."
+    },
+    {
+      "id": "walnut_scrub",
+      "patterns": ["walnut scrub", "juglans regia shell powder", "apricot seed powder", "hat massage tho", "tay te bao chet hat to"],
+      "reason": "Hạt chà xát vật lý sắc cạnh dễ gây vi tổn thương và làm vỡ nốt mụn viêm."
+    },
+    {
+      "id": "fragrance",
+      "patterns": ["fragrance", "parfum", "huong lieu tong hop", "huong lieu manh"],
+      "reason": "Hương liệu có thể gây kích ứng, châm chích hoặc viêm da tiếp xúc trên nền da đang tổn thương."
+    },
+    {
+      "id": "menthol_camphor",
+      "patterns": ["menthol", "camphor", "peppermint oil", "tinh dau bac ha", "eucalyptus oil"],
+      "reason": "Tạo cảm giác mát ảo nhưng dễ gây đỏ rát, đặc biệt bất lợi cho da nghi rosacea hoặc da yếu."
+    },
+    {
+      "id": "harsh_sulfate",
+      "patterns": ["sodium lauryl sulfate", "sls"],
+      "reason": "Chất hoạt động bề mặt tẩy rửa mạnh, dễ làm mất lớp lipid bảo vệ tự nhiên của da."
+    }
+  ],
+  "beneficial_gentle": [
+    {
+      "id": "niacinamide",
+      "patterns": ["niacinamide", "vitamin b3"],
+      "label": "Niacinamide (Vitamin B3) — hỗ trợ điều tiết bã nhờn và củng cố hàng rào da"
+    },
+    {
+      "id": "panthenol",
+      "patterns": ["panthenol", "pro-vitamin b5", "vitamin b5", "d-panthenol"],
+      "label": "Panthenol (Vitamin B5) — làm dịu và phục hồi hàng rào bảo vệ da"
+    },
+    {
+      "id": "ceramide",
+      "patterns": ["ceramide", "ceramide np", "ceramide ap", "ceramide eop", "ceramide 3"],
+      "label": "Ceramide — hỗ trợ tái tạo lớp lipid bảo vệ cho da nhạy cảm"
+    },
+    {
+      "id": "glycerin",
+      "patterns": ["glycerin", "glycerol"],
+      "label": "Glycerin — cấp ẩm lành tính, ít gây bít tắc"
+    },
+    {
+      "id": "centella",
+      "patterns": ["centella asiatica", "madecassoside", "asiaticoside", "rau ma"],
+      "label": "Chiết xuất Rau má (Centella) — hỗ trợ làm dịu vết đỏ sau mụn"
+    },
+    {
+      "id": "zinc_pca",
+      "patterns": ["zinc pca", "kem pca", "zinc gluconate"],
+      "label": "Kẽm PCA — hỗ trợ kiểm soát dầu thừa dịu nhẹ"
+    },
+    {
+      "id": "hyaluronic_acid",
+      "patterns": ["hyaluronic acid", "sodium hyaluronate", "hydrolyzed hyaluronic acid"],
+      "label": "Hyaluronic Acid — giữ ẩm mỏng nhẹ không gây nặng mặt"
+    },
+    {
+      "id": "allantoin",
+      "patterns": ["allantoin"],
+      "label": "Allantoin — làm dịu kích ứng và hỗ trợ mềm da"
+    },
+    {
+      "id": "squalane",
+      "patterns": ["squalane"],
+      "label": "Squalane — khóa ẩm nhẹ nhàng, thân thiện với da nhạy cảm và da dễ bị mụn nấm"
+    }
+  ],
+  "quackery_claims_hard_fail": [
+    {
+      "id": "thuoc_ruou",
+      "patterns": ["thuoc ruou", "ruou thuoc", "ruou re cay", "tai tao da bang ruou"],
+      "reason": "Sản phẩm có dấu hiệu rượu thuốc bào mòn da không kiểm soát, nguy cơ bỏng rát và tăng sắc tố nặng."
+    },
+    {
+      "id": "kem_tron",
+      "patterns": ["kem tron", "kem cot thai", "kem kich trang", "kem tay trang cap toc"],
+      "reason": "Dấu hiệu kem trộn tự pha chế không rõ kiểm định, nguy cơ cao chứa corticoid hoặc kim loại nặng."
+    },
+    {
+      "id": "bong_da_cap_toc",
+      "patterns": ["bong da cap toc", "lot da cap toc", "lot tay da cap toc", "peel lot da tai nha"],
+      "reason": "Quảng cáo bong lột da cấp tốc đe dọa phá hủy hàng rào bảo vệ da và gây sẹo/thâm kéo dài."
+    }
+  ],
+  "quackery_claims_warn": [
+    {
+      "id": "tri_dut_diem_100",
+      "patterns": ["tri dut diem 100%", "tri dut diem 100", "khoi 100%", "sach mun 100%", "cam ket het mun 100%"],
+      "reason": "Cam kết 'trị dứt điểm 100%' vi phạm quy chuẩn công bố mỹ phẩm và thiếu cơ sở y khoa."
+    },
+    {
+      "id": "trang_bat_tong_3_ngay",
+      "patterns": ["trang bat tong sau 3 ngay", "trang cap toc 3 ngay", "trang sau 3 ngay", "trang bat tong cap toc", "trang da sau 1 dem"],
+      "reason": "Lời hứa làm trắng bật tông cấp tốc trong vài ngày là dấu hiệu phổ biến của sản phẩm tẩy mạnh hoặc trộn corticoid."
+    },
+    {
+      "id": "het_mun_vinh_vien",
+      "patterns": ["het mun vinh vien", "tri mun vinh vien", "khong bao gio tai phat", "sach mun sau 3 ngay"],
+      "reason": "Quảng cáo 'hết mụn vĩnh viễn / sạch mụn sau 3 ngày' thổi phồng công dụng trái quy chuẩn."
+    },
+    {
+      "id": "khong_can_di_bac_si",
+      "patterns": ["khong can di bac si", "khong can bac si", "thay the bac si", "bo qua bac si"],
+      "reason": "Khuyên người dùng không cần đi bác sĩ có thể làm chậm trễ điều trị các ca mụn nặng hoặc bệnh da liễu khác."
+    }
+  ]
+}

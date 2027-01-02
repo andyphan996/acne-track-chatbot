@@ -1,5 +1,6 @@
 """Cấu hình backend, đọc từ biến môi trường (xem backend/README.md)."""
 import os
+import secrets
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,3 +36,21 @@ SESSION_SECONDS = 90 * 86400
 RETENTION_SECONDS = 90 * 86400
 ALLOW_LEGACY = os.getenv("ACNE_LEGACY_MIGRATION", "1") == "1"
 ENABLE_EVALUATION = os.getenv("ACNE_ENABLE_EVALUATION", "0") == "1"
+
+# Hackathon v2: Freemium quota, catalog minh họa, OCR cục bộ và phiên widget nhúng.
+FREE_SCANS_PER_WEEK = int(os.getenv("ACNE_FREE_SCANS_PER_WEEK", "3"))
+DEMO_CONTROLS = MODE == "demo" or MOCK or os.getenv("ACNE_DEMO_CONTROLS", "0") == "1"
+CATALOG_DIR = Path(__file__).resolve().parent / "catalog"
+TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
+_PROCESS_EMBED_SECRET = secrets.token_bytes(32)
+EMBED_SECRET = os.getenv("ACNE_EMBED_SECRET", "") or _PROCESS_EMBED_SECRET.hex()
+
+
+def demo_controls_enabled() -> bool:
+    return bool(DEMO_CONTROLS or MODE == "demo" or MOCK or os.getenv("ACNE_DEMO_CONTROLS", "0") == "1")
+
+
+def embed_secret_bytes() -> bytes:
+    if isinstance(EMBED_SECRET, bytes):
+        return EMBED_SECRET or _PROCESS_EMBED_SECRET
+    return EMBED_SECRET.encode("utf-8") if EMBED_SECRET else _PROCESS_EMBED_SECRET

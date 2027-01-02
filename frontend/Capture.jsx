@@ -6,6 +6,7 @@ import { scoreFromQualityReport } from './ekyc'
 import EkycCamera from './EkycCamera'
 import ContextLayers from './ContextLayers'
 import './ekyc.css'
+import './shield.css'
 import {
   Camera,
   ImageUp,
@@ -22,6 +23,8 @@ import {
   Image as Picture,
   LoaderCircle,
   Images,
+  KeyRound,
+  ShieldCheck,
 } from 'lucide-react'
 
 const tips = [
@@ -89,7 +92,16 @@ function unassignedReason(item) {
   return 'Không thể tự xếp vào một trong 3 góc chụp. Bạn có thể chọn lẻ cho góc cần bổ sung.'
 }
 
-export default function Capture({ api, navigate, demo, ready, reader }) {
+export default function Capture({
+  api,
+  navigate,
+  demo,
+  ready,
+  reader,
+  quota = null,
+  onQuotaChange,
+  onOpenQuotaModal,
+}) {
   // Ảnh từng góc: { source: ảnh gốc, file: ảnh gửi đi, report: kết quả kiểm tra, mirror }
   const [shots, setShots] = useState({})
   const [view, setView] = useState(FRONT)
@@ -114,6 +126,7 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
   const [analysing, setAnalysing] = useState(null) // { photos, visit, failed } | null
   const [treatment, setTreatment] = useState(false)
   const [startDate, setStartDate] = useState('')
+  const [hit402AtRemaining, setHit402AtRemaining] = useState(null)
 
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .toISOString()
@@ -133,6 +146,16 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
     identityActive &&
     !identityBlocked &&
     (identityStatus === 'uncertain' || !!identity.needs_confirm)
+
+  const quotaRemaining = quota?.remaining ?? quota?.scans_remaining
+  const quotaLimit = quota?.limit ?? quota?.weekly_limit ?? quota?.total_limit ?? 3
+  const hasQuota = quota != null && typeof quotaRemaining === 'number'
+  const quotaEmpty = hasQuota && quotaRemaining <= 0
+  const quotaLow = hasQuota && quotaRemaining <= 1
+  const showQuotaPrompt =
+    quotaEmpty ||
+    (hit402AtRemaining !== null &&
+      (!hasQuota || hit402AtRemaining === 'unknown' || quotaRemaining <= Number(hit402AtRemaining)))
 
   const ghostUrl =
     baselineScan && hasView(baselineScan, view) ? imagePath(baselineScan.id, view) : ''
@@ -167,6 +190,7 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
     setStartDate('')
     setConsent(false)
     setTreatment(false)
+    setHit402AtRemaining(null)
   }
 
   function open(next) {
@@ -433,6 +457,7 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
     const photos = Object.values(passed).filter(Boolean).length
     setBusy(photos > 1 ? `Đang phân tích ${photos} ảnh, sẽ lâu hơn một ảnh…` : 'Đang phân tích…')
     setError('')
+    setHit402AtRemaining(null)
     setAnalysing({ photos, visit: null, failed: '' })
     try {
       const visit = await api('/api/scans', {
@@ -442,12 +467,24 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
       })
       if (ticket !== task.current || controller.signal.aborted || location.hash !== startRoute)
         return
+      onQuotaChange?.()
       if (!visit.demo) writeLocal('remindAt', nextReminder(visit.created_at).toISOString())
       setAnalysing((a) => a && { ...a, visit })
     } catch (e) {
       if (ticket === task.current) {
-        setError(e.message)
-        setAnalysing((a) => a && { ...a, failed: e.message })
+        if (e.status === 402) {
+          setHit402AtRemaining(hasQuota ? quotaRemaining : 'unknown')
+          setAnalysing(null)
+          onQuotaChange?.()
+          onOpenQuotaModal?.()
+          setError(
+            e.message ||
+              'Bạn đã dùng hết lượt phân tích ảnh miễn phí trong tuần này. Hãy nhập mã đối tác (MINHKHANG-DEMO hoặc LANHDA-DEMO) để mở khóa thêm lượt hoặc dùng miễn phí tab Soi sản phẩm.',
+          )
+        } else {
+          setError(e.message)
+          setAnalysing((a) => a && { ...a, failed: e.message })
+        }
       }
     } finally {
       if (ticket === task.current) setBusy('')
@@ -465,6 +502,55 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
       />
     )
   const scoreInfo = report ? readinessMeta(report) : null
+
+  const quotaBanner = hasQuota ? (
+    <div
+      className={`cap-quota-banner${quotaEmpty ? ' is-empty' : quotaLow ? ' is-low' : ''}`}
+      role="status"
+    >
+      <span className="cap-quota-text">
+        <ShieldCheck size={17} aria-hidden="true" />
+        <span className="tabular-nums">
+          Còn <b>{quotaRemaining}</b>/{quotaLimit} lượt phân tích ảnh tuần này · Tab Soi sản phẩm
+          luôn miễn phí
+        </span>
+      </span>
+      {onOpenQuotaModal && (quotaLow || quotaEmpty) ? (
+        <button type="button" className="cap-quota-btn" onClick={() => onOpenQuotaModal()}>
+          <KeyRound size={14} aria-hidden="true" />
+          Nhập mã đối tác
+        </button>
+      ) : null}
+    </div>
+  ) : null
+
+  const quotaUnlockPrompt = showQuotaPrompt ? (
+    <div className="cap-quota-box" role="alert">
+      <strong>
+        <KeyRound size={17} aria-hidden="true" />
+        Đã hết lượt phân tích ảnh miễn phí tuần này
+      </strong>
+      <p>
+        Bạn có thể nhập mã đối tác tài trợ (<b>MINHKHANG-DEMO</b> hoặc <b>LANHDA-DEMO</b>) để mở
+        khóa thêm lượt, hoặc dùng miễn phí không giới hạn tab Soi sản phẩm.
+      </p>
+      <div className="cap-quota-actions">
+        {onOpenQuotaModal ? (
+          <button type="button" className="primary" onClick={() => onOpenQuotaModal()}>
+            <KeyRound size={16} aria-hidden="true" />
+            Nhập mã đối tác
+          </button>
+        ) : null}
+        {navigate ? (
+          <button type="button" className="secondary" onClick={() => navigate('shield')}>
+            <ShieldCheck size={16} aria-hidden="true" />
+            Mở Soi sản phẩm (Miễn phí)
+          </button>
+        ) : null}
+      </div>
+    </div>
+  ) : null
+
   const treatmentMissingDate = treatment && !startDate
   const treatmentFutureDate = treatment && Boolean(startDate) && startDate > today
   const saveDisabled =
@@ -781,6 +867,8 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
                         có thể xóa sớm trong mục Theo dõi. Xóa cookie sẽ làm mất quyền truy cập nếu
                         chưa tạo mã khôi phục trong Trợ giúp.
                       </label>
+                      {quotaBanner}
+                      {quotaUnlockPrompt}
                       <button
                         className="primary"
                         type="button"
@@ -800,6 +888,8 @@ export default function Capture({ api, navigate, demo, ready, reader }) {
                 !busy && (
                   <>
                     <h2>Hướng dẫn chụp ảnh</h2>
+                    {quotaBanner}
+                    {quotaUnlockPrompt}
                     <div className="tips">
                       {[tips[0], turn[view], tips[2]].map(([Icon, title, desc]) => (
                         <div key={title}>

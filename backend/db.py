@@ -28,8 +28,55 @@ CREATE TABLE IF NOT EXISTS scans (
   id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, created TEXT NOT NULL,
   image TEXT NOT NULL, width INTEGER, height INTEGER, on_treatment INTEGER NOT NULL DEFAULT 0,
   quality TEXT, vision TEXT, dialogue TEXT, comparison TEXT,
-  revision INTEGER NOT NULL DEFAULT 0, demo INTEGER NOT NULL DEFAULT 0);
+  revision INTEGER NOT NULL DEFAULT 0, demo INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'b2c');
 CREATE INDEX IF NOT EXISTS scans_user ON scans(user_id, created);
+CREATE TABLE IF NOT EXISTS quota_grants (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL,
+  extra_scans INTEGER NOT NULL,
+  created TEXT NOT NULL,
+  expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS quota_grants_user ON quota_grants(user_id, expires);
+CREATE TABLE IF NOT EXISTS quota_resets (
+  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  reset_at TEXT NOT NULL,
+  reset_after_rowid INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS partner_products (
+  id TEXT PRIMARY KEY,
+  partner_id TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  vetting TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS partner_products_partner ON partner_products(partner_id, created);
+CREATE TABLE IF NOT EXISTS bookings (
+  id TEXT PRIMARY KEY,
+  partner_id TEXT NOT NULL,
+  user_id TEXT,
+  source TEXT NOT NULL,
+  scan_id TEXT,
+  patient_name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  service TEXT NOT NULL,
+  slot TEXT NOT NULL,
+  note TEXT,
+  ai_summary TEXT,
+  status TEXT NOT NULL DEFAULT 'moi',
+  created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS bookings_partner ON bookings(partner_id, created);
+CREATE TABLE IF NOT EXISTS product_checks (
+  id TEXT PRIMARY KEY,
+  user_id TEXT,
+  scan_id TEXT,
+  product_name TEXT,
+  source TEXT NOT NULL,
+  extracted_text TEXT,
+  vetting TEXT NOT NULL,
+  compatibility TEXT NOT NULL,
+  created TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS product_checks_user ON product_checks(user_id, created);
 """
 JSON_COLS = ("quality", "vision", "dialogue", "comparison")
 
@@ -73,6 +120,10 @@ class DB:
                     demo = COALESCE(json_extract(vision, '$.mock'), 0)
                            OR COALESCE(json_extract(vision, '$.demo'), 0),
                     comparison = NULL""")
+            if "source" not in columns:
+                self.conn.execute(
+                    "ALTER TABLE scans ADD COLUMN source TEXT NOT NULL DEFAULT 'b2c'"
+                )
         self.lock = threading.Lock()
 
     def _row(self, r):
@@ -189,9 +240,18 @@ class DB:
             images = [
                 r[0] for r in self.conn.execute("SELECT image FROM scans WHERE user_id = ?", (uid,))
             ]
+            self.conn.execute("UPDATE bookings SET user_id = NULL WHERE user_id = ?", (uid,))
+            self.conn.execute("DELETE FROM product_checks WHERE user_id = ?", (uid,))
             self.conn.execute("DELETE FROM scans WHERE user_id = ?", (uid,))
             self.conn.execute("DELETE FROM users WHERE id = ?", (uid,))
         return images
+
+    def ensure_user(self, uid: str) -> None:
+        """Tạo sẵn hồ sơ ẩn danh cho phiên widget nhúng nếu chưa có."""
+        with self.lock, self.conn:
+            self.conn.execute(
+                "INSERT OR IGNORE INTO users(id, created) VALUES (?, ?)", (uid, now())
+            )
 
     def add_scan(self, scan: dict):
         cols = [
@@ -208,9 +268,13 @@ class DB:
             "vision",
             "demo",
             "dialogue",
+            "source",
         ]
         vals = [
-            json.dumps(scan[c], ensure_ascii=False) if c in JSON_COLS else scan[c] for c in cols
+            json.dumps(scan[c], ensure_ascii=False)
+            if c in JSON_COLS
+            else (scan.get("source", "b2c") if c == "source" else scan[c])
+            for c in cols
         ]
         with self.lock, self.conn:
             self.conn.execute(
@@ -284,3 +348,234 @@ class DB:
                 "UPDATE scans SET comparison = NULL WHERE user_id = ?", (uid,)
             )  # mốc có thể đã đổi
         return r[0]
+
+    def latest_scan(self, uid: str) -> dict | None:
+        with self.lock:
+            return self._row(
+                self.conn.execute(
+                    "SELECT rowid AS sequence, * FROM scans WHERE user_id = ? "
+                    "ORDER BY created DESC, rowid DESC LIMIT 1",
+                    (uid,),
+                ).fetchone()
+            )
+
+    # ---------- Quota B2C & mã đối tác tài trợ ----------
+    def count_b2c_scans_since(self, uid: str, cutoff_iso: str) -> int:
+        with self.lock:
+            reset = self.conn.execute(
+                "SELECT reset_after_rowid FROM quota_resets WHERE user_id = ?", (uid,)
+            ).fetchone()
+            after_rowid = int(reset[0]) if reset else 0
+            row = self.conn.execute(
+                "SELECT COUNT(*) FROM scans "
+                "WHERE user_id = ? AND source = 'b2c' AND created >= ? AND rowid > ?",
+                (uid, cutoff_iso, after_rowid),
+            ).fetchone()
+            return int(row[0]) if row else 0
+
+    def active_quota_grants(self, uid: str, now_ts: int | None = None) -> list[dict]:
+        ts = int(time.time()) if now_ts is None else now_ts
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, user_id, code, extra_scans, created, expires "
+                "FROM quota_grants WHERE user_id = ? AND expires > ? ORDER BY created ASC",
+                (uid, ts),
+            ).fetchall()
+            return [dict(r) for r in rows]
+
+    def has_redeemed_code(self, uid: str, code: str, now_ts: int | None = None) -> bool:
+        ts = int(time.time()) if now_ts is None else now_ts
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT 1 FROM quota_grants WHERE user_id = ? AND code = ? AND expires > ? LIMIT 1",
+                (uid, code, ts),
+            ).fetchone()
+            return row is not None
+
+    def add_quota_grant(
+        self, grant_id: str, uid: str, code: str, extra_scans: int, expires: int
+    ) -> dict:
+        created = now()
+        with self.lock, self.conn:
+            self.conn.execute(
+                "INSERT INTO quota_grants(id, user_id, code, extra_scans, created, expires) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (grant_id, uid, code, extra_scans, created, expires),
+            )
+        return {
+            "id": grant_id,
+            "user_id": uid,
+            "code": code,
+            "extra_scans": extra_scans,
+            "created": created,
+            "expires": expires,
+        }
+
+    def count_code_redemptions(self, code: str) -> int:
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT COUNT(*) FROM quota_grants WHERE code = ?", (code,)
+            ).fetchone()
+            return int(row[0]) if row else 0
+
+    def reset_demo_quota(self, uid: str) -> None:
+        with self.lock, self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            row = self.conn.execute(
+                "SELECT COALESCE(MAX(rowid), 0) FROM scans WHERE user_id = ?", (uid,)
+            ).fetchone()
+            max_rowid = int(row[0]) if row else 0
+            self.conn.execute(
+                "INSERT INTO quota_resets(user_id, reset_at, reset_after_rowid) VALUES (?, ?, ?) "
+                "ON CONFLICT(user_id) DO UPDATE SET reset_at = excluded.reset_at, "
+                "reset_after_rowid = excluded.reset_after_rowid",
+                (uid, now(), max_rowid),
+            )
+            self.conn.execute("DELETE FROM quota_grants WHERE user_id = ?", (uid,))
+
+    # ---------- Đặt lịch & Đối tác B2B ----------
+    @staticmethod
+    def _booking_row(r) -> dict | None:
+        if r is None:
+            return None
+        d = dict(r)
+        d["ai_summary"] = json.loads(d["ai_summary"]) if d.get("ai_summary") else None
+        return d
+
+    def add_booking(self, booking: dict) -> dict:
+        created = booking.get("created") or now()
+        ai_json = (
+            json.dumps(booking["ai_summary"], ensure_ascii=False)
+            if booking.get("ai_summary") is not None
+            else None
+        )
+        with self.lock, self.conn:
+            self.conn.execute(
+                "INSERT INTO bookings(id, partner_id, user_id, source, scan_id, patient_name, "
+                "contact, service, slot, note, ai_summary, status, created) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    booking["id"],
+                    booking["partner_id"],
+                    booking.get("user_id"),
+                    booking["source"],
+                    booking.get("scan_id"),
+                    booking["patient_name"],
+                    booking["contact"],
+                    booking["service"],
+                    booking["slot"],
+                    booking.get("note"),
+                    ai_json,
+                    booking.get("status", "moi"),
+                    created,
+                ),
+            )
+        return {
+            "id": booking["id"],
+            "partner_id": booking["partner_id"],
+            "source": booking["source"],
+            "scan_id": booking.get("scan_id"),
+            "patient_name": booking["patient_name"],
+            "contact": booking["contact"],
+            "service": booking["service"],
+            "slot": booking["slot"],
+            "note": booking.get("note"),
+            "ai_summary": booking.get("ai_summary"),
+            "status": booking.get("status", "moi"),
+            "created": created,
+        }
+
+    def list_bookings(self, partner_id: str) -> list[dict]:
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, partner_id, source, scan_id, patient_name, contact, service, slot, "
+                "note, ai_summary, status, created FROM bookings WHERE partner_id = ? "
+                "ORDER BY created DESC, rowid DESC",
+                (partner_id,),
+            ).fetchall()
+            return [self._booking_row(r) for r in rows]
+
+    def update_booking_status(self, partner_id: str, booking_id: str, status: str) -> dict | None:
+        with self.lock, self.conn:
+            cur = self.conn.execute(
+                "UPDATE bookings SET status = ? WHERE id = ? AND partner_id = ?",
+                (status, booking_id, partner_id),
+            )
+            if cur.rowcount != 1:
+                return None
+            row = self.conn.execute(
+                "SELECT id, partner_id, source, scan_id, patient_name, contact, service, slot, "
+                "note, ai_summary, status, created FROM bookings WHERE id = ? AND partner_id = ?",
+                (booking_id, partner_id),
+            ).fetchone()
+            return self._booking_row(row)
+
+    @staticmethod
+    def _partner_product_row(r) -> dict | None:
+        if r is None:
+            return None
+        d = dict(r)
+        d["payload"] = json.loads(d["payload"]) if d.get("payload") else {}
+        d["vetting"] = json.loads(d["vetting"]) if d.get("vetting") else {}
+        return d
+
+    def add_partner_product(self, record: dict) -> dict:
+        created = record.get("created") or now()
+        with self.lock, self.conn:
+            self.conn.execute(
+                "INSERT INTO partner_products(id, partner_id, payload, vetting, status, created) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    record["id"],
+                    record["partner_id"],
+                    json.dumps(record["payload"], ensure_ascii=False),
+                    json.dumps(record["vetting"], ensure_ascii=False),
+                    record["status"],
+                    created,
+                ),
+            )
+        return {
+            "id": record["id"],
+            "partner_id": record["partner_id"],
+            "payload": record["payload"],
+            "vetting": record["vetting"],
+            "status": record["status"],
+            "created": created,
+        }
+
+    def list_partner_products(self, partner_id: str) -> list[dict]:
+        with self.lock:
+            rows = self.conn.execute(
+                "SELECT id, partner_id, payload, vetting, status, created "
+                "FROM partner_products WHERE partner_id = ? ORDER BY created DESC, rowid DESC",
+                (partner_id,),
+            ).fetchall()
+            return [self._partner_product_row(r) for r in rows]
+
+    def add_product_check(self, record: dict) -> dict:
+        created = record.get("created") or now()
+        with self.lock, self.conn:
+            self.conn.execute(
+                "INSERT INTO product_checks(id, user_id, scan_id, product_name, source, "
+                "extracted_text, vetting, compatibility, created) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    record["id"],
+                    record.get("user_id"),
+                    record.get("scan_id"),
+                    record.get("product_name"),
+                    record.get("source", "manual"),
+                    record.get("extracted_text"),
+                    json.dumps(record["vetting"], ensure_ascii=False),
+                    json.dumps(record["compatibility"], ensure_ascii=False),
+                    created,
+                ),
+            )
+        return record | {"created": created}
+
+    def partner_scan_count(self, partner_id: str) -> int:
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT COUNT(*) FROM scans WHERE source = ?", (f"embed:{partner_id}",)
+            ).fetchone()
+            return int(row[0]) if row else 0

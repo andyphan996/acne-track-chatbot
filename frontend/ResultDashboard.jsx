@@ -1,8 +1,9 @@
 import React from 'react'
-import { ArrowRight, MessageCircle } from 'lucide-react'
+import { ArrowRight, MessageCircle, ShieldAlert } from 'lucide-react'
 import ScanPhoto from './ScanPhoto'
 import FaceHeatmap, { REGION_NAMES } from './FaceHeatmap'
 import { VIEWS, total } from './views'
+import './shield.css'
 
 export const SEVERITY_ORDER = ['nhe', 'trung_binh', 'nang', 'rat_nang']
 
@@ -64,6 +65,11 @@ const ResultDashboard = React.memo(function ResultDashboard({
 }) {
   const activeCount = total(vision)
   const darkSpotCount = vision.dark_spots?.length || 0
+  const postAcne = vision.post_acne_breakdown
+  const hasPostAcneBreakdown =
+    Boolean(postAcne) && (postAcne.pie_red != null || postAcne.pih_brown != null)
+  const barrierAlert = vision.skin_barrier_alert
+  const showBarrierAlert = Boolean(barrierAlert?.level && barrierAlert.level !== 'binh_thuong')
   const viewCount = VIEWS.filter(
     ([key]) => key === 'chinh_dien' || Boolean(vision.views?.[key]),
   ).length
@@ -111,9 +117,45 @@ const ResultDashboard = React.memo(function ResultDashboard({
         <div className="rd-stat rd-stat-spots">
           <span className="rd-stat-label">Vết thâm sau mụn</span>
           <strong className="rd-stat-value tabular-nums">{darkSpotCount} vết thâm</strong>
+          {hasPostAcneBreakdown && (
+            <div className="rd-post-acne tabular-nums">
+              <span className="rd-pa-pie">
+                <i aria-hidden="true" />
+                Thâm đỏ PIE: <b>{postAcne.pie_red ?? 0}</b>
+              </span>
+              <span className="rd-pa-sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="rd-pa-pih">
+                <i aria-hidden="true" />
+                Thâm nâu PIH: <b>{postAcne.pih_brown ?? 0}</b>
+              </span>
+            </div>
+          )}
           <small>Không phải mụn viêm mới · Hiện đếm trên ảnh chính.</small>
         </div>
       </div>
+
+      {showBarrierAlert && (
+        <div
+          className={`rd-barrier-alert is-${barrierAlert.level}`}
+          role="note"
+          aria-label="Lưu ý hàng rào da tham khảo"
+        >
+          <ShieldAlert size={17} aria-hidden="true" />
+          <div>
+            <strong>
+              {barrierAlert.level === 'nghi_kich_ung'
+                ? 'Lưu ý hàng rào da nghi kích ứng (tham khảo)'
+                : 'Lưu ý nền da nhạy cảm (tham khảo)'}
+            </strong>
+            <p>
+              {barrierAlert.note ||
+                'Vùng da nền có dấu hiệu đỏ lan tỏa nhẹ; ưu tiên chăm sóc dịu nhẹ và tránh sản phẩm bào mòn.'}
+            </p>
+          </div>
+        </div>
+      )}
 
       {activeCount > 0 && vision.severity && (
         <section className="rd-severity" aria-label="Mức độ ước tính">
