@@ -22,8 +22,8 @@ const FALLBACK_PARTNERS = [
     demo: true,
     tagline: 'Chuyên khoa điều trị mụn chuẩn y khoa · Minh bạch phác đồ & sản phẩm an toàn',
     address: '128 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh (Địa chỉ minh họa)',
-    phone: '028 3900 1234 (Demo)',
-    hours: '08:30 – 20:00 (Thứ 2 – Chủ nhật)',
+    phone: '1900 0000 (Số minh họa Demo)',
+    hours: '08:00 – 20:00 (Thứ 2 – Chủ Nhật)',
     sponsor_code: 'MINHKHANG-DEMO',
     services: [
       'Khám bác sĩ da liễu & soi da chuyên sâu',
@@ -37,12 +37,12 @@ const FALLBACK_PARTNERS = [
     type: 'pharmacy',
     demo: true,
     tagline: 'Hệ thống tư vấn dược mỹ phẩm dịu nhẹ · 100% sản phẩm đạt kiểm duyệt INCI 4 trụ cột',
-    address: '45 Lý Thường Kiệt, Quận Hoàn Kiếm, Hà Nội (Địa chỉ minh họa)',
-    phone: '1900 6868 (Demo)',
-    hours: '08:00 – 21:30 (Tất cả các ngày)',
+    address: '45 Phố Huế, Quận Hai Bà Trưng, Hà Nội (Địa chỉ minh họa)',
+    phone: '1900 0001 (Số minh họa Demo)',
+    hours: '08:30 – 21:00 (Thứ 2 – Chủ Nhật)',
     sponsor_code: 'LANHDA-DEMO',
     services: [
-      'Dược sĩ soi bảng thành phần & rà soát routine hiện tại',
+      'Dược sĩ soi bảng thành phần & rà soát chu trình chăm sóc da hiện tại',
       'Tư vấn làm sạch & dưỡng ẩm không gây bít tắc lỗ chân lông',
       'Hướng dẫn kết nối bác sĩ khi da có dấu hiệu kích ứng hoặc mụn nặng',
     ],
@@ -54,13 +54,13 @@ const TRUST_POINTS = {
     'Sàng lọc sơ bộ tình trạng mụn và cờ đỏ lâm sàng ngay trên website phòng khám',
     'Bác sĩ nhận trước Phiếu tóm tắt AI (khi người dùng đồng ý) giúp rút ngắn thời gian hỏi bệnh',
     'Tự động khóa gợi ý mỹ phẩm và ưu tiên đặt khám khi phát hiện ca nặng hoặc nghi corticoid',
-    'Widget chạy trong iframe cô lập, dùng X-Embed-Session không phụ thuộc cookie bên thứ ba',
+    'Khung tư vấn nhúng chạy cô lập an toàn, không dùng cookie theo dõi bên thứ ba',
   ],
   pharmacy: [
-    'Mọi sản phẩm OTC giới thiệu đều phải đạt ≥ 80/100 qua Bộ kiểm duyệt 4 trụ cột INCI',
+    'Mọi sản phẩm chăm sóc không kê đơn giới thiệu đều đạt ≥ 80/100 qua Bộ kiểm duyệt 4 trụ cột',
     'Minh bạch thành phần, số công bố mỹ phẩm và không dùng ngôn từ quảng cáo thổi phồng',
-    'Tự động cảnh báo người dùng đi khám bác sĩ da liễu khi phát hiện dấu hiệu vượt phạm vi OTC',
-    'Khách hàng được tặng mã tài trợ thêm 5 lượt quét AI trên cổng AcneTrack B2C',
+    'Tự động cảnh báo người dùng đi khám bác sĩ da liễu khi phát hiện dấu hiệu vượt phạm vi chăm sóc không kê đơn',
+    'Khách hàng được tặng mã tài trợ thêm 5 lượt quét AI trên tài khoản cá nhân AcneTrack',
   ],
 }
 
@@ -103,9 +103,7 @@ export default function PartnerDemo() {
         if (!controller.signal.aborted && data) {
           const normalized = normalizePartnerList(data)
           setPartners(normalized)
-          if (!normalized.some((p) => p.id === partnerId)) {
-            setPartnerId(normalized[0].id)
-          }
+          setPartnerId((cur) => (normalized.some((p) => p.id === cur) ? cur : normalized[0].id))
         }
       })
       .catch(() => {})
@@ -126,6 +124,18 @@ export default function PartnerDemo() {
 
   return (
     <div className={`pd-page${isPharmacy ? ' is-pharmacy' : ''}`}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          const target = document.getElementById('main-content')
+          target?.focus()
+          target?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        Chuyển tới nội dung chính
+      </a>
       <div className="pd-demo-bar">
         <div className="pd-demo-bar-inner">
           <div className="pd-demo-title">
@@ -135,7 +145,7 @@ export default function PartnerDemo() {
           <div className="pd-demo-controls">
             <a className="pd-nav-link" href="/">
               <Home size={15} aria-hidden="true" />
-              Cổng B2C
+              Trang cá nhân
             </a>
             <a className="pd-nav-link" href={`/partner?partner=${encodeURIComponent(active.id)}`}>
               <LayoutDashboard size={15} aria-hidden="true" />
@@ -182,7 +192,7 @@ export default function PartnerDemo() {
         </div>
       </header>
 
-      <main className="pd-main">
+      <main id="main-content" tabIndex={-1} className="pd-main">
         <section className="pd-hero" aria-label="Giới thiệu đối tác và Widget nhúng sống">
           <div className="pd-hero-copy">
             <span className="pd-partner-pill">
@@ -194,7 +204,7 @@ export default function PartnerDemo() {
             <p className="pd-hero-lead">{active.tagline}</p>
 
             {active.address && (
-              <p className="pd-partner-contact" style={{ margin: 0 }}>
+              <p className="pd-partner-contact pd-address-row">
                 <span>
                   <MapPin size={15} aria-hidden="true" />
                   {active.address}
@@ -212,7 +222,7 @@ export default function PartnerDemo() {
             </div>
 
             <div className="pd-services-box">
-              <h2>Dịch vụ nổi bật tại {active.name}</h2>
+              <h2>Dịch vụ nổi bật tại {demoPartnerTitle(active)}</h2>
               <ul className="pd-service-list">
                 {active.services.map((srv) => (
                   <li key={srv}>
@@ -226,9 +236,9 @@ export default function PartnerDemo() {
             {active.sponsor_code && (
               <div className="pd-sponsor-note">
                 <span>
-                  Mã đối tác tài trợ thêm <b>+5 lượt quét AI</b> trên Cổng B2C:
+                  Mã đối tác tài trợ thêm <b>+5 lượt quét AI</b> cho tài khoản cá nhân:
                 </span>
-                <code>{active.sponsor_code}</code>
+                <code translate="no">{active.sponsor_code}</code>
               </div>
             )}
           </div>
@@ -237,19 +247,13 @@ export default function PartnerDemo() {
             <div className="pd-widget-chrome">
               <span>
                 <ShieldCheck size={15} aria-hidden="true" />
-                Widget AcneTrack đang nhúng trực tiếp
+                Tiện ích tư vấn <span translate="no">AcneTrack</span> nhúng trực tiếp
               </span>
               <a
                 href={`/embed?partner=${encodeURIComponent(active.id)}`}
                 target="_blank"
                 rel="noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontWeight: 700,
-                  color: 'var(--primary)',
-                }}
+                className="pd-open-link"
               >
                 Mở riêng
                 <ExternalLink size={13} aria-hidden="true" />
@@ -258,7 +262,7 @@ export default function PartnerDemo() {
             <iframe
               key={active.id}
               src={`/embed?partner=${encodeURIComponent(active.id)}`}
-              title="AcneTrack Widget"
+              title={`Tiện ích tư vấn AcneTrack — ${demoPartnerTitle(active)}`}
               allow="camera"
               className="pd-iframe"
             />

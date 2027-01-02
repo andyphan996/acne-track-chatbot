@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CalendarCheck2,
@@ -12,6 +12,7 @@ import {
   ExternalLink,
   Gift,
   Home,
+  KeyRound,
   LoaderCircle,
   Lock,
   Phone,
@@ -34,7 +35,6 @@ const FALLBACK_PARTNERS = [
     type: 'clinic',
     type_label: 'Phòng khám Da liễu',
     demo: true,
-    demo_partner_key: 'demo-clinic-key',
     sponsor_code: 'MINHKHANG-DEMO',
     sponsor_extra_scans: 5,
   },
@@ -45,7 +45,6 @@ const FALLBACK_PARTNERS = [
     type: 'pharmacy',
     type_label: 'Nhà thuốc & Dược mỹ phẩm',
     demo: true,
-    demo_partner_key: 'demo-brand-key',
     sponsor_code: 'LANHDA-DEMO',
     sponsor_extra_scans: 5,
   },
@@ -89,16 +88,63 @@ const TABS = [
   ['sponsor', 'Gói tài trợ & Phân tách B2B', Gift],
 ]
 
+const VALID_TABS = new Set(TABS.map(([key]) => key))
+
+const VALIDATION_FIELD_LABELS = {
+  name: 'Tên sản phẩm',
+  status: 'Trạng thái',
+  category: 'Danh mục',
+  ingredients: 'Bảng thành phần',
+  claims: 'Mô tả công dụng',
+}
+
 function initialPartnerId() {
   if (typeof window === 'undefined') return 'pk-minh-khang'
   return new URLSearchParams(window.location.search).get('partner') || 'pk-minh-khang'
 }
 
-function parseApiError(data) {
+function initialTab() {
+  if (typeof window === 'undefined') return 'bookings'
+  const raw = new URLSearchParams(window.location.search).get('tab')
+  return raw && VALID_TABS.has(raw) ? raw : 'bookings'
+}
+
+export function parseApiError(data) {
   const detail = data?.detail
-  if (typeof detail === 'string') return detail
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => {
+        if (typeof item === 'string') return item.trim()
+        if (!item || typeof item !== 'object') return ''
+        const msg = String(item.msg || item.message || '').trim()
+        if (!msg) return ''
+        const loc = Array.isArray(item.loc) ? item.loc.at(-1) : ''
+        const label = loc && VALIDATION_FIELD_LABELS[loc] ? `${VALIDATION_FIELD_LABELS[loc]}: ` : ''
+        return `${label}${msg}`
+      })
+      .filter(Boolean)
+    if (parts.length > 0) return parts.join(' · ')
+  }
   if (detail?.message) return detail.message
   return 'Không xử lý được yêu cầu từ Cổng Đối tác.'
+}
+
+function safeSessionGet(key) {
+  try {
+    return window.sessionStorage.getItem(key) || ''
+  } catch {
+    return ''
+  }
+}
+
+function safeSessionSet(key, value) {
+  try {
+    if (value) window.sessionStorage.setItem(key, value)
+    else window.sessionStorage.removeItem(key)
+  } catch {
+    // Ignore storage restriction.
+  }
 }
 
 function formatTime(iso) {
@@ -114,7 +160,7 @@ function formatTime(iso) {
   })
 }
 
-function parseAiSummary(raw) {
+export function parseAiSummary(raw) {
   if (!raw) return null
   if (typeof raw === 'object') return raw
   if (typeof raw === 'string') {
@@ -149,7 +195,7 @@ function demoPartnerTitle(partner) {
   return /\(demo\)/i.test(name) ? name : `${name} (Demo)`
 }
 
-function AiSummaryDrawer({ summary, defaultOpen = false }) {
+export function AiSummaryDrawer({ summary, defaultOpen = false }) {
   const [open, setOpen] = useState(defaultOpen)
   const data = parseAiSummary(summary)
   if (!data) return null
@@ -161,7 +207,7 @@ function AiSummaryDrawer({ summary, defaultOpen = false }) {
   const totalLesions = data.total_lesions ?? data.active_lesions ?? data.lesion_count
   const darkSpots = data.dark_spots_count ?? data.dark_spots ?? data.dark_spot_count
   const topPossibilities = Array.isArray(data.top_possibilities) ? data.top_possibilities : []
-  const topTypeKey = data.top_acne_type || data.primary_type
+  const topTypeKey = data.top_acne_type || data.top_type || data.primary_type
   const topTypeLabel = topTypeKey ? ACNE_TYPE_LABELS[topTypeKey] || topTypeKey : ''
   const warnings = Array.isArray(data.warnings) ? data.warnings.filter(Boolean) : []
   const hasRedFlag = Boolean(data.red_flag || data.locked || data.safety_locked)
@@ -174,9 +220,10 @@ function AiSummaryDrawer({ summary, defaultOpen = false }) {
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
       >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+        <span className="pp-ai-title">
           <ClipboardCheck size={16} aria-hidden="true" />
-          Phiếu tóm tắt AI đính kèm (ẩn danh, không gửi ảnh gốc)
+          <span>Phiếu tóm tắt AI đính kèm (ẩn danh, không gửi ảnh gốc)</span>
+          {data.demo ? <span className="ew-demo-pill">Dữ liệu minh họa (Demo)</span> : null}
         </span>
         {open ? (
           <ChevronUp size={16} aria-hidden="true" />
@@ -237,21 +284,21 @@ function AiSummaryDrawer({ summary, defaultOpen = false }) {
             </div>
           )}
           {warnings.length > 0 && (
-            <div className="pp-ai-item" style={{ gridColumn: '1 / -1' }}>
+            <div className="pp-ai-item pp-ai-item-wide">
               <span>Cảnh báo bổ sung</span>
               <strong>{warnings.join(' · ')}</strong>
             </div>
           )}
           {data.summary && (
-            <div className="pp-ai-item" style={{ gridColumn: '1 / -1' }}>
+            <div className="pp-ai-item pp-ai-item-wide">
               <span>Tóm tắt định hướng</span>
               <strong>{data.summary}</strong>
             </div>
           )}
           {data.disclaimer && (
-            <div className="pp-ai-item" style={{ gridColumn: '1 / -1' }}>
+            <div className="pp-ai-item pp-ai-item-wide">
               <span>Lưu ý y khoa</span>
-              <small style={{ color: 'var(--muted)' }}>{data.disclaimer}</small>
+              <small className="pp-ai-disclaimer">{data.disclaimer}</small>
             </div>
           )}
         </div>
@@ -262,8 +309,12 @@ function AiSummaryDrawer({ summary, defaultOpen = false }) {
 
 export default function PartnerPortal() {
   const [partners, setPartners] = useState(FALLBACK_PARTNERS)
+  const [partnersLoaded, setPartnersLoaded] = useState(false)
   const [partnerId, setPartnerId] = useState(initialPartnerId)
-  const [tab, setTab] = useState('bookings')
+  const [tab, setTab] = useState(initialTab)
+  const [customKeys, setCustomKeys] = useState({})
+  const [keyDraft, setKeyDraft] = useState('')
+  const [authError, setAuthError] = useState('')
 
   const [stats, setStats] = useState(null)
   const [bookings, setBookings] = useState([])
@@ -271,40 +322,67 @@ export default function PartnerPortal() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [updatingBookingId, setUpdatingBookingId] = useState('')
+  const [confirmCancelId, setConfirmCancelId] = useState('')
+  const [actionNotice, setActionNotice] = useState('')
 
   const [vetForm, setVetForm] = useState(EMPTY_VET_FORM)
   const [vetBusy, setVetBusy] = useState(false)
   const [vetError, setVetError] = useState('')
+  const [vetNotice, setVetNotice] = useState('')
   const [latestVetted, setLatestVetted] = useState(null)
 
   const [copiedEmbed, setCopiedEmbed] = useState(false)
   const [copiedSponsor, setCopiedSponsor] = useState(false)
+
+  const tabRefs = useRef({})
+  const partnerSeqRef = useRef(0)
+  const copyEmbedTimerRef = useRef(null)
+  const copySponsorTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      partnerSeqRef.current++
+      if (copyEmbedTimerRef.current) clearTimeout(copyEmbedTimerRef.current)
+      if (copySponsorTimerRef.current) clearTimeout(copySponsorTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
     fetch('/api/partners', { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (controller.signal.aborted || !data) return
-        const list = Array.isArray(data) ? data : Array.isArray(data.partners) ? data.partners : []
-        if (list.length > 0) {
-          setPartners(list)
-          if (!list.some((p) => p.id === partnerId)) {
-            setPartnerId(list[0].id)
+        if (controller.signal.aborted) return
+        if (data) {
+          const list = Array.isArray(data)
+            ? data
+            : Array.isArray(data.partners)
+              ? data.partners
+              : []
+          if (list.length > 0) {
+            setPartners(list)
+            setPartnerId((cur) => (list.some((p) => p.id === cur) ? cur : list[0].id))
           }
         }
+        setPartnersLoaded(true)
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!controller.signal.aborted) setPartnersLoaded(true)
+      })
     return () => controller.abort()
   }, [])
 
   const activePartner = partners.find((p) => p.id === partnerId) || partners[0]
+  const storedKey =
+    customKeys[activePartner?.id] || safeSessionGet(`acne_partner_key:${activePartner?.id || ''}`)
+  const effectiveKey = activePartner?.demo_partner_key || storedKey || ''
+  const needsManualKey = partnersLoaded && !effectiveKey
 
   const partnerFetch = useCallback(
     async (path, options = {}) => {
       const headers = new Headers(options.headers || {})
-      if (activePartner?.demo_partner_key) {
-        headers.set('X-Partner-Key', activePartner.demo_partner_key)
+      if (effectiveKey) {
+        headers.set('X-Partner-Key', effectiveKey)
       }
       let res
       try {
@@ -315,18 +393,28 @@ export default function PartnerPortal() {
       if (res.status === 204) return null
       const data = await res.json().catch(() => null)
       if (!res.ok || !data) {
-        throw new Error(parseApiError(data))
+        const err = new Error(parseApiError(data))
+        err.status = res.status
+        throw err
       }
       return data
     },
-    [activePartner?.demo_partner_key],
+    [effectiveKey],
   )
 
   const loadPartnerData = useCallback(
     async (signal) => {
-      if (!activePartner?.id) return
+      if (!activePartner?.id || !partnersLoaded) return
+      if (!effectiveKey) {
+        setLoading(false)
+        setStats(null)
+        setBookings([])
+        setProducts([])
+        return
+      }
       setLoading(true)
       setError('')
+      setAuthError('')
       try {
         const pid = encodeURIComponent(activePartner.id)
         const [statsRes, bookingsRes, productsRes] = await Promise.all([
@@ -351,37 +439,112 @@ export default function PartnerPortal() {
               : [],
         )
       } catch (err) {
-        if (!signal?.aborted) setError(err.message)
+        if (signal?.aborted) return
+        if (err.status === 401 && !activePartner.demo_partner_key) {
+          safeSessionSet(`acne_partner_key:${activePartner.id}`, '')
+          setCustomKeys((prev) => {
+            const next = { ...prev }
+            delete next[activePartner.id]
+            return next
+          })
+          setAuthError(err.message || 'Khóa xác thực đối tác chưa đúng. Vui lòng kiểm tra lại.')
+        } else {
+          setError(err.message)
+        }
       } finally {
         if (!signal?.aborted) setLoading(false)
       }
     },
-    [activePartner?.id, partnerFetch],
+    [
+      activePartner?.id,
+      activePartner?.demo_partner_key,
+      partnersLoaded,
+      effectiveKey,
+      partnerFetch,
+    ],
   )
 
   useEffect(() => {
     const controller = new AbortController()
+    partnerSeqRef.current++
     setLatestVetted(null)
     setVetError('')
+    setVetNotice('')
+    setConfirmCancelId('')
+    setActionNotice('')
+    setKeyDraft('')
     loadPartnerData(controller.signal)
     return () => controller.abort()
   }, [loadPartnerData])
 
+  function syncUrl(nextPartnerId, nextTab) {
+    if (typeof window === 'undefined') return
+    const params = new URLSearchParams()
+    params.set('partner', nextPartnerId)
+    if (nextTab && nextTab !== 'bookings') params.set('tab', nextTab)
+    window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`)
+  }
+
   function handlePartnerChange(nextId) {
     setPartnerId(nextId)
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(
-        null,
-        '',
-        `${window.location.pathname}?partner=${encodeURIComponent(nextId)}`,
-      )
+    syncUrl(nextId, tab)
+  }
+
+  function handleTabChange(nextTab) {
+    setTab(nextTab)
+    syncUrl(activePartner.id, nextTab)
+  }
+
+  function handleTabKeyDown(event) {
+    const keys = TABS.map(([k]) => k)
+    const idx = keys.indexOf(tab)
+    let nextKey = null
+    if (event.key === 'ArrowRight') {
+      nextKey = keys[(idx + 1) % keys.length]
+    } else if (event.key === 'ArrowLeft') {
+      nextKey = keys[(idx - 1 + keys.length) % keys.length]
+    } else if (event.key === 'Home') {
+      nextKey = keys[0]
+    } else if (event.key === 'End') {
+      nextKey = keys.at(-1)
     }
+    if (nextKey) {
+      event.preventDefault()
+      handleTabChange(nextKey)
+      tabRefs.current[nextKey]?.focus()
+    }
+  }
+
+  function handleManualKeySubmit(event) {
+    event.preventDefault()
+    const clean = keyDraft.trim()
+    if (!clean) return
+    safeSessionSet(`acne_partner_key:${activePartner.id}`, clean)
+    setCustomKeys((prev) => ({ ...prev, [activePartner.id]: clean }))
+    setAuthError('')
+    setKeyDraft('')
+  }
+
+  function clearManualKey() {
+    safeSessionSet(`acne_partner_key:${activePartner.id}`, '')
+    setCustomKeys((prev) => {
+      const next = { ...prev }
+      delete next[activePartner.id]
+      return next
+    })
+    setStats(null)
+    setBookings([])
+    setProducts([])
+    setError('')
   }
 
   async function updateBookingStatus(bookingId, status) {
     if (updatingBookingId) return
+    const seq = partnerSeqRef.current
     setUpdatingBookingId(bookingId)
+    setConfirmCancelId('')
     setError('')
+    setActionNotice('')
     try {
       const pid = encodeURIComponent(activePartner.id)
       const res = await partnerFetch(
@@ -392,16 +555,20 @@ export default function PartnerPortal() {
           body: JSON.stringify({ status }),
         },
       )
+      if (seq !== partnerSeqRef.current) return
       const updated = res?.booking || res
       setBookings((prev) =>
         prev.map((b) => (b.id === bookingId ? { ...b, ...updated, status } : b)),
       )
+      setActionNotice(
+        `Đã cập nhật lịch hẹn ${bookingId} sang trạng thái “${STATUS_META[status]?.label || status}”.`,
+      )
       const freshStats = await partnerFetch(`/api/partner/${pid}/stats`).catch(() => null)
-      if (freshStats) setStats(freshStats)
+      if (freshStats && seq === partnerSeqRef.current) setStats(freshStats)
     } catch (err) {
-      setError(err.message)
+      if (seq === partnerSeqRef.current) setError(err.message)
     } finally {
-      setUpdatingBookingId('')
+      if (seq === partnerSeqRef.current) setUpdatingBookingId('')
     }
   }
 
@@ -444,12 +611,14 @@ export default function PartnerPortal() {
   async function submitProductVetting(event) {
     event.preventDefault()
     if (vetBusy) return
-    if (!vetForm.name.trim()) {
-      setVetError('Vui lòng nhập tên sản phẩm trước khi kiểm duyệt.')
+    if (vetForm.name.trim().length < 2) {
+      setVetError('Vui lòng nhập tên sản phẩm (tối thiểu 2 ký tự) trước khi kiểm duyệt.')
       return
     }
+    const seq = partnerSeqRef.current
     setVetBusy(true)
     setVetError('')
+    setVetNotice('')
     try {
       const pid = encodeURIComponent(activePartner.id)
       const packOk = Boolean(vetForm.packaging_complete)
@@ -474,13 +643,18 @@ export default function PartnerPortal() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       })
+      if (seq !== partnerSeqRef.current) return
       const savedProduct = res?.product || { ...payload, vetting: res?.vetting }
       const finalVetting = savedProduct?.vetting || res?.vetting
       setLatestVetted({ ...savedProduct, vetting: finalVetting })
+      setVetNotice(
+        `Đã chấm điểm “${savedProduct.name || payload.name}”: ${Math.round(Number(finalVetting?.score ?? 0))}/100 điểm (${finalVetting?.status_label || finalVetting?.status || 'hoàn tất'}).`,
+      )
       const [freshProducts, freshStats] = await Promise.all([
         partnerFetch(`/api/partner/${pid}/products`).catch(() => null),
         partnerFetch(`/api/partner/${pid}/stats`).catch(() => null),
       ])
+      if (seq !== partnerSeqRef.current) return
       if (freshProducts) {
         setProducts(
           Array.isArray(freshProducts)
@@ -492,9 +666,9 @@ export default function PartnerPortal() {
       }
       if (freshStats) setStats(freshStats)
     } catch (err) {
-      setVetError(err.message)
+      if (seq === partnerSeqRef.current) setVetError(err.message)
     } finally {
-      setVetBusy(false)
+      if (seq === partnerSeqRef.current) setVetBusy(false)
     }
   }
 
@@ -502,7 +676,7 @@ export default function PartnerPortal() {
     typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
       : 'http://127.0.0.1:8000'
-  const embedSnippet = `<iframe\n  src="${origin}/embed?partner=${encodeURIComponent(activePartner.id)}"\n  title="AcneTrack Widget - ${activePartner.name}"\n  allow="camera"\n  width="100%"\n  height="760"\n  style="border: 0; border-radius: 16px; max-width: 560px;"\n></iframe>`
+  const embedSnippet = `<iframe\n  src="${origin}/embed?partner=${encodeURIComponent(activePartner.id)}"\n  title="Tiện ích tư vấn AcneTrack - ${activePartner.name}"\n  allow="camera"\n  width="100%"\n  height="760"\n  style="border: 0; border-radius: 16px; max-width: 560px;"\n></iframe>`
 
   const sponsorCode = stats?.sponsor_code || activePartner.sponsor_code || 'MINHKHANG-DEMO'
 
@@ -510,7 +684,8 @@ export default function PartnerPortal() {
     try {
       await copyText(embedSnippet)
       setCopiedEmbed(true)
-      setTimeout(() => setCopiedEmbed(false), 2600)
+      if (copyEmbedTimerRef.current) clearTimeout(copyEmbedTimerRef.current)
+      copyEmbedTimerRef.current = setTimeout(() => setCopiedEmbed(false), 2600)
     } catch {
       setError(
         'Trình duyệt không cho sao chép tự động. Bạn có thể bôi đen mã nhúng và nhấn Ctrl+C.',
@@ -522,20 +697,36 @@ export default function PartnerPortal() {
     try {
       await copyText(sponsorCode)
       setCopiedSponsor(true)
-      setTimeout(() => setCopiedSponsor(false), 2600)
+      if (copySponsorTimerRef.current) clearTimeout(copySponsorTimerRef.current)
+      copySponsorTimerRef.current = setTimeout(() => setCopiedSponsor(false), 2600)
     } catch {
       setError('Không thể sao chép tự động mã tài trợ.')
     }
   }
 
+  const kpiPending = loading || stats == null
+  const kpiVal = (val) => (kpiPending ? '—' : (val ?? 0))
+
   return (
     <div className="pp-page">
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          const target = document.getElementById('main-content')
+          target?.focus()
+          target?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        Chuyển tới nội dung chính
+      </a>
       <header className="pp-header">
         <div className="pp-header-inner">
           <div className="pp-brand-block">
             <img src="/mark.svg" width="34" height="34" alt="" />
             <div>
-              <div className="pp-brand-title">AcneTrack · Cổng Đối tác B2B</div>
+              <h1 className="pp-brand-title">AcneTrack · Cổng Đối tác B2B</h1>
               <div className="pp-brand-sub">
                 <span>Quản trị lịch hẹn, kiểm duyệt SP 4 trụ cột &amp; Widget nhúng</span>
                 <span className="ew-demo-pill">Đối tác minh họa (Demo)</span>
@@ -560,7 +751,7 @@ export default function PartnerPortal() {
             <nav className="pp-quick-links" aria-label="Chuyển nhanh cổng AcneTrack">
               <a href="/">
                 <Home size={15} aria-hidden="true" />
-                Cổng B2C
+                Cổng cá nhân
               </a>
               <a href={`/partner-demo?partner=${encodeURIComponent(activePartner.id)}`}>
                 <ExternalLink size={15} aria-hidden="true" />
@@ -571,12 +762,52 @@ export default function PartnerPortal() {
         </div>
       </header>
 
-      <main className="pp-main">
+      <main id="main-content" tabIndex={-1} className="pp-main">
         {error && (
-          <p className="error" role="alert" style={{ margin: 0 }}>
+          <p className="error quota-error" role="alert">
             {error}
           </p>
         )}
+
+        {needsManualKey ? (
+          <section className="pp-auth-card" aria-label="Xác thực khóa đối tác">
+            <h2>Xác thực quyền truy cập đối tác</h2>
+            <p>
+              Chế độ vận hành thực yêu cầu nhập khóa xác thực đối tác (
+              <code translate="no">X-Partner-Key</code>) cho{' '}
+              <b>{demoPartnerTitle(activePartner)}</b> để tải lịch hẹn và gửi kiểm duyệt sản phẩm.
+            </p>
+            <form className="pp-auth-form" onSubmit={handleManualKeySubmit}>
+              <input
+                type="password"
+                name="partner_key"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Khóa xác thực đối tác"
+                className="pp-key-input"
+                placeholder="Nhập khóa đối tác được cấp…"
+                value={keyDraft}
+                onChange={(e) => setKeyDraft(e.target.value)}
+              />
+              <button type="submit" className="primary" disabled={!keyDraft.trim()}>
+                <KeyRound size={17} aria-hidden="true" />
+                Kết nối Cổng Đối tác
+              </button>
+            </form>
+            {authError && (
+              <p className="error quota-error" role="alert">
+                {authError}
+              </p>
+            )}
+          </section>
+        ) : !activePartner.demo_partner_key && storedKey ? (
+          <div className="pp-key-bar">
+            <span>Đang kết nối bằng khóa đối tác đã nhập cho phiên này.</span>
+            <button type="button" className="secondary" onClick={clearManualKey}>
+              Đổi khóa đối tác
+            </button>
+          </div>
+        ) : null}
 
         <section className="pp-kpis" aria-label="Chỉ số tổng quan đối tác">
           <div className="pp-kpi">
@@ -584,10 +815,10 @@ export default function PartnerPortal() {
               <span>Lượt đặt lịch</span>
               <CalendarCheck2 size={17} aria-hidden="true" />
             </div>
-            <strong className="pp-kpi-val tabular-nums">{stats?.total_bookings ?? 0}</strong>
+            <strong className="pp-kpi-val tabular-nums">{kpiVal(stats?.total_bookings)}</strong>
             <small>
-              {stats?.bookings_with_ai_summary ?? 0} kèm Phiếu AI · {stats?.embed_scans ?? 0} quét
-              widget
+              {kpiVal(stats?.bookings_with_ai_summary)} kèm Phiếu AI · {kpiVal(stats?.embed_scans)}{' '}
+              quét widget
             </small>
           </div>
 
@@ -596,10 +827,10 @@ export default function PartnerPortal() {
               <span>Lịch chờ xác nhận</span>
               <AlertTriangle size={17} aria-hidden="true" />
             </div>
-            <strong className="pp-kpi-val tabular-nums">{stats?.pending_bookings ?? 0}</strong>
+            <strong className="pp-kpi-val tabular-nums">{kpiVal(stats?.pending_bookings)}</strong>
             <small>
-              {stats?.confirmed_bookings ?? 0} đã xác nhận · {stats?.completed_bookings ?? 0} hoàn
-              tất
+              {kpiVal(stats?.confirmed_bookings)} đã xác nhận · {kpiVal(stats?.completed_bookings)}{' '}
+              hoàn tất
             </small>
           </div>
 
@@ -609,10 +840,11 @@ export default function PartnerPortal() {
               <ShieldCheck size={17} aria-hidden="true" />
             </div>
             <strong className="pp-kpi-val tabular-nums">
-              {stats?.approved_products ?? 0}/{stats?.total_products ?? 0}
+              {kpiPending ? '—' : `${stats?.approved_products ?? 0}/${stats?.total_products ?? 0}`}
             </strong>
             <small>
-              {stats?.warning_products ?? 0} cảnh báo · {stats?.rejected_products ?? 0} từ chối
+              {kpiVal(stats?.warning_products)} cảnh báo · {kpiVal(stats?.rejected_products)} từ
+              chối
             </small>
           </div>
 
@@ -621,10 +853,12 @@ export default function PartnerPortal() {
               <span>Mã tài trợ lượt</span>
               <Ticket size={17} aria-hidden="true" />
             </div>
-            <strong className="pp-kpi-code">{sponsorCode}</strong>
+            <strong className="pp-kpi-code" translate="no">
+              {sponsorCode}
+            </strong>
             <small>
-              Đã quy đổi {stats?.sponsor_redemptions ?? 0} lần (+
-              {activePartner.sponsor_extra_scans || 5} lượt B2C/mã)
+              Đã quy đổi {kpiVal(stats?.sponsor_redemptions)} lần (+
+              {activePartner.sponsor_extra_scans || 5} lượt/mã)
             </small>
           </div>
         </section>
@@ -633,11 +867,18 @@ export default function PartnerPortal() {
           {TABS.map(([key, label, Icon]) => (
             <button
               key={key}
+              ref={(el) => {
+                tabRefs.current[key] = el
+              }}
+              id={`pp-tab-${key}`}
               type="button"
               role="tab"
               aria-selected={tab === key}
+              aria-controls={`pp-panel-${key}`}
+              tabIndex={tab === key ? 0 : -1}
               className="pp-tab"
-              onClick={() => setTab(key)}
+              onClick={() => handleTabChange(key)}
+              onKeyDown={handleTabKeyDown}
             >
               <Icon size={17} aria-hidden="true" />
               {label}
@@ -646,19 +887,25 @@ export default function PartnerPortal() {
         </div>
 
         {tab === 'bookings' && (
-          <section className="pp-panel" aria-label="Danh sách lịch hẹn từ Widget">
+          <section
+            id="pp-panel-bookings"
+            role="tabpanel"
+            aria-labelledby="pp-tab-bookings"
+            tabIndex={0}
+            className="pp-panel"
+          >
             <div className="pp-panel-head">
               <div>
                 <h2>Lịch hẹn khách hàng ({bookings.length})</h2>
                 <p>
-                  Lịch hẹn đặt từ Widget nhúng và Cổng B2C đổ trực tiếp về{' '}
+                  Lịch hẹn đặt từ Widget nhúng và cổng cá nhân đổ trực tiếp về{' '}
                   <b>{demoPartnerTitle(activePartner)}</b> theo thời gian thực.
                 </p>
               </div>
               <button
                 type="button"
                 className="secondary"
-                disabled={loading}
+                disabled={loading || needsManualKey}
                 onClick={() => loadPartnerData()}
               >
                 <RefreshCw size={16} aria-hidden="true" />
@@ -666,24 +913,32 @@ export default function PartnerPortal() {
               </button>
             </div>
 
+            {actionNotice && (
+              <p className="quota-ok" role="status">
+                {actionNotice}
+              </p>
+            )}
+
             {loading ? (
               <p className="busy" role="status">
                 <LoaderCircle size={18} aria-hidden="true" />
                 Đang tải danh sách lịch hẹn…
               </p>
+            ) : needsManualKey ? (
+              <div className="empty pp-empty-box">
+                <p>
+                  Vui lòng nhập khóa xác thực đối tác ở khung phía trên để xem danh sách lịch hẹn.
+                </p>
+              </div>
             ) : bookings.length === 0 ? (
-              <div className="empty" style={{ padding: '28px 16px' }}>
+              <div className="empty pp-empty-box">
                 <p>
                   Chưa có lịch hẹn nào cho đối tác này. Hãy thử đặt lịch từ{' '}
                   <a
                     href={`/partner-demo?partner=${encodeURIComponent(activePartner.id)}`}
-                    style={{
-                      color: 'var(--primary)',
-                      fontWeight: 700,
-                      textDecoration: 'underline',
-                    }}
+                    className="pp-inline-link"
                   >
-                    Website đối tác mẫu (/partner-demo)
+                    Website đối tác mẫu
                   </a>
                   .
                 </p>
@@ -693,15 +948,14 @@ export default function PartnerPortal() {
                 {bookings.map((b, idx) => {
                   const st = STATUS_META[b.status] || STATUS_META.moi
                   const busyRow = updatingBookingId === b.id
+                  const confirmingCancel = confirmCancelId === b.id
                   return (
                     <article className="pp-booking-card" key={b.id}>
                       <div className="pp-booking-top">
                         <div className="pp-booking-who">
                           <h3>
                             {b.patient_name}{' '}
-                            <span
-                              style={{ fontWeight: 600, color: 'var(--muted)', fontSize: '13px' }}
-                            >
+                            <span className="pp-booking-id" translate="no">
                               ({b.id})
                             </span>
                           </h3>
@@ -715,23 +969,16 @@ export default function PartnerPortal() {
                             {b.created && <span>Tạo lúc: {formatTime(b.created)}</span>}
                           </div>
                         </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            flexWrap: 'wrap',
-                          }}
-                        >
+                        <div className="pp-booking-badges">
                           <span className="pp-source-tag">
-                            {b.source === 'embed' ? 'Từ Widget nhúng' : 'Từ Cổng B2C'}
+                            {b.source === 'embed' ? 'Từ Widget nhúng' : 'Từ tài khoản cá nhân'}
                           </span>
                           <span className={`pp-status-pill ${st.cls}`}>{st.label}</span>
                         </div>
                       </div>
 
                       {b.note && (
-                        <p style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
+                        <p className="pp-booking-note">
                           <b>Ghi chú khách hàng:</b> {b.note}
                         </p>
                       )}
@@ -759,15 +1006,41 @@ export default function PartnerPortal() {
                           <CheckCircle2 size={15} aria-hidden="true" />
                           Hoàn tất
                         </button>
-                        <button
-                          type="button"
-                          className="pp-act-btn is-cancel"
-                          disabled={busyRow || b.status === 'da_huy'}
-                          onClick={() => updateBookingStatus(b.id, 'da_huy')}
-                        >
-                          <XCircle size={15} aria-hidden="true" />
-                          Hủy
-                        </button>
+                        {confirmingCancel ? (
+                          <div
+                            className="pp-cancel-confirm"
+                            role="group"
+                            aria-label="Xác nhận hủy lịch hẹn"
+                          >
+                            <span>Xác nhận hủy lịch này?</span>
+                            <button
+                              type="button"
+                              className="pp-act-btn is-cancel"
+                              disabled={busyRow}
+                              onClick={() => updateBookingStatus(b.id, 'da_huy')}
+                            >
+                              Xác nhận hủy
+                            </button>
+                            <button
+                              type="button"
+                              className="pp-act-btn"
+                              disabled={busyRow}
+                              onClick={() => setConfirmCancelId('')}
+                            >
+                              Giữ lại
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            className="pp-act-btn is-cancel"
+                            disabled={busyRow || b.status === 'da_huy'}
+                            onClick={() => setConfirmCancelId(b.id)}
+                          >
+                            <XCircle size={15} aria-hidden="true" />
+                            Hủy
+                          </button>
+                        )}
                       </div>
                     </article>
                   )
@@ -778,7 +1051,13 @@ export default function PartnerPortal() {
         )}
 
         {tab === 'vetting' && (
-          <section className="pp-panel" aria-label="Kiểm duyệt sản phẩm 4 trụ cột">
+          <section
+            id="pp-panel-vetting"
+            role="tabpanel"
+            aria-labelledby="pp-tab-vetting"
+            tabIndex={0}
+            className="pp-panel"
+          >
             <div className="pp-panel-head">
               <div>
                 <h2>Nộp &amp; Kiểm duyệt sản phẩm 4 trụ cột chống &ldquo;lang băm&rdquo;</h2>
@@ -791,7 +1070,7 @@ export default function PartnerPortal() {
             </div>
 
             <div className="pp-vet-layout">
-              <div style={{ display: 'grid', gap: '14px' }}>
+              <div className="pp-vet-col">
                 <div className="pp-preset-row">
                   <button type="button" className="secondary" onClick={fillCleanPreset}>
                     <Sparkles size={16} aria-hidden="true" />
@@ -809,8 +1088,11 @@ export default function PartnerPortal() {
                       Tên sản phẩm
                       <input
                         type="text"
+                        name="product_name"
+                        autoComplete="off"
                         required
-                        placeholder="Ví dụ: Gel rửa mặt dịu nhẹ pH 5.5"
+                        minLength={2}
+                        placeholder="Ví dụ: Gel rửa mặt dịu nhẹ pH 5.5…"
                         value={vetForm.name}
                         onChange={(e) => setVetForm((f) => ({ ...f, name: e.target.value }))}
                       />
@@ -818,6 +1100,7 @@ export default function PartnerPortal() {
                     <label className="ew-field">
                       Danh mục
                       <select
+                        name="category"
                         value={vetForm.category}
                         onChange={(e) => setVetForm((f) => ({ ...f, category: e.target.value }))}
                       >
@@ -835,7 +1118,9 @@ export default function PartnerPortal() {
                       Thương hiệu
                       <input
                         type="text"
-                        placeholder="Tên thương hiệu"
+                        name="brand"
+                        autoComplete="off"
+                        placeholder="Tên thương hiệu…"
                         value={vetForm.brand}
                         onChange={(e) => setVetForm((f) => ({ ...f, brand: e.target.value }))}
                       />
@@ -844,7 +1129,9 @@ export default function PartnerPortal() {
                       Giá tham khảo
                       <input
                         type="text"
-                        placeholder="245.000đ / 150ml"
+                        name="price_hint"
+                        autoComplete="off"
+                        placeholder="245.000đ / 150ml…"
                         value={vetForm.price_hint}
                         onChange={(e) => setVetForm((f) => ({ ...f, price_hint: e.target.value }))}
                       />
@@ -854,6 +1141,9 @@ export default function PartnerPortal() {
                   <label className="ew-field">
                     Bảng thành phần INCI
                     <textarea
+                      name="ingredients"
+                      autoComplete="off"
+                      spellCheck={false}
                       rows={3}
                       placeholder="Aqua, Glycerin, Niacinamide, Panthenol…"
                       value={vetForm.ingredients}
@@ -864,6 +1154,8 @@ export default function PartnerPortal() {
                   <label className="ew-field">
                     Mô tả công dụng &amp; nội dung quảng cáo
                     <textarea
+                      name="claims"
+                      autoComplete="off"
                       rows={3}
                       placeholder="Mô tả trung thực công dụng chăm sóc da…"
                       value={vetForm.claims}
@@ -876,7 +1168,9 @@ export default function PartnerPortal() {
                       Nhà sản xuất / Tiêu chuẩn
                       <input
                         type="text"
-                        placeholder="Nhà máy đạt chuẩn CGMP / ISO 22716"
+                        name="manufacturer"
+                        autoComplete="off"
+                        placeholder="Nhà máy đạt chuẩn CGMP / ISO 22716…"
                         value={vetForm.manufacturer}
                         onChange={(e) =>
                           setVetForm((f) => ({ ...f, manufacturer: e.target.value }))
@@ -887,7 +1181,10 @@ export default function PartnerPortal() {
                       Số công bố mỹ phẩm (Cục QLD / Sở Y tế)
                       <input
                         type="text"
-                        placeholder="001824/26/CBMP-HCM"
+                        name="registration_number"
+                        autoComplete="off"
+                        spellCheck={false}
+                        placeholder="001824/26/CBMP-HCM…"
                         value={vetForm.registration_number}
                         onChange={(e) =>
                           setVetForm((f) => ({ ...f, registration_number: e.target.value }))
@@ -922,23 +1219,26 @@ export default function PartnerPortal() {
                   </label>
 
                   {vetError && (
-                    <p className="error" role="alert" style={{ margin: 0 }}>
+                    <p className="error quota-error" role="alert">
                       {vetError}
                     </p>
                   )}
 
-                  <button type="submit" className="primary" disabled={vetBusy}>
+                  <button type="submit" className="primary" disabled={vetBusy || needsManualKey}>
                     <ShieldCheck size={18} aria-hidden="true" />
                     {vetBusy ? 'Đang chấm điểm 4 trụ cột…' : 'Chấm điểm kiểm duyệt 4 trụ cột'}
                   </button>
                 </form>
               </div>
 
-              <div className="pp-vet-result" aria-live="polite">
-                <h3 style={{ fontSize: '16px', fontWeight: 800 }}>Kết quả kiểm duyệt trực tiếp</h3>
+              <div className="pp-vet-result">
+                <h3 className="pp-vet-heading">Kết quả kiểm duyệt trực tiếp</h3>
+                <p className="sr-only" role="status" aria-live="polite">
+                  {vetNotice}
+                </p>
                 {latestVetted?.vetting ? (
                   <>
-                    <div style={{ fontSize: '14.5px', fontWeight: 750 }}>{latestVetted.name}</div>
+                    <div className="pp-vet-prod-name">{latestVetted.name}</div>
                     <VettingBadge
                       key={latestVetted.id || latestVetted.name}
                       vetting={latestVetted.vetting}
@@ -957,22 +1257,15 @@ export default function PartnerPortal() {
               </div>
             </div>
 
-            <div
-              style={{
-                borderTop: '1px solid var(--line)',
-                paddingTop: '18px',
-                display: 'grid',
-                gap: '12px',
-              }}
-            >
-              <h3 style={{ fontSize: '17px', fontWeight: 800 }}>
-                Danh mục sản phẩm của {activePartner.name} ({products.length})
+            <div className="pp-catalog-section">
+              <h3 className="pp-catalog-heading">
+                Danh mục sản phẩm của {demoPartnerTitle(activePartner)} ({products.length})
               </h3>
               <div className="pp-prod-grid">
                 {products.map((item) => (
                   <article className="pp-prod-item" key={item.id || item.name}>
                     <div className="ew-prod-top">
-                      <h3>{item.name}</h3>
+                      <h4>{item.name}</h4>
                       <span className="ew-demo-pill">Sản phẩm minh họa (Demo)</span>
                     </div>
                     <div className="ew-prod-meta">
@@ -995,7 +1288,13 @@ export default function PartnerPortal() {
         )}
 
         {tab === 'embed' && (
-          <section className="pp-panel" aria-label="Mã nhúng Widget AcneTrack">
+          <section
+            id="pp-panel-embed"
+            role="tabpanel"
+            aria-labelledby="pp-tab-embed"
+            tabIndex={0}
+            className="pp-panel"
+          >
             <div className="pp-panel-head">
               <div>
                 <h2>Mã nhúng Widget lên website đối tác</h2>
@@ -1007,7 +1306,7 @@ export default function PartnerPortal() {
             </div>
 
             <pre className="pp-code-box">
-              <code>{embedSnippet}</code>
+              <code translate="no">{embedSnippet}</code>
             </pre>
 
             <div className="pp-embed-actions">
@@ -1029,7 +1328,7 @@ export default function PartnerPortal() {
                 href={`/partner-demo?partner=${encodeURIComponent(activePartner.id)}`}
               >
                 <ExternalLink size={17} aria-hidden="true" />
-                Mở Website đối tác mẫu (/partner-demo)
+                Mở Website đối tác mẫu
               </a>
             </div>
 
@@ -1046,8 +1345,8 @@ export default function PartnerPortal() {
                   Cô lập khung nhúng CSP
                 </strong>
                 <span>
-                  Cổng B2C giữ nguyên X-Frame-Options: DENY; chỉ tuyến /embed mở frame-ancestors cho
-                  tên miền đã cấp phép của đối tác.
+                  Trang cá nhân giữ nguyên X-Frame-Options: DENY; chỉ tuyến nhúng mở frame-ancestors
+                  cho tên miền đã cấp phép của đối tác.
                 </span>
               </div>
               <div className="pp-sec-card">
@@ -1056,8 +1355,9 @@ export default function PartnerPortal() {
                   Không dùng cookie bên thứ ba
                 </strong>
                 <span>
-                  Widget xác thực bằng token ký HMAC qua header X-Embed-Session lưu trong
-                  sessionStorage, chạy mượt trên Safari và Chrome.
+                  Widget xác thực bằng token ký HMAC qua header{' '}
+                  <code translate="no">X-Embed-Session</code> lưu trong phiên trình duyệt, chạy mượt
+                  trên Safari và Chrome.
                 </span>
               </div>
               <div className="pp-sec-card">
@@ -1075,27 +1375,35 @@ export default function PartnerPortal() {
         )}
 
         {tab === 'sponsor' && (
-          <section className="pp-panel" aria-label="Gói tài trợ lượt quét và phân tách B2B">
+          <section
+            id="pp-panel-sponsor"
+            role="tabpanel"
+            aria-labelledby="pp-tab-sponsor"
+            tabIndex={0}
+            className="pp-panel"
+          >
             <div className="pp-panel-head">
               <div>
                 <h2>Gói tài trợ lượt quét &amp; Mô hình phân tách B2B</h2>
                 <p>
-                  Đối tác tài trợ mở rộng lượt phân tích AI miễn phí cho cộng đồng B2C mà không ảnh
-                  hưởng đến tính trung lập y khoa.
+                  Đối tác tài trợ mở rộng lượt phân tích AI miễn phí cho cộng đồng người dùng cá
+                  nhân mà không ảnh hưởng đến tính trung lập y khoa.
                 </p>
               </div>
             </div>
 
             <div className="pp-sponsor-hero">
-              <div style={{ display: 'grid', gap: '6px' }}>
-                <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--muted)' }}>
+              <div className="pp-sponsor-copy">
+                <span className="pp-sponsor-eyebrow">
                   Mã tài trợ của {demoPartnerTitle(activePartner)}
                 </span>
-                <div className="pp-sponsor-code-lg">{sponsorCode}</div>
-                <span style={{ fontSize: '13.5px' }}>
-                  Mỗi lần nhập trên Cổng B2C cộng thêm{' '}
+                <div className="pp-sponsor-code-lg" translate="no">
+                  {sponsorCode}
+                </div>
+                <span className="pp-sponsor-sub">
+                  Mỗi lần nhập trên tài khoản cá nhân cộng thêm{' '}
                   <b>+{activePartner.sponsor_extra_scans || 5} lượt phân tích ảnh AI</b> · Đã quy
-                  đổi: <b className="tabular-nums">{stats?.sponsor_redemptions ?? 0} lượt</b>.
+                  đổi: <b className="tabular-nums">{kpiVal(stats?.sponsor_redemptions)} lượt</b>.
                 </span>
               </div>
               <button type="button" className="primary" onClick={handleCopySponsor}>
@@ -1115,21 +1423,22 @@ export default function PartnerPortal() {
 
             {copiedSponsor && (
               <p className="quota-ok" role="status">
-                Đã sao chép mã {sponsorCode}. Bạn có thể thử nhập tại nút hạn mức trên Cổng B2C.
+                Đã sao chép mã <span translate="no">{sponsorCode}</span>. Bạn có thể thử nhập tại
+                nút hạn mức trên trang cá nhân.
               </p>
             )}
 
             <div className="pp-model-grid">
               <article className="pp-model-card">
-                <h3>1. Cổng B2C dễ tiếp cận</h3>
+                <h3>1. Tài khoản cá nhân dễ tiếp cận</h3>
                 <p>
-                  Người dùng cá nhân có sẵn 3 lượt phân tích ảnh da AI mỗi tuần. Riêng tab Soi sản
-                  phẩm &amp; Lá chắn chống Kem Trộn (#shield), theo dõi lịch sử và xuất PDF luôn
-                  miễn phí 100%.
+                  Người dùng cá nhân có sẵn 3 lượt phân tích ảnh da AI mỗi tuần. Riêng mục Soi sản
+                  phẩm &amp; Lá chắn chống Kem Trộn, theo dõi lịch sử và xuất PDF luôn miễn phí
+                  100%.
                 </p>
               </article>
               <article className="pp-model-card">
-                <h3>2. Tài trợ lượt qua B2B</h3>
+                <h3>2. Tài trợ lượt qua đối tác B2B</h3>
                 <p>
                   Phòng khám da liễu và hãng dược mỹ phẩm đạt chuẩn trả phí nhúng Widget &amp; tài
                   trợ mã mở khóa thêm lượt quét cho bệnh nhân/khách hàng của mình.
@@ -1138,8 +1447,9 @@ export default function PartnerPortal() {
               <article className="pp-model-card">
                 <h3>3. Ranh giới an toàn tuyệt đối</h3>
                 <p>
-                  Không bán vị trí ưu tiên khi phát hiện cờ đỏ lâm sàng. Sản phẩm đối tác bắt buộc
-                  vượt qua 4 trụ cột kiểm duyệt (≥ 80 điểm, không Hard-Fail) mới được gợi ý.
+                  Không bán vị trí ưu tiên khi phát hiện cờ đỏ lâm sàng. Sản phẩm chăm sóc không kê
+                  đơn của đối tác bắt buộc vượt qua 4 trụ cột kiểm duyệt (≥ 80 điểm, không vi phạm
+                  từ chối tự động) mới được gợi ý.
                 </p>
               </article>
             </div>

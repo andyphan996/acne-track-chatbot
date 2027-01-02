@@ -9,12 +9,14 @@ scans(id, user_id, created, image, width, height, on_treatment, quality, vision,
 
 import json
 import logging
+import secrets
 import sqlite3
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
+from . import config
 from .views import image_paths
 
 SCHEMA = """
@@ -64,8 +66,10 @@ CREATE TABLE IF NOT EXISTS bookings (
   note TEXT,
   ai_summary TEXT,
   status TEXT NOT NULL DEFAULT 'moi',
-  created TEXT NOT NULL);
+  created TEXT NOT NULL,
+  purge_after INTEGER);
 CREATE INDEX IF NOT EXISTS bookings_partner ON bookings(partner_id, created);
+CREATE INDEX IF NOT EXISTS bookings_expiry ON bookings(purge_after);
 CREATE TABLE IF NOT EXISTS product_checks (
   id TEXT PRIMARY KEY,
   user_id TEXT,
@@ -75,8 +79,10 @@ CREATE TABLE IF NOT EXISTS product_checks (
   extracted_text TEXT,
   vetting TEXT NOT NULL,
   compatibility TEXT NOT NULL,
-  created TEXT NOT NULL);
+  created TEXT NOT NULL,
+  purge_after INTEGER);
 CREATE INDEX IF NOT EXISTS product_checks_user ON product_checks(user_id, created);
+CREATE INDEX IF NOT EXISTS product_checks_expiry ON product_checks(purge_after);
 """
 JSON_COLS = ("quality", "vision", "dialogue", "comparison")
 
@@ -98,6 +104,8 @@ class DB:
         # Nâng cấp CSDL của main tại chỗ. Không ghi đè ảnh hay hội thoại đã có.
         columns = {r[1] for r in self.conn.execute("PRAGMA table_info(scans)")}
         session_columns = {r[1] for r in self.conn.execute("PRAGMA table_info(sessions)")}
+        booking_columns = {r[1] for r in self.conn.execute("PRAGMA table_info(bookings)")}
+        check_columns = {r[1] for r in self.conn.execute("PRAGMA table_info(product_checks)")}
         with self.conn:
             self.conn.execute("BEGIN IMMEDIATE")
             if "expires" not in session_columns:
@@ -124,6 +132,16 @@ class DB:
                 self.conn.execute(
                     "ALTER TABLE scans ADD COLUMN source TEXT NOT NULL DEFAULT 'b2c'"
                 )
+            if "purge_after" not in booking_columns:
+                self.conn.execute("ALTER TABLE bookings ADD COLUMN purge_after INTEGER")
+            self.conn.execute(
+                "CREATE INDEX IF NOT EXISTS bookings_expiry ON bookings(purge_after)"
+            )
+            if "purge_after" not in check_columns:
+                self.conn.execute("ALTER TABLE product_checks ADD COLUMN purge_after INTEGER")
+            self.conn.execute(
+                "CREATE INDEX IF NOT EXISTS product_checks_expiry ON product_checks(purge_after)"
+            )
         self.lock = threading.Lock()
 
     def _row(self, r):
@@ -142,8 +160,8 @@ class DB:
             self.conn.execute("BEGIN IMMEDIATE")
             if legacy is not None:
                 old = self.conn.execute(
-                    "SELECT created FROM users WHERE id=? AND NOT EXISTS "
-                    "(SELECT 1 FROM sessions WHERE user_id=users.id)",
+                    "SELECT created FROM users WHERE id=? AND id NOT LIKE 'embed\\_%' ESCAPE '\\' "
+                    "AND NOT EXISTS (SELECT 1 FROM sessions WHERE user_id=users.id)",
                     (legacy,),
                 ).fetchone()
                 if old is None:
@@ -224,6 +242,15 @@ class DB:
             for uid in changed:
                 self.conn.execute("UPDATE scans SET comparison=NULL WHERE user_id=?", (uid,))
             self.conn.execute("DELETE FROM recovery WHERE expires<=?", (timestamp,))
+            self.conn.execute(
+                "DELETE FROM bookings WHERE purge_after IS NOT NULL AND purge_after<=?",
+                (timestamp,),
+            )
+            self.conn.execute(
+                "DELETE FROM product_checks WHERE purge_after IS NOT NULL AND purge_after<=?",
+                (timestamp,),
+            )
+            self.conn.execute("DELETE FROM quota_grants WHERE expires<=?", (timestamp,))
             # Giữ liên kết phiên đã hết hạn với các hồ sơ cũ chưa đăng ký thời hạn lưu.
             self.conn.execute(
                 """DELETE FROM users WHERE id IN (
@@ -231,6 +258,19 @@ class DB:
                 ) AND NOT EXISTS (SELECT 1 FROM scans WHERE user_id=users.id)
                   AND NOT EXISTS (SELECT 1 FROM recovery WHERE user_id=users.id)""",
                 (timestamp,),
+            )
+            try:
+                embed_cutoff_iso = datetime.fromtimestamp(
+                    max(0, int(timestamp) - config.EMBED_TTL_SECONDS)
+                ).isoformat(timespec="microseconds")
+            except (OSError, OverflowError, ValueError):
+                embed_cutoff_iso = "9999-12-31T23:59:59.999999"
+            self.conn.execute(
+                """DELETE FROM users
+                   WHERE id LIKE 'embed\\_%' ESCAPE '\\'
+                     AND created<=?
+                     AND NOT EXISTS (SELECT 1 FROM scans WHERE user_id=users.id)""",
+                (embed_cutoff_iso,),
             )
             return deleted
 
@@ -392,6 +432,35 @@ class DB:
             ).fetchone()
             return row is not None
 
+    def redeem_quota_grant(
+        self,
+        uid: str,
+        code: str,
+        extra_scans: int,
+        created: str,
+        expires: int,
+        *,
+        grant_id: str | None = None,
+        now_ts: int | None = None,
+    ) -> bool:
+        """Kiểm tra và ghi nhận mã tài trợ nguyên tử trong một giao dịch BEGIN IMMEDIATE."""
+        ts = int(time.time()) if now_ts is None else now_ts
+        gid = grant_id or secrets.token_hex(12)
+        with self.lock, self.conn:
+            self.conn.execute("BEGIN IMMEDIATE")
+            existing = self.conn.execute(
+                "SELECT 1 FROM quota_grants WHERE user_id = ? AND code = ? AND expires > ? LIMIT 1",
+                (uid, code, ts),
+            ).fetchone()
+            if existing is not None:
+                return False
+            self.conn.execute(
+                "INSERT INTO quota_grants(id, user_id, code, extra_scans, created, expires) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (gid, uid, code, extra_scans, created, expires),
+            )
+            return True
+
     def add_quota_grant(
         self, grant_id: str, uid: str, code: str, extra_scans: int, expires: int
     ) -> dict:
@@ -444,6 +513,11 @@ class DB:
 
     def add_booking(self, booking: dict) -> dict:
         created = booking.get("created") or now()
+        purge_after = (
+            booking["purge_after"]
+            if "purge_after" in booking
+            else int(time.time()) + config.RETENTION_SECONDS
+        )
         ai_json = (
             json.dumps(booking["ai_summary"], ensure_ascii=False)
             if booking.get("ai_summary") is not None
@@ -452,8 +526,8 @@ class DB:
         with self.lock, self.conn:
             self.conn.execute(
                 "INSERT INTO bookings(id, partner_id, user_id, source, scan_id, patient_name, "
-                "contact, service, slot, note, ai_summary, status, created) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "contact, service, slot, note, ai_summary, status, created, purge_after) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     booking["id"],
                     booking["partner_id"],
@@ -468,6 +542,7 @@ class DB:
                     ai_json,
                     booking.get("status", "moi"),
                     created,
+                    purge_after,
                 ),
             )
         return {
@@ -554,11 +629,16 @@ class DB:
 
     def add_product_check(self, record: dict) -> dict:
         created = record.get("created") or now()
+        purge_after = (
+            record["purge_after"]
+            if "purge_after" in record
+            else int(time.time()) + config.RETENTION_SECONDS
+        )
         with self.lock, self.conn:
             self.conn.execute(
                 "INSERT INTO product_checks(id, user_id, scan_id, product_name, source, "
-                "extracted_text, vetting, compatibility, created) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "extracted_text, vetting, compatibility, created, purge_after) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     record["id"],
                     record.get("user_id"),
@@ -569,6 +649,7 @@ class DB:
                     json.dumps(record["vetting"], ensure_ascii=False),
                     json.dumps(record["compatibility"], ensure_ascii=False),
                     created,
+                    purge_after,
                 ),
             )
         return record | {"created": created}

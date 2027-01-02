@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import time
 from functools import lru_cache
@@ -13,13 +14,14 @@ from fastapi import Header, HTTPException
 
 from . import config
 
-EMBED_TTL_SECONDS = 24 * 3600
+EMBED_TTL_SECONDS = config.EMBED_TTL_SECONDS
 DEFAULT_ALLOWED_ORIGINS = [
     "http://127.0.0.1:8000",
     "http://localhost:8000",
     "http://127.0.0.1:5173",
     "http://localhost:5173",
 ]
+_LOCAL_ORIGIN_PREFIXES = ("http://localhost", "http://127.0.0.1")
 
 
 @lru_cache(maxsize=4)
@@ -65,16 +67,71 @@ def _safe_origin(origin: str) -> bool:
     )
 
 
-def embed_frame_ancestors(partner_id: str | None = None) -> str:
-    origins = list(DEFAULT_ALLOWED_ORIGINS)
-    targets = [get_partner(partner_id)] if partner_id else load_partners()
-    for partner in targets:
-        if not partner:
+def _env_allowed_origins() -> list[str]:
+    raw = os.getenv("ACNE_EMBED_ALLOWED_ORIGINS", "").strip()
+    if not raw:
+        return []
+    origins: list[str] = []
+    for part in raw.replace(",", " ").split():
+        cleaned = part.strip().rstrip("/")
+        if _safe_origin(cleaned) and cleaned not in origins:
+            origins.append(cleaned)
+    return origins
+
+
+def _env_partner_keys() -> dict[str, str]:
+    raw = os.getenv("ACNE_PARTNER_KEYS", "").strip()
+    if not raw:
+        return {}
+    if raw.startswith("{"):
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        return {
+            str(k).strip(): str(v).strip()
+            for k, v in data.items()
+            if str(k).strip() and str(v).strip()
+        }
+    out: dict[str, str] = {}
+    for part in raw.replace(";", ",").split(","):
+        part = part.strip()
+        if "=" not in part:
             continue
-        for origin in partner.get("allowed_origins", []):
-            if _safe_origin(origin) and origin not in origins:
-                origins.append(origin)
-    return "'self' " + " ".join(origins)
+        k, v = part.split("=", 1)
+        k, v = k.strip(), v.strip()
+        if k and v:
+            out[k] = v
+    return out
+
+
+def partner_allowed_origins(partner: dict | None = None) -> list[str]:
+    demo_enabled = config.demo_controls_enabled()
+    origins: list[str] = list(DEFAULT_ALLOWED_ORIGINS) if demo_enabled else []
+    for origin in _env_allowed_origins():
+        if origin not in origins:
+            origins.append(origin)
+    targets = [partner] if partner is not None else load_partners()
+    for item in targets:
+        if not item:
+            continue
+        for origin in item.get("allowed_origins", []):
+            cleaned = origin.strip().rstrip("/") if isinstance(origin, str) else ""
+            if not _safe_origin(cleaned):
+                continue
+            if not demo_enabled and cleaned.startswith(_LOCAL_ORIGIN_PREFIXES):
+                continue
+            if cleaned not in origins:
+                origins.append(cleaned)
+    return origins
+
+
+def embed_frame_ancestors(partner_id: str | None = None) -> str:
+    target = get_partner(partner_id) if partner_id else None
+    origins = partner_allowed_origins(target)
+    return "'self'" if not origins else "'self' " + " ".join(origins)
 
 
 def _b64_encode(raw: bytes) -> str:
@@ -104,16 +161,16 @@ def issue_embed_token(partner_id: str, uid: str | None = None) -> tuple[str, str
 
 
 def verify_embed_token(token: str | None) -> dict | None:
-    if not token or "." not in token or len(token) > 1024:
+    if not token or not token.isascii() or "." not in token or len(token) > 1024:
         return None
     parts = token.split(".")
     if len(parts) != 2:
         return None
     payload_b64, sig_b64 = parts
-    expected_sig = hmac.new(
-        config.embed_secret_bytes(), payload_b64.encode("ascii"), hashlib.sha256
-    ).digest()
     try:
+        expected_sig = hmac.new(
+            config.embed_secret_bytes(), payload_b64.encode("ascii"), hashlib.sha256
+        ).digest()
         actual_sig = _b64_decode(sig_b64)
         if not hmac.compare_digest(actual_sig, expected_sig):
             return None
@@ -144,7 +201,19 @@ def require_partner(
     partner = get_partner(pid)
     if partner is None:
         raise HTTPException(404, "Không tìm thấy đối tác này.")
-    expected = str(partner.get("demo_partner_key") or "")
-    if not x_partner_key or not expected or not hmac.compare_digest(x_partner_key, expected):
+    env_keys = _env_partner_keys()
+    expected = env_keys.get(partner["id"]) or env_keys.get(partner.get("slug", "")) or ""
+    if not expected:
+        if partner.get("demo") and not config.demo_controls_enabled():
+            raise HTTPException(
+                401,
+                "Khóa đối tác minh họa (Demo) không khả dụng ở chế độ vận hành thực tế.",
+            )
+        expected = str(partner.get("demo_partner_key") or "")
+    if (
+        not x_partner_key
+        or not expected
+        or not hmac.compare_digest(x_partner_key.encode("utf-8"), expected.encode("utf-8"))
+    ):
         raise HTTPException(401, "Khóa xác thực đối tác (X-Partner-Key) không hợp lệ.")
     return partner

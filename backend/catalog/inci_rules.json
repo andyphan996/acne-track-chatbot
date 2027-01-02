@@ -208,7 +208,7 @@
     },
     {
       "id": "trang_bat_tong_3_ngay",
-      "patterns": ["trang bat tong sau 3 ngay", "trang cap toc 3 ngay", "trang sau 3 ngay", "trang bat tong cap toc", "trang da sau 1 dem"],
+      "patterns": ["trang bat tong sau 3 ngay", "trang cap toc 3 ngay", "trang cap toc sau 3 ngay", "trang cap toc", "trang sau 3 ngay", "trang bat tong cap toc", "trang da sau 1 dem"],
       "reason": "Lời hứa làm trắng bật tông cấp tốc trong vài ngày là dấu hiệu phổ biến của sản phẩm tẩy mạnh hoặc trộn corticoid."
     },
     {

@@ -13,6 +13,15 @@ STATUS_LABELS = {
     "canh_bao": "Cần thận trọng",
     "tu_choi": "Từ chối / Cảnh báo nguy cơ",
 }
+_NEG_PREFIX_RE = re.compile(
+    r"(?:^|[\s,.;:(\[/\-])(?:"
+    r"khong(?:\s+(?:chua|co|dung|su\s+dung|phai(?:\s+la)?|gay|tron|pha|them))?"
+    r"|phuc\s+hoi(?:\s+da)?\s+sau(?:\s+(?:nhiem|dung|khi\s+ngung|khi\s+dung))?"
+    r"|sau\s+(?:nhiem|dung|khi\s+ngung|khi\s+dung)"
+    r"|no|free\s+of|without|zero"
+    r")\s+(?:[a-z0-9\-]+(?:\s+[a-z0-9\-]+){0,2}\s*(?:(?:/|&)\s*|\b(?:va|hay|hoac)\b\s+))?$"
+)
+_NEG_SUFFIX_RE = re.compile(r"^\s*(?:-\s*free\b|free(?=$|[,.;:)\]/]))")
 
 
 def strip_accents(text: str) -> str:
@@ -33,7 +42,23 @@ def load_rules() -> dict:
     return _load_rules_cached(str(config.CATALOG_DIR / "inci_rules.json"))
 
 
-def _match_rules(text_norm: str, rule_items: list[dict], *, extra: dict | None = None) -> list[dict]:
+def _is_negated_context(text_norm: str, start: int, end: int) -> bool:
+    prefix = text_norm[:start]
+    if _NEG_PREFIX_RE.search(prefix):
+        return True
+    suffix = text_norm[end:]
+    if _NEG_SUFFIX_RE.match(suffix):
+        return True
+    return False
+
+
+def _match_rules(
+    text_norm: str,
+    rule_items: list[dict],
+    *,
+    extra: dict | None = None,
+    allow_compact: bool = False,
+) -> list[dict]:
     if not text_norm or not rule_items:
         return []
     hits = []
@@ -46,8 +71,18 @@ def _match_rules(text_norm: str, rule_items: list[dict], *, extra: dict | None =
             pat = strip_accents(raw_pat)
             if not pat:
                 continue
-            regex = rf"(?<![a-z0-9]){re.escape(pat)}(?![a-z0-9])"
-            if re.search(regex, text_norm):
+            if allow_compact and " " in pat:
+                body = r"[\s\-_]*".join(re.escape(tok) for tok in pat.split())
+            else:
+                body = re.escape(pat)
+            regex = rf"(?<![a-z0-9]){body}(?![a-z0-9])"
+            matched = False
+            for m in re.finditer(regex, text_norm):
+                if _is_negated_context(text_norm, m.start(), m.end()):
+                    continue
+                matched = True
+                break
+            if matched:
                 hit = {
                     "id": item_id,
                     "matched_pattern": raw_pat,
@@ -84,14 +119,16 @@ def evaluate_product(payload: dict, rules: dict | None = None) -> dict:
     registration_number = str(payload.get("registration_number") or "").strip()
 
     ingredients_norm = strip_accents(ingredients)
-    claims_norm = strip_accents(f"{name} {claims}")
-    combined_norm = strip_accents(f"{name} {ingredients} {claims}")
+    claims_norm = strip_accents(" . ".join(x for x in (name, claims) if x))
+    combined_norm = strip_accents(" . ".join(x for x in (name, ingredients, claims) if x))
 
     hard_fail = False
     hard_fail_reasons: list[str] = []
 
     # --- Trụ cột 1: Thành phần nguyên liệu INCI (40 đ) ---
-    hard_fail_ingredients = _match_rules(combined_norm, rules.get("hard_fail_ingredients", []))
+    hard_fail_ingredients = _match_rules(
+        combined_norm, rules.get("hard_fail_ingredients", []), allow_compact=True
+    )
     malassezia_triggers = _match_rules(ingredients_norm, rules.get("malassezia_triggers", []))
     irritants = _match_rules(ingredients_norm, rules.get("irritants_on_inflamed", []))
     beneficial = _match_rules(ingredients_norm, rules.get("beneficial_gentle", []))
@@ -202,10 +239,16 @@ def evaluate_product(payload: dict, rules: dict | None = None) -> dict:
 
     # --- Trụ cột 4: Trung thực mô tả & Chống quảng cáo 'lang băm' (20 đ) ---
     quack_hard = _match_rules(
-        claims_norm, rules.get("quackery_claims_hard_fail", []), extra={"severity": "hard_fail"}
+        claims_norm,
+        rules.get("quackery_claims_hard_fail", []),
+        extra={"severity": "hard_fail"},
+        allow_compact=True,
     )
     quack_warn = _match_rules(
-        claims_norm, rules.get("quackery_claims_warn", []), extra={"severity": "warn"}
+        claims_norm,
+        rules.get("quackery_claims_warn", []),
+        extra={"severity": "warn"},
+        allow_compact=True,
     )
     quackery_claims = quack_hard + quack_warn
 

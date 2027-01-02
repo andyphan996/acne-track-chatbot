@@ -61,7 +61,7 @@ function presetBadgeMeta(preset) {
   return { cls: fallback.cls, text: preset?.badge || fallback.text }
 }
 
-function extractPresetForm(preset) {
+export function extractPresetForm(preset) {
   const p = preset?.payload || preset || {}
   const packagingComplete = typeof p.packaging_complete === 'boolean' ? p.packaging_complete : true
   return {
@@ -83,8 +83,20 @@ function extractPresetForm(preset) {
   }
 }
 
-export default function ProductShield({ api, navigate, latestScanId = null }) {
+export function resolveSkinContextSummary(skinCtx) {
+  if (!skinCtx) return ''
+  const topKey = skinCtx.top_type || skinCtx.top_acne_type
+  const typeText = skinCtx.top_type_label || (topKey ? ACNE_TYPE_LABELS[topKey] || topKey : '')
+  const sevText =
+    skinCtx.severity_label ||
+    (skinCtx.severity ? SEVERITY_LABELS[skinCtx.severity] || skinCtx.severity : '')
+  return [typeText, sevText].filter(Boolean).join(' · ')
+}
+
+export default function ProductShield({ api, navigate, latestScanId = null, demo = false }) {
   const [presets, setPresets] = useState([])
+  const [presetsStatus, setPresetsStatus] = useState('loading') // loading | ready | error
+  const [presetsRetry, setPresetsRetry] = useState(0)
   const [activePresetId, setActivePresetId] = useState('')
   const [form, setForm] = useState(EMPTY_FORM)
   const [inputSource, setInputSource] = useState('manual')
@@ -99,24 +111,42 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
   const [analyzing, setAnalyzing] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState(null)
+  const [resultSeq, setResultSeq] = useState(0)
+  const [liveStatus, setLiveStatus] = useState('')
   const [bookingClinic, setBookingClinic] = useState(null)
 
   const fileInputRef = useRef(null)
   const cameraInputRef = useRef(null)
   const resultRef = useRef(null)
+  const resultHeadingRef = useRef(null)
+  const ocrAbortRef = useRef(null)
+  const analyzeAbortRef = useRef(null)
+  const reqSeqRef = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      reqSeqRef.current++
+      ocrAbortRef.current?.abort()
+      analyzeAbortRef.current?.abort()
+    }
+  }, [])
 
   useEffect(() => {
     if (!api) return
     const controller = new AbortController()
+    setPresetsStatus('loading')
     api('/api/products/presets', { signal: controller.signal })
       .then((res) => {
         if (controller.signal.aborted) return
         const list = Array.isArray(res) ? res : Array.isArray(res?.presets) ? res.presets : []
         setPresets(list)
+        setPresetsStatus('ready')
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!controller.signal.aborted) setPresetsStatus('error')
+      })
     return () => controller.abort()
-  }, [api])
+  }, [api, presetsRetry])
 
   useEffect(() => {
     if (!photoFile) {
@@ -133,6 +163,11 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
   }
 
   function applyPreset(preset) {
+    reqSeqRef.current++
+    ocrAbortRef.current?.abort()
+    analyzeAbortRef.current?.abort()
+    setOcrBusy(false)
+    setAnalyzing(false)
     const next = extractPresetForm(preset)
     setActivePresetId(preset.id || preset.label || next.name)
     setForm(next)
@@ -145,9 +180,13 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
     })
     setError('')
     setResult(null)
+    setLiveStatus('')
   }
 
   function clearPhoto() {
+    reqSeqRef.current++
+    ocrAbortRef.current?.abort()
+    setOcrBusy(false)
     setPhotoFile(null)
     setOcrInfo(null)
     setExtractedText('')
@@ -155,6 +194,11 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
   }
 
   function resetAll() {
+    reqSeqRef.current++
+    ocrAbortRef.current?.abort()
+    analyzeAbortRef.current?.abort()
+    setOcrBusy(false)
+    setAnalyzing(false)
     setPhotoFile(null)
     setOcrInfo(null)
     setExtractedText('')
@@ -163,10 +207,16 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
     setInputSource('manual')
     setError('')
     setResult(null)
+    setLiveStatus('')
   }
 
   async function inspectImage(file) {
     if (!file || ocrBusy) return
+    const seq = ++reqSeqRef.current
+    ocrAbortRef.current?.abort()
+    const controller = new AbortController()
+    ocrAbortRef.current = controller
+
     setPhotoFile(file)
     setActivePresetId('')
     setOcrBusy(true)
@@ -178,7 +228,9 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
       const res = await api('/api/products/inspect-image', {
         method: 'POST',
         body: data,
+        signal: controller.signal,
       })
+      if (controller.signal.aborted || seq !== reqSeqRef.current) return
       const raw = res?.extracted_text || ''
       setExtractedText(raw)
       if (res?.ocr_available) {
@@ -202,11 +254,16 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
           ok: false,
           message:
             res?.warning ||
-            'Máy chủ cục bộ chưa cài Tesseract OCR. Bạn có thể dán nhanh chữ trên bao bì hoặc chọn 1 trong 3 mẫu demo bên dưới.',
+            'Máy chủ cục bộ chưa bật trình đọc chữ trên ảnh. Bạn có thể dán nhanh chữ trên bao bì hoặc chọn 1 trong 3 mẫu demo bên dưới.',
           rawText: '',
         })
       }
     } catch (err) {
+      if (controller.signal.aborted || seq !== reqSeqRef.current) return
+      setPhotoFile(null)
+      setPhotoPreview('')
+      setExtractedText('')
+      if (inputSource === 'ocr') setInputSource('manual')
       setOcrInfo({
         ok: false,
         message:
@@ -215,7 +272,9 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
         rawText: '',
       })
     } finally {
-      setOcrBusy(false)
+      if (!controller.signal.aborted && seq === reqSeqRef.current) {
+        setOcrBusy(false)
+      }
     }
   }
 
@@ -228,6 +287,11 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
       )
       return
     }
+    const seq = ++reqSeqRef.current
+    analyzeAbortRef.current?.abort()
+    const controller = new AbortController()
+    analyzeAbortRef.current = controller
+
     setAnalyzing(true)
     setError('')
     try {
@@ -254,15 +318,36 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
+        signal: controller.signal,
       })
+      if (controller.signal.aborted || seq !== reqSeqRef.current) return
       setResult(res)
+      setResultSeq((n) => n + 1)
+      const vScore = Math.round(Number(res?.vetting?.score ?? 0))
+      const vLabel =
+        res?.compatibility?.verdict_label ||
+        VERDICT_FALLBACK[res?.compatibility?.verdict] ||
+        'Đã có kết quả kiểm duyệt'
+      setLiveStatus(
+        `Đã hoàn tất kiểm duyệt ${res?.product_name || payload.name}: ${vScore}/100 điểm · ${vLabel}.`,
+      )
       requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+        resultRef.current?.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        })
+        resultHeadingRef.current?.focus({ preventScroll: true })
       })
     } catch (err) {
+      if (controller.signal.aborted || seq !== reqSeqRef.current) return
       setError(err.message || 'Không đánh giá được sản phẩm. Hãy thử lại.')
     } finally {
-      setAnalyzing(false)
+      if (!controller.signal.aborted && seq === reqSeqRef.current) {
+        setAnalyzing(false)
+      }
     }
   }
 
@@ -274,6 +359,16 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
   const alternatives = Array.isArray(result?.alternatives) ? result.alternatives : []
   const clinics = Array.isArray(result?.clinics) ? result.clinics : []
   const skinCtx = result?.skin_context || null
+  const hasSkinCtx = Boolean(
+    skinCtx?.has_scan ||
+    skinCtx?.scan_id ||
+    skinCtx?.severity ||
+    skinCtx?.top_type ||
+    skinCtx?.top_acne_type ||
+    skinCtx?.top_type_label,
+  )
+  const skinCtxSummary = resolveSkinContextSummary(skinCtx)
+  const skinCtxDemo = Boolean(skinCtx?.demo || demo)
 
   return (
     <section className="ps-page" aria-label="Soi sản phẩm và Lá chắn chống Kem Trộn">
@@ -372,7 +467,13 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
               <img
                 className="ps-preview-thumb"
                 src={photoPreview}
+                width={88}
+                height={88}
                 alt="Ảnh sản phẩm hoặc màn hình quảng cáo vừa tải lên"
+                onError={() => {
+                  setPhotoFile(null)
+                  setPhotoPreview('')
+                }}
               />
               <div className="ps-preview-meta">
                 <span className="ps-preview-name">{photoFile.name}</span>
@@ -392,7 +493,7 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
           {ocrBusy ? (
             <p className="busy" role="status">
               <LoaderCircle size={18} aria-hidden="true" />
-              Đang đọc chữ trên ảnh bằng OCR cục bộ…
+              Đang trích xuất chữ từ ảnh…
             </p>
           ) : null}
 
@@ -409,7 +510,7 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
 
           {ocrInfo?.rawText ? (
             <details className="ps-ocr-raw">
-              <summary>Xem nguyên văn chữ OCR trích xuất được</summary>
+              <summary>Xem nguyên văn chữ trích xuất từ ảnh</summary>
               <pre>{ocrInfo.rawText}</pre>
             </details>
           ) : null}
@@ -444,11 +545,29 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
                   )
                 })}
               </div>
-            ) : (
+            ) : presetsStatus === 'loading' ? (
               <p className="rd-muted-note">
                 Đang tải danh sách mẫu thử nhanh… Bạn vẫn có thể tự nhập thông tin sản phẩm ở khung
                 bên cạnh.
               </p>
+            ) : (
+              <div className="ps-presets-error">
+                <span>
+                  {presetsStatus === 'error'
+                    ? 'Không tải được danh sách mẫu thử nhanh. Bạn vẫn có thể nhập hoặc dán thành phần ở khung bên cạnh.'
+                    : 'Chưa có mẫu thử nhanh. Bạn có thể tự nhập hoặc dán thành phần ở khung bên cạnh.'}
+                </span>
+                {presetsStatus === 'error' ? (
+                  <button
+                    type="button"
+                    className="ps-clear-btn"
+                    onClick={() => setPresetsRetry((n) => n + 1)}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    Thử tải lại
+                  </button>
+                ) : null}
+              </div>
             )}
           </div>
         </section>
@@ -457,7 +576,7 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
           <div className="ps-card-head">
             <h2>2. Kiểm tra thông tin &amp; đánh giá</h2>
             <p>
-              Chỉnh lại những từ OCR đọc mờ (nếu có) trước khi chạy kiểm duyệt 4 trụ cột và đối
+              Chỉnh lại những từ đọc mờ trên ảnh (nếu có) trước khi chạy kiểm duyệt 4 trụ cột và đối
               chiếu làn da.
             </p>
           </div>
@@ -468,8 +587,10 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
                 Tên sản phẩm
                 <input
                   type="text"
+                  name="product_name"
+                  autoComplete="off"
                   maxLength={140}
-                  placeholder="Ví dụ: Gel rửa mặt dịu nhẹ không xà phòng"
+                  placeholder="Ví dụ: Gel rửa mặt dịu nhẹ không xà phòng…"
                   value={form.name}
                   disabled={analyzing}
                   onChange={(e) => updateField('name', e.target.value)}
@@ -479,6 +600,7 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
               <label className="ps-field">
                 Danh mục sản phẩm
                 <select
+                  name="product_category"
                   value={form.category}
                   disabled={analyzing}
                   onChange={(e) => updateField('category', e.target.value)}
@@ -495,6 +617,9 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
             <label className="ps-field">
               Bảng thành phần (INCI)
               <textarea
+                name="ingredients"
+                autoComplete="off"
+                spellCheck={false}
                 rows={4}
                 maxLength={3000}
                 placeholder="Dán hoặc chỉnh sửa danh sách thành phần, ví dụ: Aqua, Glycerin, Niacinamide, Panthenol…"
@@ -511,9 +636,11 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
             <label className="ps-field">
               Nội dung quảng cáo / công dụng trên bao bì hoặc bài đăng
               <textarea
+                name="claims"
+                autoComplete="off"
                 rows={3}
                 maxLength={2000}
-                placeholder="Ví dụ: Làm sạch dịu nhẹ hằng ngày… hoặc dán lời quảng cáo trên Shopee/TikTok/Facebook"
+                placeholder="Ví dụ: Làm sạch dịu nhẹ hằng ngày… hoặc dán lời quảng cáo trên Shopee/TikTok/Facebook…"
                 value={form.claims}
                 disabled={analyzing}
                 onChange={(e) => updateField('claims', e.target.value)}
@@ -525,8 +652,10 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
                 Nhà sản xuất / đơn vị công bố
                 <input
                   type="text"
+                  name="manufacturer"
+                  autoComplete="off"
                   maxLength={140}
-                  placeholder="Ví dụ: Công ty Dược Mỹ Phẩm đạt CGMP"
+                  placeholder="Ví dụ: Công ty Dược Mỹ Phẩm đạt CGMP…"
                   value={form.manufacturer}
                   disabled={analyzing}
                   onChange={(e) => updateField('manufacturer', e.target.value)}
@@ -537,8 +666,11 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
                 Số công bố mỹ phẩm (CBMP)
                 <input
                   type="text"
+                  name="registration_number"
+                  autoComplete="off"
+                  spellCheck={false}
                   maxLength={80}
-                  placeholder="Ví dụ: DEMO-CBMP-001421/26/CBMP-HCM"
+                  placeholder="Ví dụ: DEMO-CBMP-001421/26/CBMP-HCM…"
                   value={form.registration_number}
                   disabled={analyzing}
                   onChange={(e) => updateField('registration_number', e.target.value)}
@@ -579,7 +711,7 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
               <button type="submit" className="primary" disabled={analyzing || ocrBusy}>
                 {analyzing ? (
                   <>
-                    <LoaderCircle size={18} aria-hidden="true" />
+                    <LoaderCircle size={18} className="spin-icon" aria-hidden="true" />
                     Đang đánh giá 4 trụ cột…
                   </>
                 ) : (
@@ -603,16 +735,25 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
         </section>
       </div>
 
+      <p className="sr-only" role="status" aria-live="polite">
+        {liveStatus}
+      </p>
+
       {result ? (
-        <div ref={resultRef} className="ps-results" aria-live="polite">
+        <div ref={resultRef} className="ps-results">
           <div className="ps-results-grid">
             <section className="panel ps-compat-card" aria-label="Kết quả kiểm duyệt 4 trụ cột">
               <div className="ps-compat-head">
-                <h2>
+                <h2 ref={resultHeadingRef} tabIndex={-1}>
                   Kết quả kiểm duyệt: {result.product_name || form.name || 'Sản phẩm đã nhập'}
                 </h2>
               </div>
-              <VettingBadge vetting={result.vetting} expandable defaultExpanded />
+              <VettingBadge
+                key={`${resultSeq}-${result.product_name || form.name || 'item'}`}
+                vetting={result.vetting}
+                expandable
+                defaultExpanded
+              />
             </section>
 
             <section
@@ -624,21 +765,13 @@ export default function ProductShield({ api, navigate, latestScanId = null }) {
                 <span className={`ps-verdict-pill is-${verdict}`}>{verdictLabel}</span>
               </div>
 
-              {skinCtx?.has_scan || skinCtx?.severity || skinCtx?.top_type_label ? (
+              {hasSkinCtx ? (
                 <div className="ps-skin-ctx">
-                  <strong>Căn cứ từ lần chụp da gần nhất của bạn:</strong>
-                  <span>
-                    {[
-                      skinCtx.top_type_label ||
-                        ACNE_TYPE_LABELS[skinCtx.top_acne_type] ||
-                        skinCtx.top_acne_type,
-                      skinCtx.severity_label ||
-                        SEVERITY_LABELS[skinCtx.severity] ||
-                        skinCtx.severity,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ') || 'Đã liên kết hồ sơ làn da gần nhất'}
-                  </span>
+                  <strong>
+                    Căn cứ từ lần chụp da gần nhất của bạn
+                    {skinCtxDemo ? ' (Dữ liệu mẫu Demo)' : ''}:
+                  </strong>
+                  <span>{skinCtxSummary || 'Đã liên kết hồ sơ làn da gần nhất'}</span>
                 </div>
               ) : null}
 

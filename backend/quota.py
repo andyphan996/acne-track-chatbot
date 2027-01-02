@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 
 from . import config, partners
-from .db import DB
+from .db import DB, now
 
 WINDOW_DAYS = 7
 GRANT_TTL_SECONDS = 30 * 86400
@@ -70,27 +70,38 @@ def redeem_code(db: DB, uid: str, raw_code: str) -> dict:
             matched = partner
             break
     if matched is None:
-        raise HTTPException(
-            400,
-            "Mã đối tác không hợp lệ. Bạn có thể thử mã minh họa MINHKHANG-DEMO hoặc LANHDA-DEMO.",
+        msg = (
+            "Mã đối tác không hợp lệ. Bạn có thể thử mã minh họa MINHKHANG-DEMO hoặc LANHDA-DEMO."
+            if config.demo_controls_enabled()
+            else "Mã đối tác tài trợ không hợp lệ."
         )
-    if db.has_redeemed_code(uid, code):
-        raise HTTPException(409, "Bạn đã sử dụng mã đối tác này trong chu kỳ hiện tại.")
+        raise HTTPException(400, msg)
+    if matched.get("demo") and not config.demo_controls_enabled():
+        raise HTTPException(
+            403,
+            "Mã đối tác minh họa (Demo) chỉ khả dụng ở chế độ demo.",
+        )
     extra = int(matched.get("sponsor_extra_scans") or 5)
-    db.add_quota_grant(
+    now_ts = int(time.time())
+    inserted = db.redeem_quota_grant(
+        uid,
+        code,
+        extra,
+        now(),
+        now_ts + GRANT_TTL_SECONDS,
         grant_id=secrets.token_hex(12),
-        uid=uid,
-        code=code,
-        extra_scans=extra,
-        expires=int(time.time()) + GRANT_TTL_SECONDS,
+        now_ts=now_ts,
     )
+    if not inserted:
+        raise HTTPException(409, "Bạn đã sử dụng mã đối tác này trong chu kỳ hiện tại.")
     updated = get_quota(db, uid)
+    demo_suffix = " (Demo)" if matched.get("demo") else ""
     return {
         "ok": True,
         "code": code,
         "partner_name": matched["name"],
         "extra_scans": extra,
-        "message": f"Đã cộng thêm +{extra} lượt phân tích ảnh từ {matched['name']} (Demo).",
+        "message": f"Đã cộng thêm +{extra} lượt phân tích ảnh từ {matched['name']}{demo_suffix}.",
         "quota": updated,
     }
 

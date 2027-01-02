@@ -168,7 +168,13 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
   }, [prefill, visit?.id, visit?.output?.done, visit?.output?.red_flag, onPrefillConsumed])
 
   const jumpToChat = useCallback(() => {
-    threadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    threadRef.current?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
   }, [])
 
   async function answer(data) {
@@ -264,7 +270,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
         {(error || visit === null) && (
           <>
             <p>Chụp hoặc tải ảnh lên để nhận tóm tắt làn da và trò chuyện với trợ lý.</p>
-            <button className="primary" onClick={() => navigate('capture')}>
+            <button type="button" className="primary" onClick={() => navigate('capture')}>
               <Camera aria-hidden="true" />
               Chụp ảnh
             </button>
@@ -373,6 +379,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                   ) : (
                     <button
                       key={o.id}
+                      type="button"
                       className="secondary"
                       disabled={busy || !!parsed}
                       onClick={() => answer({ choices: [o.id] })}
@@ -382,7 +389,12 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                   ),
                 )}
                 {out.multi_select && (
-                  <button className="primary" disabled={busy} onClick={() => answer({ choices })}>
+                  <button
+                    type="button"
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => answer({ choices })}
+                  >
                     {choices.length ? 'Xác nhận lựa chọn' : 'Không có dấu hiệu nào'}
                     <ArrowRight aria-hidden="true" />
                   </button>
@@ -409,6 +421,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                   </p>
                 ))}
                 <button
+                  type="button"
                   className="primary"
                   disabled={busy}
                   onClick={() =>
@@ -423,7 +436,7 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
                   <Check aria-hidden="true" />
                   Xác nhận
                 </button>{' '}
-                <button className="secondary" onClick={() => setParsed(null)}>
+                <button type="button" className="secondary" onClick={() => setParsed(null)}>
                   Sửa
                 </button>
               </div>
@@ -478,7 +491,9 @@ export default function Chat({ api, id, navigate, reader, prefill = '', onPrefil
       <CareRecommendations
         api={api}
         scanId={visit.id}
-        revision={visit.revision}
+        revision={`${visit.done ? 1 : 0}:${out.red_flag || ''}:${(visit.notes || [])
+          .map((n) => `${n.id}=${n.value_label}`)
+          .join('|')}:${visit.done ? 'done' : visit.revision}`}
         demo={visit.demo}
       />
     </section>

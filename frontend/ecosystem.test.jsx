@@ -1,14 +1,20 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import Capture, { shouldShowQuotaPrompt } from './Capture'
 import CareRecommendations, { ClinicBookingModal, ClinicCard } from './CareRecommendations'
-import EmbedWidget from './EmbedWidget'
+import EmbedWidget, {
+  CATEGORY_LABELS as EMBED_CATEGORY_LABELS,
+  formatProductCategory,
+  isStoredTokenValid,
+  parseErrorMessage,
+} from './EmbedWidget'
 import PartnerDemo from './PartnerDemo'
-import PartnerPortal from './PartnerPortal'
-import ProductShield from './ProductShield'
+import PartnerPortal, { AiSummaryDrawer, parseAiSummary, parseApiError } from './PartnerPortal'
+import ProductShield, { extractPresetForm, resolveSkinContextSummary } from './ProductShield'
 import ResultDashboard from './ResultDashboard'
-import VettingBadge from './VettingBadge'
-import { api, detectAppMode, parseRoute } from './main'
+import VettingBadge, { pillarStatus } from './VettingBadge'
+import { api, detectAppMode, formatApiDetail, parseRoute } from './main'
 
 const CLEAN_VETTING = {
   score: 92,
@@ -188,15 +194,25 @@ describe('VettingBadge (Thẻ điểm kiểm duyệt 4 trụ cột)', () => {
     expect(html).toContain('Alcohol Denat')
   })
 
-  it('hiển thị khung đỏ cảnh báo Hard-Fail khi sản phẩm bị Từ chối', () => {
+  it('hiển thị khung đỏ cảnh báo Từ chối tự động khi sản phẩm bị Từ chối', () => {
     const html = renderToStaticMarkup(<VettingBadge vetting={HARD_FAIL_VETTING} />)
     expect(html).toContain('vb-fail')
     expect(html).toContain('Từ chối')
     expect(html).toContain('10/100')
-    expect(html).toContain('Từ chối tự động (Hard-Fail)')
+    expect(html).toContain('Cảnh báo vi phạm nghiêm trọng — Từ chối tự động')
+    expect(html).toContain('aria-controls=')
     expect(html).toContain('role="alert"')
     expect(html).toContain('Clobetasol Propionate')
     expect(html).toContain('kem trộn')
+  })
+
+  it('pillarStatus áp dụng đúng ngưỡng 75% / 45% khớp backend vetting.py', () => {
+    expect(pillarStatus({ score: 15, max_score: 20 })).toBe('pass')
+    expect(pillarStatus({ score: 9, max_score: 20 })).toBe('warn')
+    expect(pillarStatus({ score: 8, max_score: 20 })).toBe('fail')
+    expect(pillarStatus({ score: 18, max_score: 40 })).toBe('warn')
+    expect(pillarStatus({ score: 17, max_score: 40 })).toBe('fail')
+    expect(pillarStatus({ score: 20, max_score: 20, status: 'fail' })).toBe('fail')
   })
 
   it('không lỗi khi thiếu dữ liệu vetting', () => {
@@ -216,6 +232,35 @@ describe('ProductShield (Tab Soi sản phẩm & Lá chắn Kem Trộn)', () => {
     expect(html).toContain('Bảng thành phần (INCI)')
     expect(html).toContain('Số công bố mỹ phẩm (CBMP)')
     expect(html).toContain('Đánh giá an toàn &amp; độ hợp da')
+  })
+
+  it('resolveSkinContextSummary đọc đúng skinCtx.top_type và fallback top_acne_type', () => {
+    expect(resolveSkinContextSummary({ top_type: 'mun_nam', severity: 'trung_binh' })).toBe(
+      'Mụn nấm · Trung bình',
+    )
+    expect(
+      resolveSkinContextSummary({ top_acne_type: 'mun_trung_ca', severity_label: 'Nhẹ' }),
+    ).toBe('Mụn trứng cá · Nhẹ')
+    expect(resolveSkinContextSummary(null)).toBe('')
+  })
+
+  it('extractPresetForm chuẩn hóa mảng thành phần và cờ bao bì', () => {
+    const form = extractPresetForm({
+      id: 'preset_clean',
+      payload: {
+        name: 'Gel rửa mặt mẫu',
+        category: 'sua_rua_mat',
+        ingredients: ['Aqua', 'Niacinamide'],
+        claims: ['Làm sạch dịu nhẹ'],
+        packaging_complete: false,
+        has_inci_label: true,
+      },
+    })
+    expect(form.ingredients).toBe('Aqua, Niacinamide')
+    expect(form.claims).toBe('Làm sạch dịu nhẹ')
+    expect(form.packaging_complete).toBe(false)
+    expect(form.has_inci_label).toBe(true)
+    expect(form.has_vn_sublabel).toBe(false)
   })
 })
 
@@ -363,31 +408,143 @@ describe('Định tuyến đa cổng (main.jsx) & xử lý lỗi API', () => {
       data: detail,
     })
   })
+
+  it('formatApiDetail / api() / parseErrorMessage / parseApiError phân tích đúng mảng lỗi 422', async () => {
+    const detail422 = [
+      { loc: ['body', 'patient_name'], msg: 'phải có ít nhất 2 ký tự' },
+      { loc: ['body', 'contact'], msg: 'phải có ít nhất 4 ký tự' },
+    ]
+    const expected =
+      'Họ và tên: phải có ít nhất 2 ký tự · Số điện thoại hoặc Zalo: phải có ít nhất 4 ký tự'
+    expect(formatApiDetail(detail422)).toBe(expected)
+    expect(parseErrorMessage({ detail: detail422 })).toBe(expected)
+    expect(
+      parseApiError({
+        detail: [{ loc: ['body', 'name'], msg: 'không được bỏ trống' }],
+      }),
+    ).toBe('Tên sản phẩm: không được bỏ trống')
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        json: async () => ({ detail: detail422 }),
+      }),
+    )
+    await expect(api('/api/bookings', { method: 'POST' })).rejects.toMatchObject({
+      status: 422,
+      message: expected,
+    })
+  })
+
+  it('Capture shouldShowQuotaPrompt xóa lời nhắc 402 ngay khi lượt còn lại tăng sau khi nhập mã', () => {
+    expect(shouldShowQuotaPrompt({ remaining: 0 }, null)).toBe(true)
+    expect(shouldShowQuotaPrompt({ remaining: 3 }, null)).toBe(false)
+    // Gặp 402 lúc remaining=0, sau khi nhập MINHKHANG-DEMO còn 5 lượt -> tự ẩn ngay
+    expect(shouldShowQuotaPrompt({ remaining: 0 }, 0)).toBe(true)
+    expect(shouldShowQuotaPrompt({ remaining: 5 }, 0)).toBe(false)
+    // Gặp 402 lúc remaining chưa rõ ('unknown'), sau khi tải lại remaining=5 -> ẩn
+    expect(shouldShowQuotaPrompt({ remaining: 5 }, 'unknown')).toBe(false)
+    expect(shouldShowQuotaPrompt({ remaining: 0 }, 'unknown')).toBe(true)
+    // Chưa có object quota nhưng vừa bị 402 -> hiện lời nhắc
+    expect(shouldShowQuotaPrompt(null, 0)).toBe(true)
+    expect(shouldShowQuotaPrompt(null, null)).toBe(false)
+    // Component Capture vẫn import hợp lệ
+    expect(typeof Capture).toBe('function')
+  })
 })
 
 describe('Thành phần B2B & Widget nhúng render an toàn không cần DOM', () => {
-  it('EmbedWidget render giao diện nhúng gọn và nhãn Đối tác minh họa', () => {
+  it('EmbedWidget render giao diện nhúng gọn, nhãn Đối tác minh họa (Demo) và hỗ trợ nhãn khac', () => {
     const html = renderToStaticMarkup(<EmbedWidget partnerId="pk-minh-khang" />)
     expect(html).toContain('Phòng khám Da liễu Minh Khang (Demo)')
-    expect(html).toContain('Đối tác minh họa · Powered by AcneTrack')
+    expect(html).toContain('Đối tác minh họa (Demo)')
+    expect(html).toContain('Vận hành bởi')
+    expect(html).toContain('AcneTrack')
     expect(html).toContain('Đặt lịch')
+    expect(html).toContain('role="tablist"')
+    expect(html).toContain('aria-controls="ew-panel-1"')
+
+    expect(EMBED_CATEGORY_LABELS.khac).toBe('Chăm sóc khác')
+    expect(EMBED_CATEGORY_LABELS.serum_kem_duong).toBe('Serum / Kem dưỡng')
+    expect(formatProductCategory({ category: 'khac' })).toBe('Chăm sóc khác')
+    expect(formatProductCategory({ category: 'khac', category_label: 'Nhãn riêng' })).toBe(
+      'Nhãn riêng',
+    )
+
+    const mkToken = (claims) =>
+      `${btoa(JSON.stringify(claims)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.sig`
+    const nowSec = 1_800_000_000
+    expect(
+      isStoredTokenValid(
+        mkToken({ partner_id: 'pk-minh-khang', exp: nowSec + 3600 }),
+        'pk-minh-khang',
+        nowSec,
+      ),
+    ).toBe(true)
+    expect(
+      isStoredTokenValid(
+        mkToken({ partner_id: 'other-partner', exp: nowSec + 3600 }),
+        'pk-minh-khang',
+        nowSec,
+      ),
+    ).toBe(false)
+    expect(
+      isStoredTokenValid(
+        mkToken({ partner_id: 'pk-minh-khang', exp: nowSec + 30 }),
+        'pk-minh-khang',
+        nowSec,
+      ),
+    ).toBe(false)
+    expect(isStoredTokenValid('invalid-token', 'pk-minh-khang', nowSec)).toBe(false)
   })
 
-  it('PartnerDemo render website đối tác mẫu với iframe /embed?partner=...', () => {
+  it('PartnerDemo render website đối tác mẫu với iframe /embed?partner=... và skip-link', () => {
     const html = renderToStaticMarkup(<PartnerDemo />)
     expect(html).toContain('Trang minh họa website đối tác nhúng Widget AcneTrack (Demo)')
+    expect(html).toContain('class="skip-link"')
+    expect(html).toContain('id="main-content"')
     expect(html).toContain('<iframe')
     expect(html).toContain('/embed?partner=pk-minh-khang')
     expect(html).toContain('allow="camera"')
   })
 
-  it('PartnerPortal render Cổng Đối tác B2B với 4 tab và nhãn Demo', () => {
+  it('PartnerPortal render Cổng Đối tác B2B với <h1>, skip-link, 4 tab WAI-ARIA và nhãn Demo', () => {
     const html = renderToStaticMarkup(<PartnerPortal />)
+    expect(html).toContain('<h1 class="pp-brand-title">')
     expect(html).toContain('AcneTrack · Cổng Đối tác B2B')
+    expect(html).toContain('class="skip-link"')
+    expect(html).toContain('id="main-content"')
+    expect(html).toContain('role="tablist"')
+    expect(html).toContain('role="tabpanel"')
     expect(html).toContain('Đối tác minh họa (Demo)')
     expect(html).toContain('Lịch hẹn từ Widget')
     expect(html).toContain('Kiểm duyệt SP 4 trụ cột')
     expect(html).toContain('Mã nhúng Widget')
     expect(html).toContain('Gói tài trợ &amp; Phân tách B2B')
+  })
+
+  it('AiSummaryDrawer hiển thị nhãn Dữ liệu minh họa (Demo) và phân tích chuỗi JSON', () => {
+    expect(parseAiSummary('{"severity":"nhe","demo":true}')).toEqual({
+      severity: 'nhe',
+      demo: true,
+    })
+    const html = renderToStaticMarkup(
+      <AiSummaryDrawer
+        defaultOpen
+        summary={{
+          demo: true,
+          severity: 'nhe',
+          severity_label: 'Nhẹ',
+          total_lesions: 5,
+          dark_spots_count: 2,
+          top_type: 'mun_trung_ca',
+        }}
+      />,
+    )
+    expect(html).toContain('Dữ liệu minh họa (Demo)')
+    expect(html).toContain('5 tổn thương')
+    expect(html).toContain('Mụn trứng cá')
   })
 })

@@ -42,6 +42,7 @@ FREE_SCANS_PER_WEEK = int(os.getenv("ACNE_FREE_SCANS_PER_WEEK", "3"))
 DEMO_CONTROLS = MODE == "demo" or MOCK or os.getenv("ACNE_DEMO_CONTROLS", "0") == "1"
 CATALOG_DIR = Path(__file__).resolve().parent / "catalog"
 TESSERACT_CMD = os.getenv("TESSERACT_CMD", "tesseract")
+EMBED_TTL_SECONDS = 24 * 3600
 _PROCESS_EMBED_SECRET = secrets.token_bytes(32)
 EMBED_SECRET = os.getenv("ACNE_EMBED_SECRET", "") or _PROCESS_EMBED_SECRET.hex()
 

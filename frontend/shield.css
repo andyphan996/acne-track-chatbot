@@ -13,7 +13,7 @@
   --sh-amber-ink: #7d4e0d;
   --sh-amber-bg: #fbf2dc;
   --sh-amber-border: #e5cc93;
-  --sh-amber-bar: #c48216;
+  --sh-amber-bar: #9e6508;
 
   --sh-red-ink: #92241b;
   --sh-red-bg: #fdebe8;
@@ -276,6 +276,7 @@
    -------------------------------------------------------------------------- */
 .ps-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -286,6 +287,7 @@
   padding: 26px 28px;
   display: grid;
   gap: 10px;
+  min-width: 0;
 }
 
 .ps-hero-badge {
@@ -300,6 +302,7 @@
   color: #ffffff;
   font-size: 13px;
   font-weight: 700;
+  white-space: normal;
 }
 
 .ps-hero h1 {
@@ -563,7 +566,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px 8px;
 }
 
 .ps-preset-top strong {
@@ -632,7 +636,7 @@
   font-weight: 500;
   color: var(--ink);
   background: #ffffff;
-  border: 1px solid #b5cabd;
+  border: 1px solid #738d7e;
   border-radius: 12px;
   padding: 10px 13px;
   min-height: 44px;
@@ -644,11 +648,15 @@
   min-height: 82px;
 }
 
-.ps-field input:focus,
-.ps-field select:focus,
-.ps-field textarea:focus {
+.ps-field input:focus-visible,
+.ps-field select:focus-visible,
+.ps-field textarea:focus-visible,
+.cr-modal-field input:focus-visible,
+.cr-modal-field select:focus-visible,
+.cr-modal-field textarea:focus-visible {
   border-color: #165340;
-  outline: none;
+  outline: 2px solid #165340;
+  outline-offset: 2px;
   box-shadow: 0 0 0 3px #16534022;
 }
 
@@ -686,6 +694,7 @@
 /* Result dossier */
 .ps-results {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -812,8 +821,10 @@
   margin-top: 24px;
   padding: 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .cr-header {
@@ -850,7 +861,10 @@
   border: 1px solid var(--sh-demo-border);
   font-size: 12.5px;
   font-weight: 750;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .cr-lock-banner {
@@ -1144,6 +1158,39 @@
 .cr-clinic-card .primary {
   margin-top: auto;
   width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.cr-clinic-tagline {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.cr-active-role {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cr-required-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.ps-presets-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin-icon {
+    animation: spin 1s linear infinite;
+  }
 }
 
 .cr-disclaimer {
@@ -1226,7 +1273,7 @@
   font-weight: 500;
   color: var(--ink);
   background: #ffffff;
-  border: 1px solid #b5cabd;
+  border: 1px solid #738d7e;
   border-radius: 10px;
   padding: 9px 12px;
   min-height: 44px;
@@ -1475,6 +1522,23 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .vb-fill,
+  .ps-dropzone,
+  .spin-icon {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (pointer: coarse), (max-width: 790px) {
+  .vb-root.is-compact .vb-pill,
+  .ps-clear-btn,
+  .cap-quota-btn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   .ps-hero {
     padding: 20px 18px;
@@ -1515,5 +1579,10 @@
 
   .cr-modal {
     padding: 22px 16px 18px;
+  }
+
+  .cap-quota-btn {
+    white-space: normal;
+    max-width: 100%;
   }
 }

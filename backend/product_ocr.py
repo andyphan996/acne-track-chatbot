@@ -3,20 +3,24 @@
 import re
 import shutil
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import cv2
 import numpy as np
 
-from . import config
+from . import config, quality
 from .vetting import strip_accents
 
 OCR_UNAVAILABLE_WARNING = (
     "Máy chủ cục bộ chưa cài Tesseract OCR. Bạn có thể dán nhanh chữ trên bao bì "
     "hoặc chọn mẫu demo bên dưới."
 )
-_INCI_START_RE = re.compile(
-    r"(ingredients?|thanh phan|inci)\s*[:\-]?\s*(.+)", re.IGNORECASE | re.DOTALL
+_INCI_HEADING_PREFIX_RE = re.compile(
+    r"^(?:(?:full\s+)?ingredients?|thanh\s+phan(?:\s+(?:chinh|day\s+du))?|inci)\b"
+)
+_INCI_COLON_TAIL_RE = re.compile(
+    r"(?:^|[\s,.;(\[/\-])(?:(?:full\s+)?ingredients?|thanh\s+phan(?:\s+(?:chinh|day\s+du))?|inci)$"
 )
 _INCI_MARKERS = (
     "aqua",
@@ -72,60 +76,105 @@ def _resolve_tesseract() -> str | None:
     return str(p) if p.is_file() else None
 
 
+def _match_inci_heading(line: str) -> tuple[int, str] | None:
+    """Tìm tiêu đề bảng thành phần trên từng dòng, tránh lệch chỉ số Unicode NFD."""
+    for colon in re.finditer(r":", line):
+        left_norm = strip_accents(line[: colon.start()])
+        if _INCI_COLON_TAIL_RE.search(left_norm):
+            after = line[colon.end() :].strip()
+            prio = 1 if _INCI_HEADING_PREFIX_RE.fullmatch(left_norm) else 2
+            return prio, after
+
+    norm = strip_accents(line)
+    m = _INCI_HEADING_PREFIX_RE.match(norm)
+    if not m:
+        return None
+    heading_words = len(m.group(0).split())
+    tokens = line.split()
+    rest = " ".join(tokens[heading_words:]).lstrip(":-–— \t").strip()
+    has_dash = len(tokens) > heading_words and tokens[heading_words].startswith(("-", "–", "—"))
+    if (
+        not rest
+        or has_dash
+        or "," in rest
+        or any(mk in strip_accents(rest) for mk in _INCI_MARKERS)
+    ):
+        return 1, rest
+    return None
+
+
 def _split_extracted_text(text: str) -> tuple[str, str, str]:
-    lines = [re.sub(r"\s+", " ", ln).strip() for ln in text.splitlines()]
+    lines = [
+        re.sub(r"\s+", " ", unicodedata.normalize("NFC", ln)).strip()
+        for ln in text.splitlines()
+    ]
     lines = [ln for ln in lines if len(ln) >= 2]
     if not lines:
         return "", "", ""
 
     suggested_name = ""
-    for ln in lines[:4]:
+    name_idx = -1
+    for idx, ln in enumerate(lines[:4]):
         norm = strip_accents(ln)
         if not any(k in norm for k in ("ingredients", "thanh phan", "cong dung", "huong dan")):
             suggested_name = ln[:100]
+            name_idx = idx
             break
 
-    full = "\n".join(lines)
+    heading_match: tuple[int, int, str] | None = None  # (priority, line_idx, after_text)
+    for idx, ln in enumerate(lines):
+        found = _match_inci_heading(ln)
+        if found is None:
+            continue
+        prio, after = found
+        if heading_match is None or prio < heading_match[0]:
+            heading_match = (prio, idx, after)
+            if prio == 1:
+                break
+
     suggested_ingredients = ""
-    match = _INCI_START_RE.search(strip_accents(full))
-    if match:
-        start_idx = match.start()
-        tail = full[start_idx:]
-        tail = re.sub(r"^(ingredients?|thành phần|thanh phan|inci)\s*[:\-]?\s*", "", tail, flags=re.IGNORECASE)
-        suggested_ingredients = tail.splitlines()[0]
-        extra_lines = []
-        for ln in tail.splitlines()[1:4]:
-            if "," in ln or any(m in strip_accents(ln) for m in _INCI_MARKERS):
-                extra_lines.append(ln)
+    inci_indices: set[int] = set()
+    if heading_match is not None:
+        _, heading_idx, after = heading_match
+        parts = [after] if after else []
+        inci_indices.add(heading_idx)
+        for j in range(heading_idx + 1, min(len(lines), heading_idx + 5)):
+            cand = lines[j]
+            if "," in cand or any(m in strip_accents(cand) for m in _INCI_MARKERS):
+                parts.append(cand)
+                inci_indices.add(j)
             else:
                 break
-        if extra_lines:
-            suggested_ingredients = ", ".join([suggested_ingredients, *extra_lines])
+        suggested_ingredients = ", ".join(p for p in parts if p)
     else:
-        inci_lines = [
-            ln
-            for ln in lines
-            if ln.count(",") >= 2 or any(m in strip_accents(ln) for m in _INCI_MARKERS)
-        ]
-        suggested_ingredients = ", ".join(inci_lines[:4])
+        inci_lines = []
+        for idx, ln in enumerate(lines):
+            if ln.count(",") >= 2 or any(m in strip_accents(ln) for m in _INCI_MARKERS):
+                inci_lines.append(ln)
+                inci_indices.add(idx)
+                if len(inci_lines) >= 4:
+                    break
+        suggested_ingredients = ", ".join(inci_lines)
 
-    claim_lines = []
-    for ln in lines:
-        if ln == suggested_name:
-            continue
-        if suggested_ingredients and ln in suggested_ingredients:
-            continue
-        claim_lines.append(ln)
+    claim_lines = [
+        ln for idx, ln in enumerate(lines) if idx != name_idx and idx not in inci_indices
+    ]
     suggested_claims = " ".join(claim_lines[:6])[:600]
     return suggested_name, suggested_ingredients[:1500], suggested_claims
 
 
 def inspect_product_image(raw_bytes: bytes) -> dict:
-    """Tiền xử lý ảnh bằng OpenCV và trích xuất chữ cục bộ qua subprocess Tesseract."""
-    arr = np.frombuffer(raw_bytes, np.uint8)
-    bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-    if bgr is None:
-        raise ValueError("Không đọc được ảnh sản phẩm. Hãy chọn ảnh JPEG, PNG hoặc WebP.")
+    """Giải mã an toàn bằng Pillow (MAX_PIXELS), tiền xử lý OpenCV và OCR cục bộ qua Tesseract."""
+    if not raw_bytes:
+        raise ValueError("Tệp ảnh sản phẩm rỗng. Hãy chọn ảnh JPEG, PNG hoặc WebP hợp lệ.")
+    bgr, err = quality._decode(raw_bytes)
+    if err or bgr is None:
+        msg = (
+            quality.MESSAGES[err]
+            if err in ("too_large", "too_many_pixels", "animated")
+            else "Không đọc được ảnh sản phẩm. Hãy chọn ảnh JPEG, PNG hoặc WebP."
+        )
+        raise ValueError(msg)
 
     png_bytes = _preprocess_for_ocr(bgr)
     binary = _resolve_tesseract()

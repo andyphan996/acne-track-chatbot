@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import {
   ShieldCheck,
   ShieldAlert,
@@ -31,10 +31,10 @@ const PILLAR_FALLBACK_NAMES = {
   ingredients: 'Thành phần nguyên liệu (INCI)',
   manufacturing: 'Sản xuất & nguồn gốc',
   packaging: 'Bao bì & nhãn phụ',
-  claims: 'Trung thực mô tả & chống "lang băm"',
+  claims: 'Trung thực mô tả & chống “lang băm”',
 }
 
-function pillarStatus(pillar) {
+export function pillarStatus(pillar) {
   if (pillar.status === 'pass' || pillar.status === 'warn' || pillar.status === 'fail') {
     return pillar.status
   }
@@ -43,7 +43,7 @@ function pillarStatus(pillar) {
   if (!max) return 'warn'
   const ratio = score / max
   if (ratio >= 0.75) return 'pass'
-  if (ratio >= 0.5) return 'warn'
+  if (ratio >= 0.45) return 'warn'
   return 'fail'
 }
 
@@ -62,6 +62,7 @@ export default function VettingBadge({
   const initialOpen =
     typeof defaultExpanded === 'boolean' ? defaultExpanded : !compact && expandable
   const [open, setOpen] = useState(initialOpen)
+  const panelId = useId()
 
   if (!vetting) return null
 
@@ -98,6 +99,8 @@ export default function VettingBadge({
             type="button"
             className={`vb-pill vb-pill-btn ${meta.tone}`}
             aria-expanded={open}
+            aria-controls={panelId}
+            aria-label={`${meta.prefix} ${score}/100 điểm — ${open ? 'Thu gọn' : 'Xem'} chi tiết 4 trụ cột kiểm duyệt`}
             onClick={() => setOpen((prev) => !prev)}
           >
             {pillContent}
@@ -108,18 +111,23 @@ export default function VettingBadge({
         {isHardFail ? (
           <span className="vb-hardfail-chip">
             <OctagonAlert size={14} aria-hidden="true" />
-            Từ chối tự động (Hard-Fail)
+            Từ chối tự động
           </span>
         ) : null}
       </div>
 
       {expandable && open ? (
-        <div className="vb-panel" role="region" aria-label="Chi tiết kiểm duyệt 4 trụ cột">
+        <div
+          id={panelId}
+          className="vb-panel"
+          role="region"
+          aria-label="Chi tiết kiểm duyệt 4 trụ cột"
+        >
           {isHardFail ? (
             <div className="vb-hardfail-box" role="alert">
               <OctagonAlert size={19} aria-hidden="true" />
               <div>
-                <strong>Cảnh báo vi phạm nghiêm trọng (Hard-Fail)</strong>
+                <strong>Cảnh báo vi phạm nghiêm trọng — Từ chối tự động</strong>
                 <ul className="vb-hardfail-list">
                   {hardFailReasons.length > 0 ? (
                     hardFailReasons.map((reason, idx) => <li key={idx}>{reason}</li>)

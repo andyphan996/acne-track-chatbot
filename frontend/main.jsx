@@ -18,10 +18,9 @@ import {
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/lora'
 import './app.css'
-import './partner.css'
-import Capture from './Capture'
 import { readLocal, writeLocal } from './local'
 
+const Capture = lazy(() => import('./Capture'))
 const Chat = lazy(() => import('./Chat'))
 const History = lazy(() => import('./History'))
 const ProductShield = lazy(() => import('./ProductShield'))
@@ -30,6 +29,45 @@ const PartnerDemo = lazy(() => import('./PartnerDemo'))
 const PartnerPortal = lazy(() => import('./PartnerPortal'))
 
 const DEMO_SPONSOR_CODES = ['MINHKHANG-DEMO', 'LANHDA-DEMO']
+
+const VALIDATION_FIELD_LABELS = {
+  patient_name: 'Họ và tên',
+  contact: 'Số điện thoại hoặc Zalo',
+  service: 'Dịch vụ',
+  slot: 'Khung giờ',
+  partner_id: 'Đối tác',
+  code: 'Mã tài trợ',
+  name: 'Tên sản phẩm',
+}
+
+export function formatApiDetail(detail, fallback = 'Không xử lý được yêu cầu. Hãy thử lại.') {
+  if (typeof detail === 'string' && detail.trim()) return detail
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => {
+        if (typeof item === 'string') return item.trim()
+        if (!item || typeof item !== 'object') return ''
+        const msg = String(item.msg || item.message || '').trim()
+        if (!msg) return ''
+        const loc = Array.isArray(item.loc) ? item.loc.at(-1) : ''
+        const label = loc && VALIDATION_FIELD_LABELS[loc] ? `${VALIDATION_FIELD_LABELS[loc]}: ` : ''
+        return `${label}${msg}`
+      })
+      .filter(Boolean)
+    if (parts.length > 0) return parts.join(' · ')
+  }
+  if (detail && typeof detail === 'object') {
+    if (detail.message) return detail.message
+    if (Array.isArray(detail.issues) && detail.issues.length > 0) {
+      const joined = detail.issues
+        .map((i) => i?.message)
+        .filter(Boolean)
+        .join(' ')
+      if (joined) return joined
+    }
+  }
+  return fallback
+}
 
 export async function api(path, options = {}) {
   let res
@@ -42,13 +80,7 @@ export async function api(path, options = {}) {
   const data = await res.json().catch(() => null)
   if (!res.ok || !data) {
     const detail = data?.detail
-    const error = new Error(
-      typeof detail === 'string'
-        ? detail
-        : detail?.message ||
-            detail?.issues?.map((i) => i.message).join(' ') ||
-            'Không xử lý được yêu cầu. Hãy thử lại.',
-    )
+    const error = new Error(formatApiDetail(detail))
     error.status = res.status
     if (detail && typeof detail === 'object') error.data = detail
     throw error
@@ -82,7 +114,7 @@ class ErrorBoundary extends React.Component {
         <section role="alert" className="empty panel">
           <h1>Chưa mở được màn hình này</h1>
           <p>Hãy kiểm tra kết nối rồi tải lại trang.</p>
-          <button className="primary" onClick={() => location.reload()}>
+          <button type="button" className="primary" onClick={() => location.reload()}>
             Tải lại
           </button>
         </section>
@@ -134,12 +166,17 @@ function focusRecoveryCode(node) {
   node?.focus()
 }
 
-function Recovery() {
+function Recovery({ onBusyChange }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busyMode, setBusyMode] = useState('')
   const [opened, setOpened] = useState(false)
   const busy = Boolean(busyMode)
+
+  useEffect(() => {
+    onBusyChange?.(busy)
+    return () => onBusyChange?.(false)
+  }, [busy, onBusyChange])
   async function submit(event) {
     event.preventDefault()
     if (busy) return
@@ -200,7 +237,7 @@ function Recovery() {
             </p>
           ) : (
             <form onSubmit={submit}>
-              <button disabled={busy} className="secondary">
+              <button type="submit" disabled={busy} className="secondary">
                 Tạo mã mới
               </button>
             </form>
@@ -220,7 +257,7 @@ function Recovery() {
                 maxLength={64}
               />
             </label>
-            <button disabled={busy} className="primary">
+            <button type="submit" disabled={busy} className="primary">
               Khôi phục lịch sử
             </button>
           </form>
@@ -240,11 +277,16 @@ function Recovery() {
   )
 }
 
-function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
+function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield, onBusyChange }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    onBusyChange?.(Boolean(busy))
+    return () => onBusyChange?.(false)
+  }, [busy, onBusyChange])
 
   const baseLimit = quota?.base_limit ?? 3
   const limit = quota?.limit ?? baseLimit + (quota?.extra ?? 0)
@@ -293,11 +335,9 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
 
   return (
     <>
-      <h2 id="quota-title">Lượt phân tích AI &amp; Mã đối tác tài trợ</h2>
-
       <div className="quota-meter">
         <div className="quota-meter-row">
-          <span style={{ fontSize: '14px', fontWeight: 700 }}>Hạn mức tuần này (B2C)</span>
+          <span className="quota-meter-label">Hạn mức tuần này (tài khoản cá nhân)</span>
           <strong className="quota-meter-num tabular-nums">
             Còn {remaining}/{limit} lượt
           </strong>
@@ -315,7 +355,7 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <small style={{ color: 'var(--muted)' }}>
+        <small className="quota-meter-sub">
           Đã dùng {used} lượt trong {quota?.window_days ?? 7} ngày gần nhất.
         </small>
       </div>
@@ -331,8 +371,8 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
         <li>
           <CheckCircle2 size={17} aria-hidden="true" />
           <span>
-            <b>Miễn phí không giới hạn:</b> Soi sản phẩm &amp; Lá chắn chống Kem Trộn (#shield), trò
-            chuyện trên lần chụp đã lưu, xem theo dõi tiến triển và xuất báo cáo PDF.
+            <b>Miễn phí không giới hạn:</b> Soi sản phẩm &amp; Lá chắn chống Kem Trộn, trò chuyện
+            trên lần chụp đã lưu, xem theo dõi tiến triển và xuất báo cáo PDF.
           </span>
         </li>
       </ul>
@@ -342,8 +382,11 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
         <form className="quota-redeem-form" onSubmit={redeem}>
           <input
             type="text"
+            name="sponsor_code"
+            autoComplete="off"
+            spellCheck={false}
             aria-label="Mã đối tác tài trợ"
-            placeholder="Nhập mã, ví dụ: MINHKHANG-DEMO"
+            placeholder="Nhập mã, ví dụ: MINHKHANG-DEMO…"
             value={code}
             disabled={Boolean(busy)}
             maxLength={40}
@@ -360,6 +403,7 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
               key={sampleCode}
               type="button"
               className="quota-chip"
+              translate="no"
               disabled={Boolean(busy)}
               onClick={() => {
                 setCode(sampleCode)
@@ -376,7 +420,7 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
           </p>
         )}
         {error && (
-          <p className="error" role="alert" style={{ margin: 0 }}>
+          <p className="error quota-error" role="alert">
             {error}
           </p>
         )}
@@ -386,6 +430,7 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
         <button
           type="button"
           className="secondary"
+          disabled={Boolean(busy)}
           onClick={() => {
             onClose()
             onOpenShield()
@@ -398,7 +443,7 @@ function QuotaModalContent({ quota, onQuotaUpdated, onClose, onOpenShield }) {
         {quota?.demo_controls && (
           <button type="button" className="secondary" disabled={Boolean(busy)} onClick={demoReset}>
             <RotateCcw size={16} aria-hidden="true" />
-            {busy === 'reset' ? 'Đang đặt lại…' : 'Đặt lại lượt (Demo giám khảo)'}
+            {busy === 'reset' ? 'Đang đặt lại…' : 'Đặt lại lượt mẫu (Demo)'}
           </button>
         )}
       </div>
@@ -414,22 +459,43 @@ function App() {
   const [latestScanId, setLatestScanId] = useState(null)
   const help = useRef()
   const quotaDialog = useRef()
+  const syncedRouteRef = useRef(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  const [helpBusy, setHelpBusy] = useState(false)
   const [quotaOpen, setQuotaOpen] = useState(false)
+  const [quotaBusy, setQuotaBusy] = useState(false)
 
   function showHelp() {
     setHelpOpen(true)
-    help.current.showModal()
   }
+
+  const closeHelp = useCallback(() => {
+    if (helpBusy) return
+    help.current?.close()
+  }, [helpBusy])
 
   const openQuotaModal = useCallback(() => {
     setQuotaOpen(true)
-    quotaDialog.current?.showModal()
   }, [])
 
   const closeQuotaModal = useCallback(() => {
+    if (quotaBusy) return
     quotaDialog.current?.close()
-  }, [])
+  }, [quotaBusy])
+
+  useEffect(() => {
+    const el = help.current
+    if (helpOpen && el && !el.open && typeof el.showModal === 'function') {
+      el.showModal()
+    }
+  }, [helpOpen])
+
+  useEffect(() => {
+    const el = quotaDialog.current
+    if (quotaOpen && el && !el.open && typeof el.showModal === 'function') {
+      el.showModal()
+    }
+  }, [quotaOpen])
 
   const refreshQuota = useCallback(async (signal) => {
     try {
@@ -467,6 +533,9 @@ function App() {
   }, [where, id])
 
   useEffect(() => {
+    if (parseRoute(route()).page === 'capture') {
+      import('./Capture').catch(() => {})
+    }
     const change = () => {
       setWhere(route())
       setConsumedKey('')
@@ -491,13 +560,25 @@ function App() {
 
   useEffect(() => {
     if (!health || health.error) return
+    const routeKey = `${page}/${id || ''}`
+    if (syncedRouteRef.current === null) {
+      syncedRouteRef.current = routeKey
+      if (page === 'chat' && id) setLatestScanId(id)
+      return
+    }
+    if (syncedRouteRef.current === routeKey) return
+    syncedRouteRef.current = routeKey
     if (page === 'chat' && id) {
       setLatestScanId(id)
-    } else if (page === 'shield') {
-      refreshLatestScan()
-    } else if (page === 'capture') {
-      refreshQuota()
+      return
     }
+    const controller = new AbortController()
+    if (page === 'shield') {
+      refreshLatestScan(controller.signal)
+    } else if (page === 'capture') {
+      refreshQuota(controller.signal)
+    }
+    return () => controller.abort()
   }, [page, id, health, refreshLatestScan, refreshQuota])
 
   const props = { api, navigate, demo: health?.demo }
@@ -586,12 +667,26 @@ function App() {
         </div>
       </div>
 
-      <dialog onClose={() => setHelpOpen(false)} ref={help} aria-labelledby="help-title">
+      <dialog
+        onClose={() => {
+          setHelpOpen(false)
+          setHelpBusy(false)
+        }}
+        onCancel={(e) => {
+          if (helpBusy) e.preventDefault()
+        }}
+        onClick={(e) => {
+          if (e.target === help.current && !helpBusy) closeHelp()
+        }}
+        ref={help}
+        aria-labelledby="help-title"
+      >
         <button
           type="button"
           className="close"
           aria-label="Đóng"
-          onClick={() => help.current.close()}
+          disabled={helpBusy}
+          onClick={closeHelp}
         >
           <X aria-hidden="true" />
         </button>
@@ -618,24 +713,41 @@ function App() {
         <p>
           Camera cần quyền truy cập trên localhost hoặc HTTPS. Bạn cũng có thể tải ảnh từ thiết bị.
         </p>
-        {helpOpen && health && !health.error && <Recovery />}
+        {helpOpen && health && !health.error && <Recovery onBusyChange={setHelpBusy} />}
       </dialog>
 
       <dialog
         ref={quotaDialog}
         className="quota-dialog"
         aria-labelledby="quota-title"
-        onClose={() => setQuotaOpen(false)}
+        onClose={() => {
+          setQuotaOpen(false)
+          setQuotaBusy(false)
+        }}
+        onCancel={(e) => {
+          if (quotaBusy) e.preventDefault()
+        }}
+        onClick={(e) => {
+          if (e.target === quotaDialog.current && !quotaBusy) closeQuotaModal()
+        }}
       >
-        <button type="button" className="close" aria-label="Đóng" onClick={closeQuotaModal}>
+        <button
+          type="button"
+          className="close"
+          aria-label="Đóng"
+          disabled={quotaBusy}
+          onClick={closeQuotaModal}
+        >
           <X aria-hidden="true" />
         </button>
+        <h2 id="quota-title">Lượt phân tích AI &amp; Mã đối tác tài trợ</h2>
         {quotaOpen && (
           <QuotaModalContent
             quota={quota}
             onQuotaUpdated={setQuota}
             onClose={closeQuotaModal}
             onOpenShield={() => navigate('shield')}
+            onBusyChange={setQuotaBusy}
           />
         )}
       </dialog>
@@ -667,7 +779,12 @@ function App() {
                   onPrefillConsumed={onPrefillConsumed}
                 />
               ) : page === 'shield' ? (
-                <ProductShield api={api} navigate={navigate} latestScanId={activeScanId} />
+                <ProductShield
+                  api={api}
+                  navigate={navigate}
+                  latestScanId={activeScanId}
+                  demo={health?.demo}
+                />
               ) : (
                 <Capture
                   {...props}
@@ -697,8 +814,22 @@ function App() {
   )
 }
 
+const MODE_TITLES = {
+  b2c: 'AcneTrack · Theo dõi và chăm sóc da mụn',
+  embed: 'Tiện ích tư vấn · AcneTrack',
+  'partner-demo': 'Website đối tác mẫu (Demo) · AcneTrack',
+  partner: 'Cổng Đối tác B2B (Demo) · AcneTrack',
+}
+
 function RootShell() {
   const mode = detectAppMode(typeof window !== 'undefined' ? window.location.pathname : '/')
+
+  useEffect(() => {
+    if (typeof document !== 'undefined' && MODE_TITLES[mode]) {
+      document.title = MODE_TITLES[mode]
+    }
+  }, [mode])
+
   if (mode === 'embed') {
     return (
       <ErrorBoundary>

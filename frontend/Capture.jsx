@@ -92,6 +92,16 @@ function unassignedReason(item) {
   return 'Không thể tự xếp vào một trong 3 góc chụp. Bạn có thể chọn lẻ cho góc cần bổ sung.'
 }
 
+export function shouldShowQuotaPrompt(quota, hit402AtRemaining) {
+  const remaining = quota?.remaining ?? quota?.scans_remaining
+  const hasQuota = quota != null && typeof remaining === 'number'
+  if (hasQuota && remaining <= 0) return true
+  if (hit402AtRemaining === null) return false
+  if (!hasQuota) return true
+  if (hit402AtRemaining === 'unknown') return remaining <= 0
+  return remaining <= Number(hit402AtRemaining)
+}
+
 export default function Capture({
   api,
   navigate,
@@ -127,6 +137,7 @@ export default function Capture({
   const [treatment, setTreatment] = useState(false)
   const [startDate, setStartDate] = useState('')
   const [hit402AtRemaining, setHit402AtRemaining] = useState(null)
+  const [isQuotaError, setIsQuotaError] = useState(false)
 
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .toISOString()
@@ -136,6 +147,8 @@ export default function Capture({
   const input = useRef()
   const task = useRef(0)
   const request = useRef()
+  const baselineRequest = useRef()
+  const hit402QuotaRef = useRef(null)
   const dragDepth = useRef(0)
   const baselineFetched = useRef(false)
 
@@ -152,10 +165,7 @@ export default function Capture({
   const hasQuota = quota != null && typeof quotaRemaining === 'number'
   const quotaEmpty = hasQuota && quotaRemaining <= 0
   const quotaLow = hasQuota && quotaRemaining <= 1
-  const showQuotaPrompt =
-    quotaEmpty ||
-    (hit402AtRemaining !== null &&
-      (!hasQuota || hit402AtRemaining === 'unknown' || quotaRemaining <= Number(hit402AtRemaining)))
+  const showQuotaPrompt = shouldShowQuotaPrompt(quota, hit402AtRemaining)
 
   const ghostUrl =
     baselineScan && hasView(baselineScan, view) ? imagePath(baselineScan.id, view) : ''
@@ -164,8 +174,19 @@ export default function Capture({
     return () => {
       task.current++
       request.current?.abort()
+      baselineRequest.current?.abort()
     }
   }, [])
+
+  useEffect(() => {
+    if (!hasQuota || quotaRemaining <= 0) return
+    if (quota === hit402QuotaRef.current) return
+    if (hit402AtRemaining !== null) setHit402AtRemaining(null)
+    if (isQuotaError) {
+      setIsQuotaError(false)
+      setError('')
+    }
+  }, [quota, hasQuota, quotaRemaining, hit402AtRemaining, isQuotaError])
 
   useEffect(() => {
     setPreview('')
@@ -182,6 +203,7 @@ export default function Capture({
     setCamera(false)
     setStepNotice('')
     setError('')
+    setIsQuotaError(false)
     setBusy('')
     setIdentity(null)
     setSamePersonConfirmed(false)
@@ -191,6 +213,7 @@ export default function Capture({
     setConsent(false)
     setTreatment(false)
     setHit402AtRemaining(null)
+    hit402QuotaRef.current = null
   }
 
   function open(next) {
@@ -199,6 +222,7 @@ export default function Capture({
     setCamera(false)
     setStepNotice('')
     setError('')
+    setIsQuotaError(false)
     setView(next)
   }
 
@@ -207,9 +231,12 @@ export default function Capture({
     setCamera(true)
     if (baselineFetched.current) return
     baselineFetched.current = true
-    api('/api/scans')
+    baselineRequest.current?.abort()
+    const controller = new AbortController()
+    baselineRequest.current = controller
+    api('/api/scans', { signal: controller.signal })
       .then((list) => {
-        if (!Array.isArray(list)) return
+        if (controller.signal.aborted || !Array.isArray(list)) return
         const sameMode = list.filter((item) => Boolean(item.demo) === Boolean(demo))
         if (sameMode.length > 0) setBaselineScan(sameMode[0])
       })
@@ -457,7 +484,9 @@ export default function Capture({
     const photos = Object.values(passed).filter(Boolean).length
     setBusy(photos > 1 ? `Đang phân tích ${photos} ảnh, sẽ lâu hơn một ảnh…` : 'Đang phân tích…')
     setError('')
+    setIsQuotaError(false)
     setHit402AtRemaining(null)
+    hit402QuotaRef.current = null
     setAnalysing({ photos, visit: null, failed: '' })
     try {
       const visit = await api('/api/scans', {
@@ -473,15 +502,18 @@ export default function Capture({
     } catch (e) {
       if (ticket === task.current) {
         if (e.status === 402) {
+          hit402QuotaRef.current = quota
           setHit402AtRemaining(hasQuota ? quotaRemaining : 'unknown')
+          setIsQuotaError(true)
           setAnalysing(null)
           onQuotaChange?.()
           onOpenQuotaModal?.()
           setError(
             e.message ||
-              'Bạn đã dùng hết lượt phân tích ảnh miễn phí trong tuần này. Hãy nhập mã đối tác (MINHKHANG-DEMO hoặc LANHDA-DEMO) để mở khóa thêm lượt hoặc dùng miễn phí tab Soi sản phẩm.',
+              'Bạn đã dùng hết lượt phân tích ảnh miễn phí trong tuần này. Hãy nhập mã đối tác (MINHKHANG-DEMO hoặc LANHDA-DEMO) để mở khóa thêm lượt hoặc dùng miễn phí mục Soi sản phẩm.',
           )
         } else {
+          setIsQuotaError(false)
           setError(e.message)
           setAnalysing((a) => a && { ...a, failed: e.message })
         }
@@ -503,26 +535,27 @@ export default function Capture({
     )
   const scoreInfo = report ? readinessMeta(report) : null
 
-  const quotaBanner = hasQuota ? (
-    <div
-      className={`cap-quota-banner${quotaEmpty ? ' is-empty' : quotaLow ? ' is-low' : ''}`}
-      role="status"
-    >
-      <span className="cap-quota-text">
-        <ShieldCheck size={17} aria-hidden="true" />
-        <span className="tabular-nums">
-          Còn <b>{quotaRemaining}</b>/{quotaLimit} lượt phân tích ảnh tuần này · Tab Soi sản phẩm
-          luôn miễn phí
+  const quotaBanner =
+    hasQuota && !showQuotaPrompt ? (
+      <div
+        className={`cap-quota-banner${quotaEmpty ? ' is-empty' : quotaLow ? ' is-low' : ''}`}
+        role="status"
+      >
+        <span className="cap-quota-text">
+          <ShieldCheck size={17} aria-hidden="true" />
+          <span className="tabular-nums">
+            Còn <b>{quotaRemaining}</b>/{quotaLimit} lượt phân tích ảnh tuần này · Mục Soi sản phẩm
+            luôn miễn phí
+          </span>
         </span>
-      </span>
-      {onOpenQuotaModal && (quotaLow || quotaEmpty) ? (
-        <button type="button" className="cap-quota-btn" onClick={() => onOpenQuotaModal()}>
-          <KeyRound size={14} aria-hidden="true" />
-          Nhập mã đối tác
-        </button>
-      ) : null}
-    </div>
-  ) : null
+        {onOpenQuotaModal && (quotaLow || quotaEmpty) ? (
+          <button type="button" className="cap-quota-btn" onClick={() => onOpenQuotaModal()}>
+            <KeyRound size={14} aria-hidden="true" />
+            Nhập mã đối tác
+          </button>
+        ) : null}
+      </div>
+    ) : null
 
   const quotaUnlockPrompt = showQuotaPrompt ? (
     <div className="cap-quota-box" role="alert">
@@ -531,8 +564,9 @@ export default function Capture({
         Đã hết lượt phân tích ảnh miễn phí tuần này
       </strong>
       <p>
-        Bạn có thể nhập mã đối tác tài trợ (<b>MINHKHANG-DEMO</b> hoặc <b>LANHDA-DEMO</b>) để mở
-        khóa thêm lượt, hoặc dùng miễn phí không giới hạn tab Soi sản phẩm.
+        Bạn có thể nhập mã đối tác tài trợ (<b translate="no">MINHKHANG-DEMO</b> hoặc{' '}
+        <b translate="no">LANHDA-DEMO</b>) để mở khóa thêm lượt, hoặc dùng miễn phí không giới hạn
+        mục Soi sản phẩm.
       </p>
       <div className="cap-quota-actions">
         {onOpenQuotaModal ? (
@@ -641,6 +675,8 @@ export default function Capture({
               <img
                 className={!file && view !== FRONT ? 'side-guide' : undefined}
                 src={file ? preview || undefined : __GUIDE_URL__}
+                width={640}
+                height={480}
                 alt={
                   file ? `Ảnh ${VIEW_LABELS[view].toLowerCase()} vừa chọn` : PLACEHOLDER_ALT[view]
                 }

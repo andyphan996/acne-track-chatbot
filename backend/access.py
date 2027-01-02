@@ -167,19 +167,25 @@ def redeem_recovery(body: Recovery, request: Request, response: Response, uid: s
 
 
 @router.delete("/api/users/me")
-def delete_me(response: Response, request: Request, uid: str = Depends(user)):
+def delete_me(
+    response: Response,
+    request: Request,
+    actor: tuple[str, str | None] = Depends(embed_or_user),
+):
+    uid, embed_partner = actor
     for path in request.app.state.db.delete_user(uid):
         for name in image_paths(path):
             try:
                 (config.DATA_DIR / name).unlink(missing_ok=True)
             except OSError:
                 logging.warning("Chưa xóa được một tệp ảnh khi xóa tài khoản.")
-    response.delete_cookie(
-        COOKIE,
-        secure=config.COOKIE_SECURE or request.url.scheme == "https",
-        httponly=True,
-        samesite="strict",
-    )
+    if embed_partner is None:
+        response.delete_cookie(
+            COOKIE,
+            secure=config.COOKIE_SECURE or request.url.scheme == "https",
+            httponly=True,
+            samesite="strict",
+        )
     return {"ok": True}
 
 
@@ -204,7 +210,23 @@ class Limits:
         return count < maximum
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] not in {"POST", "PUT", "DELETE", "PATCH"}:
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        method = scope["method"]
+        if method == "GET":
+            request = Request(scope)
+            path = request.url.path.rstrip("/")
+            if path.startswith("/api/partner/"):
+                key = (request.client.host if request.client else "local", "partner_read")
+                if not self.allowed(key, 60):
+                    busy = JSONResponse(
+                        {"detail": "Đang có nhiều yêu cầu. Hãy thử lại sau."},
+                        status_code=429,
+                        headers={"Retry-After": "5"},
+                    )
+                    return await busy(scope, receive, send)
+            return await self.app(scope, receive, send)
+        if method not in {"POST", "PUT", "DELETE", "PATCH"}:
             return await self.app(scope, receive, send)
         request = Request(scope)
         path = request.url.path.rstrip("/")
@@ -216,13 +238,22 @@ class Limits:
             "/api/quality/batch",
             "/api/products/inspect-image",
         }
+        default_bucket = (
+            ("image", 60)
+            if image
+            else ("partner_write", 60)
+            if path.startswith("/api/partner/")
+            else ("other", 180)
+        )
         group, limit = {
             "/api/session": ("session", 30),
+            "/api/embed/session": ("session", 30),
+            "/api/quota/redeem": ("redeem", 15),
             "/api/recover": ("restore", 10),
             "/api/recovery": ("issue", 10),
             "/dialogue/read": ("reader", 30),
             "/api/compare": ("compare", 60),
-        }.get(path, ("image", 60) if image else ("other", 180))
+        }.get(path, default_bucket)
         key = (request.client.host if request.client else "local", group)
         busy = JSONResponse(
             {"detail": "Đang có nhiều yêu cầu. Hãy thử lại sau."},

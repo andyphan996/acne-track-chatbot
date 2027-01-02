@@ -191,15 +191,25 @@ def partner_vetted_products(
     return items
 
 
-def _extract_scan_signals(scan: dict) -> dict:
+def _extract_scan_signals(scan: dict, resumed: dict | None = None) -> dict:
     vision = scan.get("vision") or {}
-    resumed = chat.resume(vision, scan.get("dialogue"))
+    if resumed is None:
+        resumed = chat.resume(vision, scan.get("dialogue"))
     state = resumed.get("state") or {}
     output = resumed.get("output") or {}
     facts = state.get("facts") or {}
     screening = set(state.get("screening") or [])
     reported = set(state.get("reported") or [])
-    all_flags = screening | reported
+    question_screening = set(state.get("question_screening") or [])
+    notes_map = state.get("notes") or {}
+    note_flags = (
+        {k for k, v in notes_map.items() if v == "co"} if isinstance(notes_map, dict) else set()
+    )
+    all_flags = screening | reported | question_screening | note_flags
+    if facts.get("tuoi") == "duoi_13":
+        all_flags.add("duoi_13")
+    if isinstance(notes_map, dict) and notes_map.get("mun_boc") == "co" and facts.get("dau") == "co":
+        all_flags.add("not_sung_dau")
     warnings_text = " ".join(output.get("warnings") or [])
     probs = output.get("probs") or vision.get("acne_type_probs") or {}
     vision_probs = vision.get("acne_type_probs") or {}
@@ -238,7 +248,7 @@ def _extract_scan_signals(scan: dict) -> dict:
     }
 
 
-def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
+def _evaluate_safety_lock_detail(signals: dict) -> tuple[bool, str | None, str | None, str | None]:
     output = signals["output"]
     facts = signals["facts"]
     all_flags = signals["all_flags"]
@@ -246,11 +256,22 @@ def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
     warnings_norm = vetting.strip_accents(signals["warnings_text"])
 
     if output.get("red_flag") or (all_flags & CRITICAL_LOCK_FLAGS):
+        if "duoi_13" in all_flags and not output.get("red_flag") and not (
+            (all_flags - {"duoi_13"}) & CRITICAL_LOCK_FLAGS
+        ):
+            return (
+                True,
+                "Trẻ dưới 13 tuổi cần được bác sĩ da liễu thăm khám trực tiếp. "
+                "Hệ thống đã khóa danh sách gợi ý mỹ phẩm tự chọn và ưu tiên kết nối bác sĩ da liễu.",
+                "urgent",
+                "duoi_13",
+            )
         return (
             True,
             "Phát hiện dấu hiệu cảnh báo y khoa cần được bác sĩ đánh giá trực tiếp. "
             "Hệ thống đã khóa danh sách gợi ý mỹ phẩm và ưu tiên kết nối khám bác sĩ da liễu.",
             "urgent",
+            "red_flag",
         )
     if facts.get("kem_tron") == "co":
         return (
@@ -259,13 +280,15 @@ def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
             "Hệ thống tạm khóa gợi ý mỹ phẩm trị mụn để tránh kích ứng bùng phát; "
             "hãy mang sản phẩm đang dùng đến bác sĩ da liễu để được hướng dẫn phục hồi an toàn.",
             "high",
+            "kem_tron",
         )
     if facts.get("isotretinoin") == "co":
         return (
             True,
-            "Bạn đang sử dụng isotretinoin cần theo dõi y khoa. "
+            "Bạn đang sử dụng thuốc uống đặc trị cần bác sĩ da liễu theo dõi chặt chẽ. "
             "Hệ thống tạm khóa gợi ý mỹ phẩm tự mua; vui lòng chỉ dùng sản phẩm theo hướng dẫn của bác sĩ điều trị.",
             "high",
+            "isotretinoin",
         )
     if "thai_bu" in all_flags or "mang thai" in warnings_norm or "cho con bu" in warnings_norm:
         return (
@@ -273,6 +296,7 @@ def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
             "Trong giai đoạn mang thai hoặc cho con bú, hệ thống khóa gợi ý sản phẩm chăm sóc mụn tự chọn. "
             "Hãy trao đổi với bác sĩ da liễu trước khi sử dụng sản phẩm mới.",
             "medium",
+            "thai_bu",
         )
     if severity in ("nang", "rat_nang"):
         return (
@@ -280,6 +304,7 @@ def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
             "Mức độ tổn thương ước tính thuộc nhóm nặng / nguy cơ để lại sẹo. "
             "Hệ thống tạm khóa gợi ý mỹ phẩm OTC và ưu tiên đặt lịch khám bác sĩ da liễu.",
             "high",
+            "severe",
         )
 
     for source_probs in (signals["probs"], signals["vision_probs"]):
@@ -294,8 +319,25 @@ def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
                 "Mỹ phẩm chăm sóc mụn thông thường có thể không phù hợp hoặc làm nặng thêm; "
                 "hệ thống khóa gợi ý mỹ phẩm để bạn ưu tiên khám bác sĩ da liễu.",
                 "medium",
+                "non_acne_vulgaris",
             )
-    return False, None, None
+    return False, None, None, None
+
+
+def _evaluate_safety_lock(signals: dict) -> tuple[bool, str | None, str | None]:
+    locked, reason, severity, _ = _evaluate_safety_lock_detail(signals)
+    return locked, reason, severity
+
+
+def safety_lock_status(scan: dict, resumed: dict | None = None) -> dict:
+    """Kiểm tra nhanh trạng thái Cổng Khóa An toàn (không nạp catalog/phòng khám)."""
+    signals = _extract_scan_signals(scan, resumed=resumed)
+    locked, lock_reason, lock_severity = _evaluate_safety_lock(signals)
+    return {
+        "locked": locked,
+        "lock_reason": lock_reason,
+        "lock_severity": lock_severity,
+    }
 
 
 def _build_post_acne_note(breakdown: dict | None) -> str | None:
@@ -411,13 +453,14 @@ def recommend_for_scan(
     picked: list[dict] = []
     seen_ids: set[str] = set()
 
-    # Ưu tiên sản phẩm đối tác vừa nộp duyệt đạt chuẩn (nếu có).
+    # Gộp sản phẩm đối tác đạt chuẩn theo từng danh mục (ưu tiên trước catalog tĩnh cùng danh mục).
+    extra_cards: list[dict] = []
     for row in extra_partner_products or []:
         if row.get("status") != "dat":
             continue
         formatted = format_partner_product_row(row)
         payload = formatted["payload"]
-        picked.append(
+        extra_cards.append(
             {
                 "id": formatted["id"],
                 "partner_id": formatted["partner_id"],
@@ -435,15 +478,29 @@ def recommend_for_scan(
                 "vetting": formatted["vetting"],
             }
         )
-        seen_ids.add(formatted["id"])
+    extra_cards.sort(key=lambda c: -c["vetting"]["score"])
 
     for cat in target_cats:
+        extra_match = next((c for c in extra_cards if c["category"] == cat and c["id"] not in seen_ids), None)
+        if extra_match is not None:
+            picked.append(extra_match)
+            seen_ids.add(extra_match["id"])
+            continue
         candidates = [p for p in catalog if p["category"] == cat and p["id"] not in seen_ids]
         if not candidates:
             continue
         chosen = candidates[0]
         picked.append(_catalog_product_card(chosen, why_match=_why_match_for(chosen, signals)))
         seen_ids.add(chosen["id"])
+
+    if len(picked) < 5:
+        for card in extra_cards:
+            if card["id"] in seen_ids or card["category"] in target_cats:
+                continue
+            picked.append(card)
+            seen_ids.add(card["id"])
+            if len(picked) >= 5:
+                break
 
     if signals["total_lesions"] == 0:
         summary = (
@@ -546,14 +603,8 @@ def analyze_product_for_user(payload: dict, latest_scan: dict | None = None) -> 
         "skin_barrier_alert": barrier if barrier else None,
     }
 
-    must_see_doctor = (
-        bool(signals["output"].get("red_flag"))
-        or bool(signals["all_flags"] & CRITICAL_LOCK_FLAGS)
-        or signals["severity"] in ("nang", "rat_nang")
-        or signals["facts"].get("kem_tron") == "co"
-        or signals["facts"].get("isotretinoin") == "co"
-        or "thai_bu" in signals["all_flags"]
-    )
+    locked, lock_reason, _, lock_code = _evaluate_safety_lock_detail(signals)
+    strict_medical_lock = locked and lock_code != "non_acne_vulgaris"
     suspect_fungal = (
         top_type == "mun_nam"
         or signals["probs"].get("mun_nam", 0.0) >= 0.35
@@ -561,27 +612,41 @@ def analyze_product_for_user(payload: dict, latest_scan: dict | None = None) -> 
     )
 
     reasons: list[str] = []
-    if must_see_doctor:
+    if vet["hard_fail"] or vet["status"] == "tu_choi":
+        verdict = "khong_phu_hop"
+        verdict_label = "Không phù hợp — Cảnh báo nguy cơ an toàn"
+        reasons.extend(vet["hard_fail_reasons"][:3] or ["Sản phẩm không đạt ngưỡng kiểm duyệt an toàn 4 trụ cột."])
+        if locked and lock_reason:
+            reasons.append(lock_reason)
+        advice = (
+            "Tuyệt đối tránh dùng sản phẩm này lên mặt. "
+            "Hãy mang sản phẩm và phiếu tóm tắt đi khám bác sĩ da liễu hoặc xem sản phẩm thay thế đạt kiểm duyệt bên dưới."
+            if locked
+            else "Tuyệt đối tránh dùng sản phẩm này lên mặt. Bạn có thể xem các sản phẩm thay thế đạt kiểm duyệt bên dưới hoặc đặt lịch tư vấn."
+        )
+    elif strict_medical_lock:
         verdict = "can_bac_si"
         verdict_label = "Cần hỏi bác sĩ da liễu trước khi dùng"
-        if signals["output"].get("red_flag") or (signals["all_flags"] & CRITICAL_LOCK_FLAGS):
+        if "duoi_13" in signals["all_flags"]:
+            reasons.append("Trẻ dưới 13 tuổi cần được bác sĩ da liễu thăm khám trực tiếp trước khi dùng sản phẩm mới.")
+        if signals["output"].get("red_flag") or (
+            (signals["all_flags"] - {"duoi_13"}) & CRITICAL_LOCK_FLAGS
+        ):
             reasons.append("Hồ sơ da gần nhất có dấu hiệu cờ đỏ lâm sàng cần bác sĩ đánh giá trực tiếp.")
         if signals["severity"] in ("nang", "rat_nang"):
             reasons.append("Mức độ mụn gần nhất thuộc nhóm nặng, không nên tự ý thử sản phẩm mới.")
         if signals["facts"].get("kem_tron") == "co":
             reasons.append("Bạn từng dùng kem nghi chứa corticoid/kem trộn; hàng rào da đang rất nhạy cảm.")
         if signals["facts"].get("isotretinoin") == "co":
-            reasons.append("Bạn đang dùng isotretinoin kê đơn nên cần tránh tự bổ sung sản phẩm trị mụn mới.")
-        if "thai_bu" in signals["all_flags"]:
+            reasons.append(
+                "Bạn đang sử dụng thuốc uống đặc trị cần bác sĩ da liễu theo dõi chặt chẽ nên cần tránh tự bổ sung sản phẩm chăm sóc mụn mới."
+            )
+        warnings_norm = vetting.strip_accents(signals["warnings_text"])
+        if "thai_bu" in signals["all_flags"] or "mang thai" in warnings_norm or "cho con bu" in warnings_norm:
             reasons.append("Đang mang thai hoặc cho con bú cần hỏi bác sĩ trước khi dùng sản phẩm mới.")
-        if vet["hard_fail"]:
-            reasons.append("Đặc biệt nguy hiểm: sản phẩm này bị từ chối kiểm duyệt do có dấu hiệu chất cấm / kem trộn.")
+        if not reasons and lock_reason:
+            reasons.append(lock_reason)
         advice = "Không nên tự ý dùng sản phẩm này lúc này. Hãy mang trực tiếp sản phẩm và phiếu tóm tắt đi khám bác sĩ da liễu."
-    elif vet["hard_fail"] or vet["status"] == "tu_choi":
-        verdict = "khong_phu_hop"
-        verdict_label = "Không phù hợp — Cảnh báo nguy cơ an toàn"
-        reasons.extend(vet["hard_fail_reasons"][:3] or ["Sản phẩm không đạt ngưỡng kiểm duyệt an toàn 4 trụ cột."])
-        advice = "Tuyệt đối tránh dùng sản phẩm này lên mặt. Bạn có thể xem các sản phẩm thay thế đạt kiểm duyệt bên dưới hoặc đặt lịch tư vấn."
     elif suspect_fungal and detected["malassezia_triggers"]:
         verdict = "khong_phu_hop"
         verdict_label = "Không phù hợp với nền da nghi mụn nấm"
@@ -593,6 +658,15 @@ def analyze_product_for_user(payload: dict, latest_scan: dict | None = None) -> 
             irr_names = ", ".join(h["matched_pattern"] for h in detected["irritants"][:3])
             reasons.append(f"Ngoài ra sản phẩm còn chứa chất dễ kích ứng: {irr_names}.")
         advice = "Nên tránh sản phẩm chứa dầu/este nuôi nấm Malassezia này, ưu tiên lựa chọn đạt chuẩn Malassezia-safe và hỏi ý kiến bác sĩ."
+    elif locked:
+        verdict = "can_bac_si"
+        verdict_label = "Cần hỏi bác sĩ da liễu trước khi dùng"
+        if lock_reason:
+            reasons.append(lock_reason)
+        if detected["irritants"]:
+            irr_names = ", ".join(h["matched_pattern"] for h in detected["irritants"][:3])
+            reasons.append(f"Sản phẩm còn chứa thành phần dễ gây kích ứng: {irr_names}.")
+        advice = "Không nên tự ý dùng sản phẩm chăm sóc mụn thông thường khi nghi ngờ tình trạng da ngoài mụn trứng cá. Hãy mang sản phẩm đến khám bác sĩ da liễu."
     elif (barrier_level == "nghi_kich_ung" or signals["inflamed_count"] >= 5) and len(detected["irritants"]) >= 2:
         verdict = "khong_phu_hop"
         verdict_label = "Không phù hợp — Dễ kích ứng nền da viêm"

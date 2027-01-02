@@ -51,20 +51,23 @@ function normalizeSlots(clinic) {
   return list.length > 0 ? list : ['09:00', '10:30', '14:30', '16:00']
 }
 
-function defaultTomorrow() {
-  const d = new Date(Date.now() + 24 * 3600 * 1000)
+function localDateOffset(days = 0) {
+  const d = new Date(Date.now() + days * 24 * 3600 * 1000)
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 }
 
 export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c', onClose }) {
   const dialogRef = useRef(null)
+  const previousFocusRef = useRef(null)
+  const closedRef = useRef(false)
   const services = normalizeServices(clinic)
   const slots = normalizeSlots(clinic)
+  const today = localDateOffset(0)
 
   const [patientName, setPatientName] = useState('')
   const [contact, setContact] = useState('')
   const [service, setService] = useState(services[0] || '')
-  const [date, setDate] = useState(defaultTomorrow)
+  const [date, setDate] = useState(() => localDateOffset(1))
   const [timeSlot, setTimeSlot] = useState(slots[0] || '')
   const [note, setNote] = useState('')
   const [attachSummary, setAttachSummary] = useState(Boolean(scanId))
@@ -73,6 +76,10 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
   const [created, setCreated] = useState(null)
 
   useEffect(() => {
+    previousFocusRef.current =
+      typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
     const el = dialogRef.current
     if (!el) return
     if (typeof el.showModal === 'function' && !el.open) {
@@ -82,13 +89,28 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
         // Fallback when dialog is already open or unsupported
       }
     }
+    return () => {
+      const prev = previousFocusRef.current
+      if (prev && typeof prev.focus === 'function' && prev.isConnected) {
+        queueMicrotask(() => {
+          if (prev.isConnected) prev.focus()
+        })
+      }
+    }
   }, [])
 
+  function finishClose() {
+    if (closedRef.current) return
+    closedRef.current = true
+    onClose?.()
+  }
+
   function closeModal() {
+    if (busy) return
     if (dialogRef.current?.open && typeof dialogRef.current.close === 'function') {
       dialogRef.current.close()
     }
-    onClose?.()
+    finishClose()
   }
 
   async function handleSubmit(e) {
@@ -96,14 +118,14 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
     if (busy) return
     const trimmedName = patientName.trim()
     const trimmedContact = contact.trim()
-    if (!trimmedName || !trimmedContact) {
-      setError('Vui lòng nhập họ tên và số điện thoại hoặc Zalo liên hệ.')
+    if (trimmedName.length < 2 || trimmedContact.length < 4) {
+      setError('Vui lòng nhập họ tên (tối thiểu 2 ký tự) và số điện thoại hoặc Zalo hợp lệ.')
       return
     }
     setBusy(true)
     setError('')
     try {
-      const slotValue = date && timeSlot ? `${date} ${timeSlot}` : timeSlot || date
+      const slotValue = date && timeSlot ? `${date} · ${timeSlot}` : timeSlot || date
       const res = await api('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -134,11 +156,22 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
       aria-labelledby="cr-booking-title"
       onCancel={(e) => {
         e.preventDefault()
-        closeModal()
+        if (!busy) closeModal()
       }}
-      onClose={() => onClose?.()}
+      onClick={(e) => {
+        if (e.target === dialogRef.current && !busy) closeModal()
+      }}
+      onClose={() => {
+        if (!busy) finishClose()
+      }}
     >
-      <button type="button" className="close" aria-label="Đóng" onClick={closeModal}>
+      <button
+        type="button"
+        className="close"
+        aria-label="Đóng"
+        disabled={busy}
+        onClick={closeModal}
+      >
         <X aria-hidden="true" />
       </button>
 
@@ -159,12 +192,14 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
           </h3>
           <p>
             Mã lịch hẹn:{' '}
-            <span className="cr-booking-code">{created.id || created.booking_id || 'DEMO'}</span>
+            <span className="cr-booking-code" translate="no">
+              {created.id || created.booking_id || 'DEMO'}
+            </span>
           </p>
           <p>
             <b>Dịch vụ:</b> {created.service || service}
             <br />
-            <b>Khung giờ:</b> {created.slot || `${date} ${timeSlot}`}
+            <b>Khung giờ:</b> {created.slot || `${date} · ${timeSlot}`}
             {scanId && attachSummary ? (
               <>
                 <br />
@@ -175,7 +210,7 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
           </p>
           <p>
             Đây là lịch hẹn mô phỏng trong chế độ Demo; đối tác có thể xem trực tiếp trên Cổng Đối
-            tác B2B (/partner).
+            tác B2B.
           </p>
           <div className="cr-modal-actions">
             <button type="button" className="primary" onClick={closeModal}>
@@ -185,13 +220,19 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
         </div>
       ) : (
         <form className="cr-modal-form" onSubmit={handleSubmit}>
+          <small className="cr-required-note">Các mục đánh dấu * là thông tin bắt buộc.</small>
           <label className="cr-modal-field">
-            Họ và tên *
+            <span>
+              Họ và tên <span aria-hidden="true">*</span>
+            </span>
             <input
               type="text"
+              name="patient_name"
+              autoComplete="name"
               required
+              minLength={2}
               maxLength={80}
-              placeholder="Ví dụ: Nguyễn Minh Anh"
+              placeholder="Ví dụ: Nguyễn Minh Anh…"
               value={patientName}
               onChange={(e) => setPatientName(e.target.value)}
               disabled={busy}
@@ -199,12 +240,18 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
           </label>
 
           <label className="cr-modal-field">
-            Số điện thoại hoặc Zalo *
+            <span>
+              Số điện thoại hoặc Zalo <span aria-hidden="true">*</span>
+            </span>
             <input
-              type="text"
+              type="tel"
+              name="contact"
+              inputMode="tel"
+              autoComplete="tel"
               required
+              minLength={4}
               maxLength={40}
-              placeholder="Ví dụ: 0901 234 567"
+              placeholder="Ví dụ: 0901 234 567…"
               value={contact}
               onChange={(e) => setContact(e.target.value)}
               disabled={busy}
@@ -213,7 +260,12 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
 
           <label className="cr-modal-field">
             Dịch vụ mong muốn
-            <select value={service} onChange={(e) => setService(e.target.value)} disabled={busy}>
+            <select
+              name="service"
+              value={service}
+              onChange={(e) => setService(e.target.value)}
+              disabled={busy}
+            >
               {services.map((svc) => (
                 <option key={svc} value={svc}>
                   {svc}
@@ -227,6 +279,8 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
               Ngày dự kiến
               <input
                 type="date"
+                name="date"
+                min={today}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 disabled={busy}
@@ -235,6 +289,7 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
             <label className="cr-modal-field">
               Khung giờ
               <select
+                name="slot"
                 value={timeSlot}
                 onChange={(e) => setTimeSlot(e.target.value)}
                 disabled={busy}
@@ -251,6 +306,8 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
           <label className="cr-modal-field">
             Ghi chú thêm (không bắt buộc)
             <textarea
+              name="note"
+              autoComplete="off"
               rows={2}
               maxLength={300}
               placeholder="Ví dụ: muốn mang theo sản phẩm đang dùng để bác sĩ xem giúp…"
@@ -289,7 +346,7 @@ export function ClinicBookingModal({ api, clinic, scanId = null, source = 'b2c',
             <button type="submit" className="primary" disabled={busy}>
               {busy ? (
                 <>
-                  <LoaderCircle size={17} aria-hidden="true" />
+                  <LoaderCircle size={17} className="spin-icon" aria-hidden="true" />
                   Đang đặt lịch…
                 </>
               ) : (
@@ -322,9 +379,7 @@ export function ClinicCard({ clinic, priority = false, onBook }) {
         <span className="cr-mini-demo">Demo</span>
       </div>
 
-      {clinic.tagline ? (
-        <p style={{ fontSize: 13.5, color: 'var(--ink)' }}>{clinic.tagline}</p>
-      ) : null}
+      {clinic.tagline ? <p className="cr-clinic-tagline">{clinic.tagline}</p> : null}
 
       <div className="cr-clinic-info">
         {clinic.doctor_lead ? (
@@ -384,7 +439,7 @@ function renderActiveItem(item, index) {
   return (
     <div key={title || index} className="cr-active-item">
       {title ? <strong>{title}</strong> : null}
-      {role ? <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{role}</span> : null}
+      {role ? <span className="cr-active-role">{role}</span> : null}
       {desc ? <span>{desc}</span> : null}
     </div>
   )
@@ -473,7 +528,7 @@ export default function CareRecommendations({ api, scanId, revision, demo = fals
           <h2>Định hướng chăm sóc &amp; Phòng khám</h2>
           <p>
             Áp dụng cơ chế 2 lớp an toàn: tự động khóa gợi ý mỹ phẩm khi có cờ đỏ lâm sàng và chỉ
-            hiển thị sản phẩm OTC đạt kiểm duyệt 4 trụ cột.
+            hiển thị sản phẩm chăm sóc không kê đơn đạt kiểm duyệt 4 trụ cột.
           </p>
         </div>
         <span className="cr-demo-badge">
@@ -485,7 +540,7 @@ export default function CareRecommendations({ api, scanId, revision, demo = fals
 
       {loading && !data ? (
         <div className="cr-loading" role="status">
-          <LoaderCircle size={18} aria-hidden="true" />
+          <LoaderCircle size={18} className="spin-icon" aria-hidden="true" />
           Đang tổng hợp gợi ý chăm sóc an toàn…
         </div>
       ) : null}
@@ -554,7 +609,7 @@ export default function CareRecommendations({ api, scanId, revision, demo = fals
               {products.length > 0 ? (
                 <div className="cr-group">
                   <div className="cr-group-title">
-                    <h3>Sản phẩm OTC hỗ trợ đã kiểm duyệt (Demo)</h3>
+                    <h3>Sản phẩm chăm sóc không kê đơn đã kiểm duyệt (Demo)</h3>
                   </div>
                   <div className="cr-product-grid">
                     {products.map((product) => {
@@ -577,7 +632,7 @@ export default function CareRecommendations({ api, scanId, revision, demo = fals
                           <VettingBadge vetting={product.vetting} compact expandable />
                           {whyMatch ? <div className="cr-why-match">{whyMatch}</div> : null}
                           <div className="cr-product-foot">
-                            <span>Tham khảo OTC</span>
+                            <span>Chăm sóc không kê đơn</span>
                             {priceHint ? <span className="cr-price">{priceHint}</span> : null}
                           </div>
                         </article>

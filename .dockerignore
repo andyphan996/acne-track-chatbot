@@ -3,6 +3,7 @@
 **
 !console_utf8.py
 !backend/*.py
+!backend/catalog/*.json
 !backend/requirements.txt
 !dialogue/*.py
 dialogue/evaluate.py

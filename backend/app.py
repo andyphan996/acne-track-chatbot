@@ -25,6 +25,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Request,
     UploadFile,
 )
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -131,6 +132,7 @@ _EMBED_CROSS_SITE_PATHS = {
     "/api/bookings",
     "/api/scans",
     "/api/quality",
+    "/api/users/me",
 }
 
 
@@ -141,8 +143,11 @@ async def privacy(request, call_next):
         request.method not in {"GET", "HEAD"}
         and request.headers.get("sec-fetch-site") == "cross-site"
     ):
+        is_embed_scan_delete = (
+            request.method == "DELETE" and path.startswith("/api/scans/") and path.count("/") == 3
+        )
         allowed_cross_site = path == "/api/embed/session" or (
-            path in _EMBED_CROSS_SITE_PATHS
+            (path in _EMBED_CROSS_SITE_PATHS or is_embed_scan_delete)
             and partners.verify_embed_token(request.headers.get("x-embed-session")) is not None
         )
         if not allowed_cross_site:
@@ -322,16 +327,20 @@ def new_scan(
     if embed_partner is None:
         quota.enforce_b2c_quota(db(), uid)
     uploads = {FRONTAL: image, LEFT: image_left, RIGHT: image_right}
+    raw_bytes = {view: read_upload(upload) for view, upload in uploads.items() if upload is not None}
     raw_photos, reports = {}, {}
     photos, prep_by_view = {}, {}
     ident = None
+    sid = secrets.token_hex(16)
     with INFERENCE:
+        # Chốt kiểm tra hạn mức nguyên tử ngay trong khóa suy luận cho tới sau db().add_scan()
+        # để tránh race condition TOCTOU khi nhiều yêu cầu song song gửi cùng lúc.
+        if embed_partner is None:
+            quota.enforce_b2c_quota(db(), uid)
         # Kiểm tra đủ mọi ảnh trước, rồi đối chiếu cùng khuôn mặt và tiền xử lý trước khi chạy mô hình.
-        for view, upload in uploads.items():
-            if upload is None:
-                continue
+        for view, data in raw_bytes.items():
             bgr, q, pts = quality.inspect_with_landmarks(
-                read_upload(upload), view, app.state.vision.looks_like_skin
+                data, view, app.state.vision.looks_like_skin
             )
             if app.state.vision.mode == "real" and q.get("detector") in ("haar", "none"):
                 raise HTTPException(503, "Chưa thể xác định điểm mốc mặt ở chế độ thật.")
@@ -363,48 +372,48 @@ def new_scan(
             if view != FRONTAL:
                 results[view] = predict(photo) if need_side_m3 else predict(photo, need_m3=False)
         vision = visible_vision(views.merge(results))
-    small, q = photos[FRONTAL], reports.pop(FRONTAL)
-    if reports:
-        q = q | {"views": reports}
-    front_prep = dict(prep_by_view[FRONTAL])
-    side_prep = {v: m for v, m in prep_by_view.items() if v != FRONTAL}
-    if side_prep:
-        front_prep["views"] = side_prep
-    q = q | {"preprocessing": front_prep}
-    if ident is not None:
-        q = q | {"identity": ident}
-    sid = secrets.token_hex(16)
-    rel = f"images/{sid}.jpg"
-    files = {}
-    for view, photo in photos.items():
-        ok, buf = cv2.imencode(".jpg", photo, [cv2.IMWRITE_JPEG_QUALITY, 90])
-        if not ok:
-            raise HTTPException(500, "Không lưu được ảnh.")
-        files[rel if view == FRONTAL else views.side_path(rel, view)] = buf.tobytes()
-    scan = {
-        "id": sid,
-        "user_id": uid,
-        "created": now(),
-        "purge_after": int(time.time()) + config.RETENTION_SECONDS,
-        "image": rel,
-        "width": small.shape[1],
-        "height": small.shape[0],
-        "on_treatment": on_treatment,
-        "treatment_start_date": start,
-        "quality": q,
-        "vision": vision,
-        "demo": bool(vision.get("demo") or vision.get("mock")),
-        "dialogue": chat.start(vision),
-        "source": f"embed:{embed_partner}" if embed_partner else "b2c",
-    }
-    try:
-        for name, data in files.items():
-            (config.DATA_DIR / name).write_bytes(data)
-        db().add_scan(scan)
-    except Exception:
-        for name in files:
-            (config.DATA_DIR / name).unlink(missing_ok=True)
-        raise
+        small, q = photos[FRONTAL], reports.pop(FRONTAL)
+        if reports:
+            q = q | {"views": reports}
+        front_prep = dict(prep_by_view[FRONTAL])
+        side_prep = {v: m for v, m in prep_by_view.items() if v != FRONTAL}
+        if side_prep:
+            front_prep["views"] = side_prep
+        q = q | {"preprocessing": front_prep}
+        if ident is not None:
+            q = q | {"identity": ident}
+        rel = f"images/{sid}.jpg"
+        files = {}
+        for view, photo in photos.items():
+            ok, buf = cv2.imencode(".jpg", photo, [cv2.IMWRITE_JPEG_QUALITY, 90])
+            if not ok:
+                raise HTTPException(500, "Không lưu được ảnh.")
+            files[rel if view == FRONTAL else views.side_path(rel, view)] = buf.tobytes()
+        purge_ttl = partners.EMBED_TTL_SECONDS if embed_partner else config.RETENTION_SECONDS
+        scan = {
+            "id": sid,
+            "user_id": uid,
+            "created": now(),
+            "purge_after": int(time.time()) + purge_ttl,
+            "image": rel,
+            "width": small.shape[1],
+            "height": small.shape[0],
+            "on_treatment": on_treatment,
+            "treatment_start_date": start,
+            "quality": q,
+            "vision": vision,
+            "demo": bool(vision.get("demo") or vision.get("mock")),
+            "dialogue": chat.start(vision),
+            "source": f"embed:{embed_partner}" if embed_partner else "b2c",
+        }
+        try:
+            for name, data in files.items():
+                (config.DATA_DIR / name).write_bytes(data)
+            db().add_scan(scan)
+        except Exception:
+            for name in files:
+                (config.DATA_DIR / name).unlink(missing_ok=True)
+            raise
     return public(get_scan(sid, uid))
 
 
@@ -442,13 +451,14 @@ def scan_recommendations(
 ):
     uid, embed_partner = actor
     scan = get_scan(sid, uid)
-    pid = partner or embed_partner
+    pid = embed_partner or partner
     extra = db().list_partner_products(pid) if pid else []
     return products.recommend_for_scan(scan, partner_id=pid, extra_partner_products=extra)
 
 
 @app.delete("/api/scans/{sid}")
-def delete_scan(sid: str, uid: str = Depends(user)):
+def delete_scan(sid: str, actor: tuple[str, str | None] = Depends(embed_or_user)):
+    uid = actor[0]
     path = db().delete_scan(sid, uid)
     if path is None:
         raise HTTPException(404, "Không có lần chụp này.")
@@ -932,7 +942,7 @@ def product_presets():
     return {"demo": True, "presets": products.list_presets()}
 
 
-@app.post("/api/products/inspect-image")
+@app.post("/api/products/inspect-image", dependencies=[Depends(embed_or_user)])
 def product_inspect_image(image: UploadFile = File(...)):
     raw = read_upload(image)
     try:
@@ -964,11 +974,12 @@ def product_analyze(
     body: ProductAnalyzeIn,
     actor: tuple[str, str | None] = Depends(optional_embed_or_user),
 ):
-    uid = actor[0]
+    uid, embed_partner = actor
     latest = None
     if uid:
-        latest = db().scan(body.scan_id, uid) if body.scan_id else db().latest_scan(uid)
+        latest = (db().scan(body.scan_id, uid) if body.scan_id else None) or db().latest_scan(uid)
     result = products.analyze_product_for_user(body.model_dump(), latest_scan=latest)
+    purge_ttl = partners.EMBED_TTL_SECONDS if embed_partner else config.RETENTION_SECONDS
     db().add_product_check(
         {
             "id": secrets.token_hex(12),
@@ -979,6 +990,7 @@ def product_analyze(
             "extracted_text": body.extracted_text,
             "vetting": result["vetting"],
             "compatibility": result["compatibility"],
+            "purge_after": int(time.time()) + purge_ttl,
         }
     )
     return result
@@ -986,10 +998,13 @@ def product_analyze(
 
 @app.get("/api/partners")
 def list_partners():
+    include_demo_key = config.demo_controls_enabled()
     return {
         "demo": True,
+        "demo_controls": include_demo_key,
         "partners": [
-            partners.public_partner(p, include_demo_key=True) for p in partners.load_partners()
+            partners.public_partner(p, include_demo_key=include_demo_key)
+            for p in partners.load_partners()
         ],
     }
 
@@ -1016,17 +1031,25 @@ class EmbedSessionIn(BaseModel):
 
 
 @app.post("/api/embed/session")
-def open_embed_session(body: EmbedSessionIn | None = None):
+def open_embed_session(request: Request, body: EmbedSessionIn | None = None):
     pid = (
         (body.partner_id if body else None)
         or (body.partner if body else None)
         or "pk-minh-khang"
     ).strip()
-    token, uid, exp = partners.issue_embed_token(pid)
+    partner = partners.get_partner(pid)
+    if partner is None:
+        raise HTTPException(404, "Không tìm thấy đối tác minh họa này.")
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        origin = (request.headers.get("origin") or "").strip().rstrip("/")
+        allowed = {o.rstrip("/") for o in partners.partner_allowed_origins(partner)}
+        if not origin or origin not in allowed:
+            raise HTTPException(403, "Nguồn gọi widget nhúng không thuộc danh sách cho phép.")
+    token, uid, exp = partners.issue_embed_token(partner["id"])
     db().ensure_user(uid)
     return {
         "token": token,
-        "partner_id": pid,
+        "partner_id": partner["id"],
         "expires": exp,
         "header": "X-Embed-Session",
         "demo": True,
@@ -1049,7 +1072,7 @@ def _booking_ai_summary(scan: dict) -> dict:
     vis = visible_vision(scan["vision"])
     resumed = chat.resume(vis, scan["dialogue"])
     out = resumed["output"]
-    rec = products.recommend_for_scan(scan)
+    lock = products.safety_lock_status(scan, resumed=resumed)
     probs = out.get("probs") or vis.get("acne_type_probs") or {}
     return {
         "scan_id": scan["id"],
@@ -1069,8 +1092,8 @@ def _booking_ai_summary(scan: dict) -> dict:
         ],
         "red_flag": out.get("red_flag"),
         "warnings": out.get("warnings", []),
-        "safety_locked": rec["locked"],
-        "lock_reason": rec["lock_reason"],
+        "safety_locked": lock["locked"],
+        "lock_reason": lock["lock_reason"],
         "disclaimer": (
             "Phiếu tóm tắt AI tham khảo do người dùng chủ động đính kèm; không bao gồm ảnh khuôn mặt gốc."
         ),
@@ -1086,7 +1109,9 @@ def create_booking(
     partner = partners.get_partner(body.partner_id)
     if partner is None:
         raise HTTPException(404, "Không tìm thấy đối tác minh họa này.")
-    source = body.source or ("embed" if embed_partner else "b2c")
+    if embed_partner is not None and partner["id"] != embed_partner:
+        raise HTTPException(403, "Phiên widget nhúng không có quyền đặt lịch cho đối tác khác.")
+    source = "embed" if embed_partner else "b2c"
     ai_summary = None
     linked_scan_id = None
     if body.attach_ai_summary and body.scan_id:
@@ -1108,6 +1133,7 @@ def create_booking(
             "note": body.note.strip() if body.note else None,
             "ai_summary": ai_summary,
             "status": "moi",
+            "purge_after": int(time.time()) + config.RETENTION_SECONDS,
         }
     )
     return {"ok": True, "partner_name": partner["name"], "demo": True, "booking": saved}
