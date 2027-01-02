@@ -18,6 +18,11 @@ Trợ lý AI nhận diện và theo dõi các loại mụn trên khuôn mặt. N
 
 ## Tài liệu
 
+- **[Kế hoạch & Phân công Hackathon v2 (02/01/2027)](docs/hackathon-2027/README.md)** — Kiến trúc B2C + Widget B2B + Lá chắn Kem Trộn, hợp đồng JSON và bảng chia việc riêng từng thành viên:
+  [Phúc (Web/B2B)](docs/hackathon-2027/phuc-web.md) ·
+  [Khoa (INCI/RAG)](docs/hackathon-2027/khoa-inci-rag.md) ·
+  [Thọ (M1/M2 PIE-PIH)](docs/hackathon-2027/tho-vision-m1-m2.md) ·
+  [Khang (M3/Tracking)](docs/hackathon-2027/khang-m3-tracking.md)
 - [Dữ liệu, phương pháp và phân công công việc](docs/phan-cong-va-du-lieu.md): link tải dữ liệu công khai, đánh giá mức đầy đủ, phương pháp cho từng phần, nhiệm vụ, output và danh sách tự kiểm thử của từng người.
 - [Thuyết minh đề tài (Word)](docs/thuyet-minh.docx)
 - Sơ đồ workflow:
